@@ -166,6 +166,16 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xm
 .scbtns{display:flex;flex-direction:column;gap:6px;justify-content:center}
 
 /* ---------- sticky score bar ---------- */
+/* scout da video (non affiancato): la barra punteggio scorre via e resta una mini-barra fissa,
+   così il campo delle traiettorie sta tutto nello schermo e la barra non copre la metà avversaria */
+#v-scout.video-on:not(.layout-split) .scorebar,body:not(.scout-split) #v-scout.video-on .scorebar{position:relative;top:auto!important}
+.miniscore{position:fixed;left:50%;transform:translateX(-50%);z-index:35;display:flex;align-items:center;gap:10px;
+  background:var(--card);border:1px solid var(--line2);border-radius:0 0 14px 14px;padding:6px 14px;box-shadow:0 6px 16px var(--shadow);
+  font-weight:800;font-size:15px;white-space:nowrap;min-height:40px}
+.miniscore .ms-us{color:var(--acc2);font-family:'Saira Condensed';font-size:22px}
+.miniscore .ms-opp{font-family:'Saira Condensed';font-size:22px}
+.miniscore small{color:var(--mut);font-size:11px;letter-spacing:1px;text-transform:uppercase}
+#v-scout.video-on .courtwrap{max-width:min(340px,calc((100dvh - 250px) * 9 / 16))}
 .scorebar{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:14px;padding:9px 11px;margin-bottom:12px;box-shadow:0 8px 20px var(--shadow)}
 .sb-top{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}
 .sb-top .grow{flex:1}
@@ -392,6 +402,7 @@ video{width:100%;border-radius:14px;background:#000;display:block}
       </div>
     </div>
 
+    <div class="miniscore hidden" id="miniScore" aria-hidden="true"></div>
     <!-- mode toggle -->
     <div class="seg" id="modeSeg" style="margin-bottom:12px">
       <button data-mode="live" class="on">● LIVE</button>
@@ -482,7 +493,7 @@ video{width:100%;border-radius:14px;background:#000;display:block}
     <div class="sec-title" id="stepFund" data-i18n="step.fund">2 · Fondamentale</div>
     <div class="card"><div class="chips" id="fundChips"></div>
       <button class="btn sm gho full hidden" id="samePlayerBtn" style="margin-top:10px">↺ Stesso giocatore</button>
-      <div class="row" style="margin-top:10px;gap:8px"><button class="chip sm" id="autoBtn" aria-pressed="false">🔁 <span data-i18n="step.auto">Sequenza auto (video)</span></button><span id="nextHint" style="font-size:11px;color:var(--mut2)"></span></div></div>
+      <div class="row" style="margin-top:10px;gap:8px"><button class="chip sm" id="autoBtn" aria-pressed="false">🔁 <span data-i18n="step.auto">Sequenza auto (video)</span></button><button class="chip sm" id="trajBtn" aria-pressed="true">📍 <span data-i18n="traj.btn">Traiettorie</span></button><span id="nextHint" style="font-size:11px;color:var(--mut2)"></span></div></div>
 
     <!-- step 2b: set destination (only for alzata) -->
     <div class="sec-title hidden" id="setCallTitle" data-i18n="step.setCall">Alzata · dove alza</div>
@@ -1037,6 +1048,11 @@ const I18N={
 'scout.autoOff':["Sequenza automatica spenta","Auto sequence off","Auto-Abfolge aus","Secuencia automática desactivada","Séquence auto désactivée"],
 'scout.fastOn':["⚡ Scouting veloce attivo","⚡ Fast scouting on","⚡ Schnelles Scouting an","⚡ Scouting rápido activado","⚡ Scouting rapide activé"],
 'scout.fastOff':["Scouting standard","Standard scouting","Standard-Scouting","Scouting estándar","Scouting standard"],
+'court.tagAuto':["partenza automatica · tocca l'arrivo","auto start · tap the end point","Start automatisch · Ziel tippen","salida automática · toca la llegada","départ auto · touche l'arrivée"],
+'court.autoEnd':["Partenza dal giocatore: tocca il punto di arrivo (o scegli subito l'esito)","Start from the player: tap the end point (or pick the outcome now)","Start beim Spieler: Zielpunkt tippen (oder gleich das Ergebnis wählen)","Salida desde el jugador: toca el punto de llegada (o elige ya el resultado)","Départ du joueur : touche le point d'arrivée (ou choisis tout de suite le résultat)"],
+'traj.btn':["Traiettorie","Trajectories","Flugbahnen","Trayectorias","Trajectoires"],
+'traj.on':["📍 Traiettorie attive (facoltative)","📍 Trajectories on (optional)","📍 Flugbahnen an (optional)","📍 Trayectorias activadas (opcionales)","📍 Trajectoires activées (facultatives)"],
+'traj.off':["Traiettorie spente: solo giocatore, fondamentale ed esito","Trajectories off: just player, skill and outcome","Flugbahnen aus: nur Spieler, Element und Ergebnis","Trayectorias desactivadas: solo jugador, fundamento y resultado","Trajectoires désactivées : joueur, geste et résultat seulement"],
 'court.tag1':["1 punto · opzionale","1 point · optional","1 Punkt · optional","1 punto · opcional","1 point · facultatif"],
 'court.tag2':["tocca 2 punti","tap 2 points","2 Punkte tippen","toca 2 puntos","touche 2 points"],
 'court.tagOpt':["opzionale","optional","optional","opcional","facultatif"],
@@ -1460,6 +1476,8 @@ const S={teams:[],players:[],matches:[],
   fast:false, lastPlayer:null, pendingDel:null,
 };
 S.auto=true;S.autoPause=false;S.rate=1;S.resumeAfter=false;
+S.traj=true;S.fromAuto=false;S.rally=null;
+try{S.traj=localStorage.getItem('vbscout.traj')!=='0';}catch(_){}
 try{S.fast=localStorage.getItem('vbscout.fast')==='1';S.auto=localStorage.getItem('vbscout.auto')!=='0';S.autoPause=localStorage.getItem('vbscout.ap')==='1';}catch(_){}
 // sequenza automatica completa (fondamentale e giocatore successivi) solo nello scout da video;
 // in LIVE si propone solo l'inizio scambio: battuta con il giocatore in zona 1, oppure ricezione
@@ -2189,9 +2207,9 @@ function renderScout(){
   const lp=S.fast&&S.lastPlayer&&pls.find(p=>p.id===S.lastPlayer);
   $('#samePlayerBtn').classList.toggle('hidden',!lp);
   if(lp)$('#samePlayerBtn').textContent=t('scout.samePlayer',{n:lp.number,name:lp.name});
-  const req=trajRequired();
-  $('#courtTag').textContent=S.selFund==='difesa'?t('court.tag1'):req?t('court.tag2'):t('court.tagOpt');
-  if(!S.from)$('#courtHint').textContent=courtHintIdle();
+  autoFrom(); // partenza della traiettoria dal giocatore scelto
+  $('#courtTag').textContent=S.selFund==='difesa'?t('court.tag1'):S.fromAuto?t('court.tagAuto'):t('court.tagOpt');
+  if(!S.from||(S.fromAuto&&!S.to))$('#courtHint').textContent=courtHintIdle();
   // fundamentals
   // LIVE: l'alzata non si registra (si valuta sul posto)
   if(S.mode==='live'&&S.selFund==='alzata')S.selFund='attacco';
@@ -2331,7 +2349,10 @@ function renderLiberoBar(){
   });
 }
 // O2: in modalità veloce la traiettoria è obbligatoria solo per battuta e attacco; la difesa usa solo un punto opzionale
-function trajRequired(){if(S.mode==='live')return false;return S.selFund==='battuta'||S.selFund==='attacco'||S.selFund==='alzata';} // traiettoria obbligatoria solo per battuta, attacco, alzata; ricezione, difesa e muro la hanno facoltativa
+// campo traiettorie visibile: solo in VIDEO e se l'interruttore è attivo
+function trajOn(){return S.mode==='video'&&S.traj;}
+// traiettoria "proposta" (lo scout porta al campo) per battuta, attacco, alzata; mai obbligatoria
+function trajRequired(){if(!trajOn())return false;return S.selFund==='battuta'||S.selFund==='attacco'||S.selFund==='alzata';} // traiettoria obbligatoria solo per battuta, attacco, alzata; ricezione, difesa e muro la hanno facoltativa
 // ----- sottotipo opzionale (tipo battuta / tipo attacco) dell'ultima azione registrata -----
 // In modalità standard la card sta sotto gli esiti; in modalità veloce sopra la griglia giocatori (dove si torna dopo l'esito).
 function renderSubType(){
@@ -2358,10 +2379,11 @@ function renderSubType(){
 // scroll a uno step tenendo conto di top bar + scorebar sticky
 function scrollToStep(el){
   if(!el)return;
+  if(el.id==='stepCourt'&&miniScoreActive())el=$('#courtCard'); // video: allinea il campo (non il titolo) per vederlo tutto
   // split-screen: scorre la colonna scout invece della pagina
   const col=splitActive()&&el.closest('.scol');
   if(col){col.scrollTo({top:el.getBoundingClientRect().top-col.getBoundingClientRect().top+col.scrollTop-8,behavior:'smooth'});return;}
-  const off=(document.querySelector('.top')?.offsetHeight||0)+($('#scoreBar')?.offsetHeight||0)+12;
+  const off=(document.querySelector('.top')?.offsetHeight||0)+(miniScoreActive()?44:($('#scoreBar')?.offsetHeight||0))+12;
   window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-off,behavior:'smooth'});
 }
 // ----- O3: battuta / ricezione -----
@@ -2392,6 +2414,18 @@ function serveSheet(title){
 }
 function fixNavPad(){const n=$('#nav');if(n)document.documentElement.style.setProperty('--nav-h',n.offsetHeight+'px');}
 window.addEventListener('resize',fixNavPad);window.addEventListener('orientationchange',()=>setTimeout(fixNavPad,300));
+// mini barra fissa (solo scout da video non affiancato), visibile quando la barra punteggio è scorsa via
+function miniScoreActive(){const sc=$('#v-scout');return !!(sc&&!sc.classList.contains('hidden')&&S.mode==='video'&&!splitActive()&&S.currentMatch);}
+function renderMiniScore(){
+  const el=$('#miniScore');if(!el)return;
+  if(!miniScoreActive()){el.classList.add('hidden');return;}
+  const m=S.currentMatch,s=m.sets[m.curSet],sv=s.serve;
+  el.innerHTML=`<small>${t('sb.set')} ${m.curSet+1}</small><span class="ms-us">${s.us}</span>–<span class="ms-opp">${s.them}</span><small>${sv==='us'?'🏐 '+t('sb.srv'):sv==='opp'?'📥 '+t('sb.rec'):''}</small>`;
+  const top=document.querySelector('.top')?.offsetHeight||0;el.style.top=top+'px';
+  const sb=$('#scoreBar').getBoundingClientRect();
+  el.classList.toggle('hidden',sb.bottom>top+4);
+}
+window.addEventListener('scroll',()=>{if(S.mode==='video')renderMiniScore();},{passive:true});
 function fixStickyTop(){const t=document.querySelector('.top'),sb=$('#scoreBar');if(t&&sb)sb.style.top=t.offsetHeight+'px';}
 window.addEventListener('resize',fixStickyTop);
 
@@ -2409,6 +2443,7 @@ function renderScore(){
   renderLiberoBar();
   if(courtCtx)drawCourt(); // la rotazione (e chi batte) si riflette subito sul campo
   fixStickyTop();
+  renderMiniScore();
   renderEndBanner();
   setTimeout(checkSetEnd,250); // dopo toast/ridisegno: propone la chiusura del set se è vinto
 }
@@ -2563,12 +2598,15 @@ function renderAssist(){
   const live=S.mode==='live';
   $('#autoBtn').classList.toggle('hidden',live);
   $('#nextHint').textContent=live?t('scout.hintLive'):S.auto?t('scout.hintAuto'):'';
-  // LIVE: niente campo/traiettorie, l'esito diventa lo step 3
-  $('#stepCourt').classList.toggle('hidden',live);$('#courtCard').classList.toggle('hidden',live);
-  $('#stepOutcome').textContent=(live?'3':'4')+' · '+t('step.outcome');
-  if(live){S.from=null;S.to=null;}
+  // LIVE o traiettorie spente: niente campo, l'esito diventa lo step 3
+  const noCourt=!trajOn();
+  $('#trajBtn').classList.toggle('hidden',live);$('#trajBtn').classList.toggle('on',S.traj);$('#trajBtn').setAttribute('aria-pressed',String(S.traj));
+  $('#stepCourt').classList.toggle('hidden',noCourt);$('#courtCard').classList.toggle('hidden',noCourt);
+  $('#stepOutcome').textContent=(noCourt?'3':'4')+' · '+t('step.outcome');
+  if(noCourt){S.from=null;S.to=null;S.fromAuto=false;}
 }
 $('#stdBtn').onclick=()=>recordAction(STD_OUT[S.selFund]);
+$('#trajBtn').onclick=()=>{S.traj=!S.traj;try{localStorage.setItem('vbscout.traj',S.traj?'1':'0');}catch(_){}renderScout();toast(S.traj?t('traj.on'):t('traj.off'));};
 $('#autoBtn').onclick=()=>{S.auto=!S.auto;try{localStorage.setItem('vbscout.auto',S.auto?'1':'0');}catch(_){}renderScout();toast(S.auto?t('scout.autoOn'):t('scout.autoOff'));};
 
 // video: auto-pausa mentre tagghi, ripresa dopo l'esito
@@ -2834,6 +2872,7 @@ function applyVideoLayout(){
   sc.classList.toggle('video-on',S.mode==='video');
   const active=split&&S.mode==='video'&&!sc.classList.contains('hidden')&&window.innerWidth>=SPLIT_MIN_W;
   document.body.classList.toggle('scout-split',active);
+  renderMiniScore();
   const b=$('#splitBtn');
   if(b){b.textContent=split?'↕ '+t('split.col'):'⧉ '+t('split.side');b.setAttribute('aria-pressed',String(split));
     const lbl=split?t('split.colAria'):t('split.sideAria');b.setAttribute('aria-label',lbl);b.title=lbl;}
@@ -2870,14 +2909,15 @@ function initCourt(){
       if(S.fast)scrollToStep($('#stepOutcome'));
       drawCourt();return;
     }
-    if(!S.from){S.from={x,y};$('#courtHint').textContent=t('court.tapEnd');}
+    if(!S.from){S.from={x,y};S.fromAuto=false;$('#courtHint').textContent=t('court.tapEnd');}
     else if(!S.to){S.to={x,y};$('#courtHint').textContent=t('court.ready');if(S.fast)scrollToStep($('#stepOutcome'));}
-    else {S.from={x,y};S.to=null;$('#courtHint').textContent=t('court.tapEnd');}
+    else {S.from={x,y};S.to=null;S.fromAuto=false;$('#courtHint').textContent=t('court.tapEnd');}
     drawCourt();
   });
 }
-function courtHintIdle(){if(S.selFund==='difesa')return t('court.digIdle');return trajRequired()?t('court.tapStart'):t('court.optIdle');}
-$('#resetCourt').onclick=()=>{S.from=null;S.to=null;$('#courtHint').textContent=courtHintIdle();drawCourt();};
+function courtHintIdle(){if(S.selFund==='difesa')return t('court.digIdle');if(S.fromAuto)return t('court.autoEnd');return trajRequired()?t('court.tapStart'):t('court.optIdle');}
+// azzera: la partenza torna libera (si disegna a mano con 2 tocchi)
+$('#resetCourt').onclick=()=>{S.from=null;S.to=null;S.fromAuto=false;S.noAutoFor=S.selPlayer+'|'+S.selFund;$('#courtHint').textContent=courtHintIdle();drawCourt();};
 // court drawing: vertical court, net in middle. our half = bottom.
 // Geometria condivisa tra disegno e calcolo zone (B4): canvas W×H, margine esterno M (zona "fuori")
 const COURT={W:270,H:480,M:18};
@@ -2904,14 +2944,56 @@ function ourZoneCenter(z){
   const {W,H,M}=COURT,col={4:0,3:1,2:2,5:0,6:1,1:2}[z],front=[4,3,2].includes(z);
   return {x:M+(W-2*M)*(col+.5)/3, y:front?(H/2+COURT.line3Bot)/2:(COURT.line3Bot+H-M)/2};
 }
-// layer giocatori: i 6 in campo nelle zone attuali (rotazione inclusa), colorati per ruolo
+// scambio in corso? (dopo la prima azione dello scambio, finché il punteggio non cambia)
+function rallyKey(){const m=S.currentMatch,s=curSetObj();return m&&s?[m.id,m.curSet,s.us,s.them].join('|'):'';}
+function rallyOn(){return !!(S.rally&&S.rally.on&&S.rally.key===rallyKey());}
+// posizioni in campo (px) dei 6: a inizio scambio le zone di rotazione; durante lo scambio il
+// "cambio di posto" del 5-1: palleggiatore tra 2 e 3, opposto in 2 (in 1 se in seconda linea),
+// schiacciatore in 4 (in 6 se in seconda linea), centrale in 3 (in 5 se in seconda linea), libero in 5
+function fieldPositions(){
+  const oc=curOnCourt();if(!oc)return [];
+  const list=[];for(let z=1;z<=6;z++){const p=S.players.find(x=>x.id===oc.zones[z]);if(p)list.push({p,z,...ourZoneCenter(z)});}
+  if(!rallyOn())return list;
+  const front=z=>[2,3,4].includes(z),used=new Set();
+  const target=(o)=>{
+    if(isRole(o.p,'palleggiatore'))return 'S';
+    if(isRole(o.p,'libero'))return 5;
+    if(isRole(o.p,'opposto'))return front(o.z)?2:1;
+    if(isRole(o.p,'schiacciatore'))return front(o.z)?4:6;
+    if(isRole(o.p,'centrale'))return front(o.z)?3:5;
+    return null;
+  };
+  // prima il palleggiatore e il libero, poi gli altri; se due giocatori vogliono la stessa zona il secondo resta dov'è
+  const order=[...list].sort((a,b)=>(target(a)==='S'||target(a)===5?0:1)-(target(b)==='S'||target(b)===5?0:1));
+  for(const o of order){
+    const tz=target(o);
+    if(tz==='S'){const c2=ourZoneCenter(2),c3=ourZoneCenter(3);o.x=c2.x*.45+c3.x*.55;o.y=c2.y-(c2.y-COURT.H/2)*.55;used.add('S');continue;}
+    if(tz&&!used.has(tz)){const c=ourZoneCenter(tz);o.x=c.x;o.y=c.y;used.add(tz);}
+    else{used.add(o.z);}
+  }
+  return list;
+}
+// partenza automatica della traiettoria dal giocatore scelto (battuta: dietro la linea di fondo)
+function autoFrom(){
+  if(!trajOn()||!S.selPlayer){if(S.fromAuto){S.from=null;S.to=null;S.fromAuto=false;}return;}
+  const f=S.selFund,key=S.selPlayer+'|'+f;
+  if(!['battuta','attacco','alzata'].includes(f)||S.noAutoFor===key){if(S.fromAuto){S.from=null;S.to=null;S.fromAuto=false;}return;}
+  if(S.from&&!S.fromAuto)return; // partenza messa a mano: non la tocco
+  const pos=fieldPositions().find(o=>o.p.id===S.selPlayer);
+  let pt=null;
+  if(f==='battuta'){const x=(pos?pos.x:ourZoneCenter(1).x);pt={x:x/COURT.W,y:(COURT.H-COURT.M/2)/COURT.H};}
+  else if(pos)pt={x:pos.x/COURT.W,y:pos.y/COURT.H};
+  if(!pt){if(S.fromAuto){S.from=null;S.to=null;S.fromAuto=false;}return;}
+  if(!S.fromAuto||!S.from||Math.abs(S.from.x-pt.x)>1e-6||Math.abs(S.from.y-pt.y)>1e-6){S.from=pt;S.to=null;}
+  S.fromAuto=true;
+}
+// layer giocatori: i 6 in campo (zone di rotazione o posizioni di gioco), colorati per ruolo
 function drawFieldPlayers(ctx){
   const oc=curOnCourt();if(!oc)return;
-  const s=curSetObj(),R=15;
+  const s=curSetObj(),R=15,pos=fieldPositions();
   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
-  for(let z=1;z<=6;z++){
-    const p=S.players.find(x=>x.id===oc.zones[z]);if(!p)continue;
-    const {x,y}=ourZoneCenter(z),col=roleColor(p);
+  for(const o of pos){
+    const p=o.p,z=o.z,x=o.x,y=o.y,col=roleColor(p);
     ctx.globalAlpha=.92;
     ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.fill();
     ctx.lineWidth=2;ctx.strokeStyle=z===oc.libZone?'#111':'rgba(0,0,0,.55)';ctx.stroke();
@@ -2920,7 +3002,7 @@ function drawFieldPlayers(ctx){
     ctx.font='700 9px Manrope, sans-serif';ctx.fillStyle='rgba(255,255,255,.95)';
     ctx.fillText(shortName(p),x,y+R+8);
     ctx.font='700 8px Manrope, sans-serif';ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillText('Z'+z,x,y-R-6);
-    if(z===1&&s&&s.serve==='us'){ctx.font='12px sans-serif';ctx.fillText('🏐',x+R+5,y-R+3);} // chi batte
+    if(z===1&&s&&s.serve==='us'&&!rallyOn()){ctx.font='12px sans-serif';ctx.fillText('🏐',x+R+5,y-R+3);} // chi batte
   }
   ctx.restore();
 }
@@ -2982,7 +3064,7 @@ async function recordActionInner(outcomeKey){
   if(!S.selPlayer)return toast(t('rec.selPlayer'));
   // O2: in modalità veloce la traiettoria è facoltativa (tranne battuta/attacco); se iniziata va completata
   const hasTraj=!!(S.from&&S.to);
-  if(!hasTraj&&(trajRequired()||S.from))return toast(S.from?t('rec.finishTraj'):t('rec.drawTraj'));
+  // la traiettoria è facoltativa: se manca o è incompleta l'azione si registra senza
   const videoTime=currentVideoTime();
   const oc=FUNDAMENTALS[S.selFund].outcomes.find(x=>x.k===outcomeKey);
   const m=S.currentMatch;
@@ -3011,7 +3093,8 @@ async function recordActionInner(outcomeKey){
   S.subPending=SUBTYPES[a.fund]?{a}:null;
   // reset traiettoria; O2: ricorda il giocatore per "Stesso giocatore"
   S.lastPlayer=S.selPlayer;
-  S.from=null;S.to=null;
+  S.from=null;S.to=null;S.fromAuto=false;S.noAutoFor=null;
+  S.rally=oc&&oc.pt?null:{key:rallyKey(),on:true}; // scambio in corso: i giocatori sono nelle posizioni di gioco
   const fundLbl=FUNDAMENTALS[S.selFund].label;
   applyAuto(a,oc); // fine scambio → battuta/ricezione; in video con sequenza auto anche il fondamentale successivo
   resumeVideoIfNeeded();
@@ -3259,7 +3342,7 @@ async function playAction(id){
   const row=$(`#logList [data-seek="${id}"]`);row&&row.closest('.logrow').classList.add('hl');
   // scorre al player tenendo conto di header e barra punteggio sticky
   if(splitActive()){$('#scoutColVideo').scrollTo({top:0,behavior:'smooth'});return;}
-  const off=(document.querySelector('.top')?.offsetHeight||0)+($('#scoreBar')?.offsetHeight||0)+8;
+  const off=(document.querySelector('.top')?.offsetHeight||0)+(miniScoreActive()?44:($('#scoreBar')?.offsetHeight||0))+8;
   window.scrollTo({top:$('#videoPanel').getBoundingClientRect().top+window.scrollY-off,behavior:'smooth'});
 }
 function renderClipBar(a){
@@ -4211,7 +4294,8 @@ const GUIDE=[
 <h4>4 · Cosa registri in più rispetto al LIVE</h4>
 <ul><li><b>Tutti i fondamentali</b>, compresa l'<b>alzata</b> con la direzione (dove alza il palleggiatore).</li>
 <li><b>Tutti gli esiti</b> dell'attacco: punto, positivo, difeso, tocco muro, murato, errore → in Stat compaiono <b>Kill%</b> ed <b>Efficienza</b>.</li>
-<li>Le <b>traiettorie</b>: tocchi sul campo il punto di partenza e quello di arrivo. Sono obbligatorie per battuta, attacco e alzata, facoltative per ricezione e difesa.</li></ul>
+<li>Le <b>traiettorie</b> (facoltative): per battuta, attacco e alzata la <b>partenza si mette da sola</b> dove si trova il giocatore, tu tocchi solo il punto d'arrivo. Con <b>↺ Azzera</b> la disegni a mano con 2 tocchi. Con il pulsante <b>📍 Traiettorie</b> spegni il campo e registri solo giocatore, fondamentale ed esito.</li>
+<li>Durante lo scambio i giocatori sul campo si spostano nelle <b>posizioni di gioco</b> (cambio di posto del 5-1): palleggiatore tra 2 e 3, opposto in 2, schiacciatore in 4, centrale in 3, libero in 5. A inizio scambio tornano nelle zone di rotazione.</li></ul>
 <h4>5 · Sequenza automatica 🔁</h4>
 <p>Con <b>🔁 Sequenza auto</b> attiva, dopo ogni esito l'app <b>propone già il fondamentale successivo</b> (ricezione → alzata → attacco → difesa…) e, quando è chiaro, anche il giocatore: il battitore in zona 1 e il palleggiatore per l'alzata. Tu tocchi solo il giocatore e l'esito: si va molto più veloci.</p>
 <h4>6 · Rivedere le azioni</h4>
