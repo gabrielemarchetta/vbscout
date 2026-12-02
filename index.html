@@ -204,7 +204,7 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xm
 #v-scout.mode-live #outcomeGrid .out{flex-direction:column;gap:3px;padding:7px 3px!important;text-align:center;justify-content:center}
 #v-scout.mode-live #outcomeGrid .out .lbl{font-size:12px;line-height:1.15}
 #v-scout.mode-live .pgrid{grid-template-columns:repeat(4,1fr);gap:6px}
-#v-scout.mode-live .pcell{padding:7px 4px;min-height:48px}
+#v-scout.mode-live .pcell{padding:5px 4px;min-height:46px}
 #v-scout.mode-live .pcell .num{font-size:22px}
 #v-scout.mode-live #fundChips .chip{padding:9px 11px;min-height:44px}
 #v-scout.mode-live .out{min-height:48px}
@@ -226,6 +226,10 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xm
 .pcell.field{border-color:var(--teal);box-shadow:0 0 0 1px rgba(35,211,179,.35) inset}
 .pcell.bench{opacity:.6}
 .pcell .zb{position:absolute;top:3px;right:5px;font-size:8.5px;font-weight:800;color:var(--teal);letter-spacing:.5px}
+.courthead{grid-column:1/-1;display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--line2);padding-bottom:4px}
+.courthead .netlbl{flex:1;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--mut2);font-weight:700}
+#v-scout #scoutPlayers.court3{grid-template-columns:repeat(3,1fr)}
+.benchtog{min-height:44px;padding:0 14px;border:1px dashed var(--line2);border-radius:12px;background:none;color:var(--mut);font-weight:700;font-size:12px;letter-spacing:.5px;text-transform:uppercase}
 .pdiv{grid-column:1/-1;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--mut2);font-weight:700;margin-top:2px}
 .sb-main{display:flex;gap:10px}
 .sb-box{flex:1;background:var(--card2);border:1px solid var(--line2);border-radius:12px;padding:6px 8px 8px;text-align:center}
@@ -1540,7 +1544,8 @@ const S={teams:[],players:[],matches:[],
   fast:false, lastPlayer:null, pendingDel:null,
 };
 S.auto=true;S.autoPause=false;S.rate=1;S.resumeAfter=false;
-S.traj=true;S.fromAuto=false;S.rally=null;
+S.traj=true;S.fromAuto=false;S.rally=null;S.benchOpen=false;
+try{S.benchOpen=localStorage.getItem('vbscout.bench')==='1';}catch(_){}
 try{S.traj=localStorage.getItem('vbscout.traj')!=='0';}catch(_){}
 try{S.fast=localStorage.getItem('vbscout.fast')==='1';S.auto=localStorage.getItem('vbscout.auto')!=='0';S.autoPause=localStorage.getItem('vbscout.ap')==='1';}catch(_){}
 // sequenza automatica completa (fondamentale e giocatore successivi) solo nello scout da video;
@@ -2255,17 +2260,20 @@ function renderScout(){
   let grid;
   const onField=fieldPlayerMap();
   if(!pls.length)grid=`<div class="empty" style="grid-column:1/-1;padding:14px">${t('scout.addPlayers')}</div>`;
-  else if(onField.size&&!S.fast){
-    // modalità standard: ordine per numero, ma i 6 in campo evidenziati e la panchina attenuata
-    grid=pls.map(p=>{const f=onField.get(p.id);return f&&!f.out?cell(p,'field',f.lbl):cell(p,'bench',f?f.lbl:'');}).join('');
-  }else if(onField.size){
-    // O2: giocatori in campo per primi (ordine zone 4-3-2-5-6-1, poi libero), poi la panchina
+  else if(onField.size){
+    // i 6 in campo disposti come sul campo (rete in alto: 4-3-2 in prima linea, 5-6-1 dietro);
+    // la panchina (e il libero fuori) sta in una tendina, chiusa di default
     const field=pls.filter(p=>onField.has(p.id)&&!onField.get(p.id).out).sort((a,b)=>onField.get(a.id).ord-onField.get(b.id).ord);
     const bench=pls.filter(p=>!field.includes(p)).sort((a,b)=>(onField.get(a.id)?.ord??99)-(onField.get(b.id)?.ord??99)||a.number-b.number);
-    grid=`<div class="pdiv">${t('scout.onCourt')}</div>`+field.map(p=>cell(p,'field',onField.get(p.id).lbl)).join('')
-      +(bench.length?`<div class="pdiv">${t('scout.bench')}</div>`+bench.map(p=>cell(p,'bench',onField.get(p.id)?.lbl||'')).join(''):'');
+    const open=S.benchOpen||bench.some(p=>p.id===S.selPlayer); // un panchinaro selezionato resta visibile
+    // riga unica in alto: "rete" + tendina della panchina (risparmia spazio)
+    grid=`<div class="courthead"><span class="netlbl">▲ ${t('lu.net')}</span>${bench.length?`<button type="button" class="benchtog" id="benchTog" aria-expanded="${open}">${t('scout.bench')} (${bench.length}) ${open?'▴':'▾'}</button>`:''}</div>`
+      +field.map(p=>cell(p,'field',onField.get(p.id).lbl)).join('')
+      +(open?bench.map(p=>cell(p,'bench',onField.get(p.id)?.lbl||'')).join(''):'');
   }else grid=pls.map(p=>cell(p)).join('');
   $('#scoutPlayers').innerHTML=grid;
+  $('#scoutPlayers').classList.toggle('court3',onField.size>0);
+  const bt=$('#benchTog');if(bt)bt.onclick=()=>{S.benchOpen=!S.benchOpen;try{localStorage.setItem('vbscout.bench',S.benchOpen?'1':'0');}catch(_){}renderScout();};
   $$('#scoutPlayers .pcell').forEach(c=>c.onclick=()=>{S.selPlayer=c.dataset.p;renderScout();if(S.fast)scrollToStep($('#stepFund'));});
   // O2: toggle veloce + "Stesso giocatore"
   $('#fastBtn').classList.toggle('on',S.fast);$('#fastBtn').setAttribute('aria-pressed',S.fast);
@@ -4508,14 +4516,15 @@ if('serviceWorker' in navigator){
 // =========================================================
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
-<ul><li><b>LIVE in una schermata:</b> barra del punteggio su una riga (⋯ per gli altri comandi), giocatori, fondamentale ed esito senza scorrere; il punto rapido è sotto l'esito.</li>
+<ul><li><b>Giocatori come sul campo</b> (4 · 3 · 2 / 5 · 6 · 1) e <b>panchina a tendina</b>, nel LIVE e nel VIDEO.</li>
+<li><b>LIVE in una schermata:</b> barra del punteggio su una riga (⋯ per gli altri comandi), giocatori, fondamentale ed esito senza scorrere; il punto rapido è sotto l'esito.</li>
 <li><b>↶ Annulla ultima</b> sempre a portata di dito, <b>schermo sempre acceso</b> durante lo scout e <b>vibrazione</b> di conferma (Android).</li>
 <li><b>Video: riprendi da dove eri</b>, <b>⏭ Salta pause</b> con il fischio (beta) e <b>🎬 Esporta clip</b> in un video da condividere.</li>
 <li><b>Scout da video sul telefono:</b> il campo delle traiettorie ora si vede sempre intero e il tocco d'arrivo funziona (prima finiva sotto la barra del punteggio).</li>
 <li><b>Traiettorie facoltative:</b> pulsante <b>📍 Traiettorie</b> per spegnerle; anche accese puoi scegliere l'esito senza disegnare.</li>
 <li><b>Partenza automatica:</b> per battuta, attacco e alzata la traiettoria parte già dal giocatore, tocchi solo l'arrivo.</li>
 <li><b>Cambio di posto:</b> durante lo scambio i giocatori sul campo si spostano nelle posizioni di gioco (5-1).</li>
-<li><b>Statistiche di stagione:</b> la partita duplicata per il video conta una volta sola.</li></ul>`},
+</ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
 <p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati restano solo sul tuo telefono: niente viene caricato su server.</p>
 <h4>Installa l'app sul telefono</h4>
@@ -4545,6 +4554,7 @@ const GUIDE=[
 <h4>La schermata LIVE</h4>
 <ul><li>In alto una <b>barra su una riga</b>: set, punteggio, <b>BAT/RIC</b>, <b>↶</b> (annulla l'ultima azione) e <b>⋯</b> per aprire tutti i comandi (cambio, formazione, rotazione, libero, + e − del punteggio). Con <b>▴</b> la richiudi.</li>
 <li>Giocatori, fondamentale ed esito stanno in <b>una sola schermata</b>; il <b>Punto rapido</b> è subito sotto l'esito.</li>
+<li>I 6 in campo sono <b>disposti come sul campo</b>: rete in alto, prima linea 4 · 3 · 2, seconda linea 5 · 6 · 1 (il libero prende il posto di chi sostituisce). La <b>panchina</b> è chiusa in una tendina: tocca <b>Panchina ▾</b> per aprirla.</li>
 <li>Mentre sei nello Scout lo <b>schermo resta acceso</b>. Su Android ogni azione registrata dà una <b>breve vibrazione</b> (più lunga quando è punto).</li>
 <li>Sbagliato? Tocca <b>↶</b>: l'ultima azione sparisce e il punteggio si corregge; per qualche secondo puoi ancora toccare <b>Annulla</b>.</li></ul>
 <h4>Per andare più veloce</h4>
