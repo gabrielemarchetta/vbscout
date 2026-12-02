@@ -176,6 +176,43 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xm
 .miniscore .ms-opp{font-family:'Saira Condensed';font-size:22px}
 .miniscore small{color:var(--mut);font-size:11px;letter-spacing:1px;text-transform:uppercase}
 #v-scout.video-on .courtwrap{max-width:min(340px,calc((100dvh - 250px) * 9 / 16))}
+/* LIVE: barra punteggio compatta (una riga) e schermata scout senza scorrere */
+.sb-compact{display:none;align-items:center;gap:6px}
+.sb-compact .sc-score{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-family:'Saira Condensed';font-weight:800;font-size:30px;line-height:1}
+.sb-compact .sc-score .us{color:var(--acc2)}
+.sb-compact .sc-score small{font-family:Manrope,sans-serif;font-size:10px;letter-spacing:1px;color:var(--mut);font-weight:700;text-transform:uppercase;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-compact .chip{min-height:44px;padding:6px 10px;flex:none;min-width:44px;justify-content:center}
+.sb-compact .sc-score{min-width:0}
+@media (max-width:390px){.sb-compact .sc-score small{display:none}.sb-compact .chip{padding:6px 8px}.sb-compact{gap:4px}}
+#sbCollapse{display:none}
+#v-scout.mode-live #sbCollapse{display:inline-flex}
+#v-scout.live-compact .scorebar{padding:6px 8px}
+#v-scout.live-compact .sb-compact{display:flex}
+#v-scout.live-compact .sb-top,#v-scout.live-compact .libbar,#v-scout.live-compact .sb-main{display:none!important}
+#v-scout.mode-live #scoutColMain{display:flex;flex-direction:column}
+#v-scout.mode-live #scoutColMain>*{order:1}
+#v-scout.mode-live #quickPanel{order:2;margin-top:12px}
+#v-scout.mode-live #stepLog,#v-scout.mode-live #logList{order:3}
+/* titoli dei passi: in LIVE restano nel flusso (per lo scorrimento) ma non occupano spazio */
+#v-scout.mode-live #stepPlayer,#v-scout.mode-live #stepFund,#v-scout.mode-live #stepOutcome{font-size:0;height:0;margin:6px 0 0;overflow:hidden}
+#v-scout.mode-live #scoutColMain>.card{padding:8px!important;margin-bottom:0!important}
+#v-scout.mode-live #fundChips{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+#v-scout.mode-live #fundChips .chip{padding:8px 1px!important;font-size:11.5px;letter-spacing:-.2px;text-align:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v-scout.mode-live #nextHint{display:none}
+#v-scout.mode-live .row:has(#autoBtn){display:none}
+#v-scout.mode-live #outcomeGrid{grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px}
+#v-scout.mode-live #outcomeGrid .out{flex-direction:column;gap:3px;padding:7px 3px!important;text-align:center;justify-content:center}
+#v-scout.mode-live #outcomeGrid .out .lbl{font-size:12px;line-height:1.15}
+#v-scout.mode-live .pgrid{grid-template-columns:repeat(4,1fr);gap:6px}
+#v-scout.mode-live .pcell{padding:7px 4px;min-height:48px}
+#v-scout.mode-live .pcell .num{font-size:22px}
+#v-scout.mode-live #fundChips .chip{padding:9px 11px;min-height:44px}
+#v-scout.mode-live .out{min-height:48px}
+#v-scout.mode-live .out .badge{width:28px;height:28px;font-size:16px}
+#v-scout.mode-live #stdBtn{margin-bottom:8px!important;min-height:44px;padding:8px}
+#v-scout.mode-live #modeSeg{margin-bottom:6px!important}
+#skipBtn.on{background:var(--acc);color:var(--on-acc,#fff);border-color:var(--acc)}
+#skipBtn small{font-size:9px;opacity:.75}
 .scorebar{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:14px;padding:9px 11px;margin-bottom:12px;box-shadow:0 8px 20px var(--shadow)}
 .sb-top{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}
 .sb-top .grow{flex:1}
@@ -378,6 +415,7 @@ video{width:100%;border-radius:14px;background:#000;display:block}
   <div id="scoutLive" class="hidden">
     <!-- sticky score + rotation bar -->
     <div class="scorebar" id="scoreBar">
+      <div class="sb-compact" id="sbCompact"></div>
       <div class="sb-top">
         <button class="chip sm" id="setNumBtn"><span data-i18n="sb.set">SET</span> <b id="setNum">1</b></button>
         <button class="chip sm" id="newSetBtn" data-i18n="sb.closeSet">Chiudi set ▸</button>
@@ -386,6 +424,8 @@ video{width:100%;border-radius:14px;background:#000;display:block}
         <button class="chip sm" id="rotBackBtn" data-i18n-aria="sb.rotBack" data-i18n-title="sb.rotBack" aria-label="Rotazione indietro" title="Rotazione indietro">↺</button><button class="chip sm rot" id="rotBtn" data-i18n-aria="sb.rotFwdAria" data-i18n-title="sb.rotFwd" aria-label="Avanza rotazione" title="Rotazione avanti">ROT <b id="rotLabel">—</b> ↻</button>
         <button class="chip sm" id="subBtn" data-i18n-aria="sb.subAria" aria-label="Cambio giocatore">🔄 <span data-i18n="sb.sub">Cambio</span></button><button class="chip sm" id="lineupBtn">⚙ <span data-i18n="sb.lineup">Formazione</span></button>
         <button class="chip sm fast" id="fastBtn" aria-pressed="false" data-i18n-aria="sb.fastAria" aria-label="Modalità scouting veloce">⚡ <span data-i18n="sb.fast">Veloce</span></button>
+        <button class="chip sm" id="sbUndoFull" data-i18n="sb.undo">↶ Annulla ultima</button>
+        <button class="chip sm" id="sbCollapse" data-i18n-aria="sb.less" aria-label="Riduci la barra">▴</button>
       </div>
       <div class="libbar hidden" id="liberoBar" role="group" data-i18n-aria="sb.liberoBar" aria-label="Libero in campo"></div>
       <div class="sb-main">
@@ -427,7 +467,9 @@ video{width:100%;border-radius:14px;background:#000;display:block}
         <button class="chip sm" id="apBtn" aria-pressed="false" data-i18n-aria="vid.apAria" aria-label="Pausa automatica mentre scegli">⏸ <span data-i18n="vid.ap">Auto-pausa</span></button>
         <button class="chip sm" id="rlPrev" data-i18n-aria="vid.rallyPrev" aria-label="Scambio precedente">⏮ <span data-i18n="vid.rally">Scambio</span></button>
         <button class="chip sm" id="rlNext" data-i18n-aria="vid.rallyNext" aria-label="Scambio successivo"><span data-i18n="vid.rally">Scambio</span> ⏭</button>
+        <button class="chip sm" id="skipBtn" aria-pressed="false">⏭ <span data-i18n="skip.btn">Salta pause</span> <small>beta</small></button>
       </div>
+      <div id="vidResume" class="hidden" style="font-size:13px;color:var(--mut);background:var(--card2);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;margin:0 0 8px;line-height:1.4"></div>
       <!-- source: local file -->
       <div id="vsrcFile">
         <input type="file" id="videoFile" accept="video/*" class="hidden">
@@ -447,6 +489,7 @@ video{width:100%;border-radius:14px;background:#000;display:block}
         <button class="iconbtn" id="clipPrev" data-i18n-aria="vid.clipPrev" aria-label="Clip precedente">⏮</button>
         <div class="grow" id="clipInfo"></div>
         <button class="iconbtn" id="clipNext" data-i18n-aria="vid.clipNext" aria-label="Clip successiva">⏭</button>
+        <button class="chip sm" id="clipExport" data-i18n="clip.export">🎬 Esporta clip</button>
         <button class="iconbtn" id="clipClose" data-i18n-aria="vid.clipClose" aria-label="Chiudi playlist">✕</button>
       </div>
 
@@ -519,7 +562,7 @@ video{width:100%;border-radius:14px;background:#000;display:block}
     </div>
 
     <!-- live log -->
-    <div class="sec-title"><span data-i18n="log.title">Azioni registrate</span> <span class="tag" id="logCount">0</span></div>
+    <div class="sec-title" id="stepLog"><span data-i18n="log.title">Azioni registrate</span> <span class="tag" id="logCount">0</span></div>
     <div id="logList"></div>
     </div><!-- /scol-main -->
     </div><!-- /scout-body -->
@@ -1048,6 +1091,27 @@ const I18N={
 'scout.autoOff':["Sequenza automatica spenta","Auto sequence off","Auto-Abfolge aus","Secuencia automática desactivada","Séquence auto désactivée"],
 'scout.fastOn':["⚡ Scouting veloce attivo","⚡ Fast scouting on","⚡ Schnelles Scouting an","⚡ Scouting rápido activado","⚡ Scouting rapide activé"],
 'scout.fastOff':["Scouting standard","Standard scouting","Standard-Scouting","Scouting estándar","Scouting standard"],
+'sb.undo':["↶ Annulla ultima","↶ Undo last","↶ Letzte rückgängig","↶ Deshacer última","↶ Annuler la dernière"],
+'sb.undoAria':["Annulla l'ultima azione registrata","Undo the last recorded action","Letzte erfasste Aktion rückgängig machen","Deshacer la última acción registrada","Annuler la dernière action enregistrée"],
+'sb.undoNone':["Nessuna azione da annullare","No action to undo","Keine Aktion zum Rückgängigmachen","Ninguna acción que deshacer","Aucune action à annuler"],
+'sb.more':["Mostra tutti i comandi (cambio, formazione, punteggio)","Show all controls (sub, lineup, score)","Alle Steuerungen zeigen (Wechsel, Aufstellung, Punkte)","Mostrar todos los controles (cambio, formación, marcador)","Afficher toutes les commandes (changement, formation, score)"],
+'sb.less':["Riduci la barra","Collapse the bar","Leiste verkleinern","Reducir la barra","Réduire la barre"],
+'vid.resume':["Ultimo video di questa partita: {name}. Ricaricalo per riprendere da {t}.","Last video of this match: {name}. Load it again to resume from {t}.","Letztes Video dieses Spiels: {name}. Erneut laden, um ab {t} fortzusetzen.","Último vídeo de este partido: {name}. Cárgalo de nuevo para seguir desde {t}.","Dernière vidéo de ce match : {name}. Recharge-la pour reprendre à {t}."],
+'vid.resumed':["▶ Ripreso da {t}","▶ Resumed from {t}","▶ Fortgesetzt ab {t}","▶ Reanudado desde {t}","▶ Reprise à {t}"],
+'skip.btn':["Salta pause","Skip breaks","Pausen überspringen","Saltar pausas","Sauter les pauses"],
+'skip.on':["⏭ Salta pause (beta): tra un fischio e l'altro il video va a 3×","⏭ Skip breaks (beta): between whistles the video plays at 3×","⏭ Pausen überspringen (Beta): zwischen den Pfiffen läuft das Video 3×","⏭ Saltar pausas (beta): entre silbatos el vídeo va a 3×","⏭ Sauter les pauses (bêta) : entre les coups de sifflet la vidéo passe à 3×"],
+'skip.off':["Salta pause spento","Skip breaks off","Pausen überspringen aus","Saltar pausas desactivado","Sauter les pauses désactivé"],
+'skip.dead':["⏩ pausa: 3×","⏩ break: 3×","⏩ Pause: 3×","⏩ pausa: 3×","⏩ pause : 3×"],
+'skip.fileOnly':["Funziona solo con un file video locale (non con YouTube)","Works only with a local video file (not YouTube)","Funktioniert nur mit einer lokalen Videodatei (nicht YouTube)","Solo funciona con un archivo de vídeo local (no con YouTube)","Fonctionne seulement avec un fichier vidéo local (pas YouTube)"],
+'skip.noAudio':["L'audio del video non è analizzabile su questo dispositivo","The video's audio can't be analysed on this device","Der Ton des Videos kann auf diesem Gerät nicht analysiert werden","El audio del vídeo no se puede analizar en este dispositivo","L'audio de la vidéo ne peut pas être analysé sur cet appareil"],
+'clip.export':["🎬 Esporta clip","🎬 Export clips","🎬 Clips exportieren","🎬 Exportar clips","🎬 Exporter les clips"],
+'clip.fileOnly':["L'esportazione funziona solo con un file video locale (non con YouTube)","Export works only with a local video file (not YouTube)","Export funktioniert nur mit einer lokalen Videodatei (nicht YouTube)","La exportación solo funciona con un archivo de vídeo local (no con YouTube)","L'export fonctionne seulement avec un fichier vidéo local (pas YouTube)"],
+'clip.unsupported':["Questo browser non permette di registrare il video (su iPhone/iPad non è supportato): usa Chrome su Android o sul computer","This browser can't record the video (not supported on iPhone/iPad): use Chrome on Android or a computer","Dieser Browser kann das Video nicht aufnehmen (auf iPhone/iPad nicht unterstützt): Chrome auf Android oder dem Computer nutzen","Este navegador no puede grabar el vídeo (no compatible en iPhone/iPad): usa Chrome en Android o en el ordenador","Ce navigateur ne peut pas enregistrer la vidéo (non pris en charge sur iPhone/iPad) : utilise Chrome sur Android ou sur ordinateur"],
+'clip.recording':["🎬 Registro le clip… {i}/{n}","🎬 Recording clips… {i}/{n}","🎬 Clips werden aufgenommen… {i}/{n}","🎬 Grabando clips… {i}/{n}","🎬 Enregistrement des clips… {i}/{n}"],
+'clip.hint':["Le clip si registrano in tempo reale (circa {s} secondi): resta su questa schermata.","Clips are recorded in real time (about {s} seconds): stay on this screen.","Die Clips werden in Echtzeit aufgenommen (ca. {s} Sekunden): auf diesem Bildschirm bleiben.","Los clips se graban en tiempo real (unos {s} segundos): quédate en esta pantalla.","Les clips s'enregistrent en temps réel (environ {s} secondes) : reste sur cet écran."],
+'clip.stop':["Interrompi","Stop","Abbrechen","Detener","Arrêter"],
+'clip.ready':["Video delle clip pronto","Clips video ready","Clip-Video bereit","Vídeo de los clips listo","Vidéo des clips prête"],
+'clip.fail':["Registrazione non riuscita","Recording failed","Aufnahme fehlgeschlagen","Grabación fallida","Échec de l'enregistrement"],
 'court.tagAuto':["partenza automatica · tocca l'arrivo","auto start · tap the end point","Start automatisch · Ziel tippen","salida automática · toca la llegada","départ auto · touche l'arrivée"],
 'court.autoEnd':["Partenza dal giocatore: tocca il punto di arrivo (o scegli subito l'esito)","Start from the player: tap the end point (or pick the outcome now)","Start beim Spieler: Zielpunkt tippen (oder gleich das Ergebnis wählen)","Salida desde el jugador: toca el punto de llegada (o elige ya el resultado)","Départ du joueur : touche le point d'arrivée (ou choisis tout de suite le résultat)"],
 'traj.btn':["Traiettorie","Trajectories","Flugbahnen","Trayectorias","Trajectoires"],
@@ -1525,6 +1589,7 @@ function show(v){
   if(v==='match')  renderMatchView();
   if(v==='roster') renderRoster();
   if(v==='scout')  renderScout();
+  updWakeLock();
   if(v==='stats')  renderStats();
   applyVideoLayout();
   syncYtTimer();
@@ -2237,6 +2302,7 @@ function renderScout(){
   $('#outcomeGrid').innerHTML=outs.map(o=>`<button class="out ${o.cls}" data-o="${o.k}"><span class="badge">${o.k}</span><span class="lbl">${o.lbl}</span></button>`).join('');
   $$('#outcomeGrid .out').forEach(b=>b.onclick=()=>recordAction(b.dataset.o));
   renderSubType();renderAssist();
+  if(S.mode==='video')renderVidResume();
   // court
   if(!courtCtx)initCourt();
   drawCourt();
@@ -2426,6 +2492,47 @@ function renderMiniScore(){
   el.classList.toggle('hidden',sb.bottom>top+4);
 }
 window.addEventListener('scroll',()=>{if(S.mode==='video')renderMiniScore();},{passive:true});
+// ---------- LIVE: barra compatta ----------
+try{S.sbFull=localStorage.getItem('vbscout.sbFull')==='1';}catch(_){S.sbFull=false;}
+function renderSbCompact(){
+  const el=$('#sbCompact');if(!el||!S.currentMatch)return;
+  const m=S.currentMatch,s=m.sets[m.curSet],sv=s.serve;
+  const opp=esc(String(m.opponent||t('c.OPP')));
+  el.innerHTML=`<button class="chip sm" data-sc="set">${t('sb.set')} <b>${m.curSet+1}</b></button>
+    <div class="sc-score"><small>${t('c.US')}</small><span class="us">${s.us}</span>–<span>${s.them}</span><small>${opp}</small></div>
+    <button class="chip sm srv ${sv==='us'?'us':sv==='opp'?'opp':''}" data-sc="srv">${sv==='us'?'🏐 '+t('sb.srv'):sv==='opp'?'📥 '+t('sb.rec'):'❔'}</button>
+    <button class="chip sm" data-sc="undo" aria-label="${t('sb.undoAria')}" title="${t('sb.undoAria')}">↶</button>
+    <button class="chip sm" data-sc="more" aria-label="${t('sb.more')}" title="${t('sb.more')}">⋯</button>`;
+  el.querySelector('[data-sc="set"]').onclick=()=>$('#setNumBtn').click();
+  el.querySelector('[data-sc="srv"]').onclick=()=>$('#serveBtn').click();
+  el.querySelector('[data-sc="undo"]').onclick=()=>undoLast();
+  el.querySelector('[data-sc="more"]').onclick=()=>setSbFull(true);
+}
+function setSbFull(v){S.sbFull=v;try{localStorage.setItem('vbscout.sbFull',v?'1':'0');}catch(_){}applyVideoLayout();fixStickyTop();}
+// annulla l'ultima azione della partita (stesso meccanismo del registro: per qualche secondo si può ripristinare)
+async function undoLast(){
+  const m=S.currentMatch;if(!m)return;
+  await commitPendingDelete();
+  const acts=(await getByIndex('actions','match',m.id)).sort((a,b)=>b.ts-a.ts);
+  const a=acts[0];if(!a)return toast(t('sb.undoNone'));
+  buzz(20);
+  S.pendingDel=a;renderLog();
+  toastAction(t('log.deleted'),t('c.undo'),
+    ()=>{if(S.pendingDel===a){S.pendingDel=null;renderLog();}},
+    ()=>{if(S.pendingDel===a)commitPendingDelete();});
+}
+// vibrazione breve di conferma (solo dove il telefono la supporta, es. Android)
+function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms||30);}catch(_){}}
+// schermo sempre acceso mentre si scouta (vista Scout con una partita attiva)
+let wakeLock=null;
+async function updWakeLock(){
+  const want=document.visibilityState==='visible'&&!!S.currentMatch&&!$('#v-scout').classList.contains('hidden');
+  try{
+    if(want&&!wakeLock&&navigator.wakeLock){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null;});}
+    else if(!want&&wakeLock){const w=wakeLock;wakeLock=null;await w.release();}
+  }catch(_){wakeLock=null;}
+}
+document.addEventListener('visibilitychange',updWakeLock);
 function fixStickyTop(){const t=document.querySelector('.top'),sb=$('#scoreBar');if(t&&sb)sb.style.top=t.offsetHeight+'px';}
 window.addEventListener('resize',fixStickyTop);
 
@@ -2444,6 +2551,7 @@ function renderScore(){
   if(courtCtx)drawCourt(); // la rotazione (e chi batte) si riflette subito sul campo
   fixStickyTop();
   renderMiniScore();
+  renderSbCompact();
   renderEndBanner();
   setTimeout(checkSetEnd,250); // dopo toast/ridisegno: propone la chiusura del set se è vinto
 }
@@ -2606,6 +2714,8 @@ function renderAssist(){
   if(noCourt){S.from=null;S.to=null;S.fromAuto=false;}
 }
 $('#stdBtn').onclick=()=>recordAction(STD_OUT[S.selFund]);
+$('#sbCollapse').onclick=()=>setSbFull(false);
+$('#sbUndoFull').onclick=()=>undoLast();
 $('#trajBtn').onclick=()=>{S.traj=!S.traj;try{localStorage.setItem('vbscout.traj',S.traj?'1':'0');}catch(_){}renderScout();toast(S.traj?t('traj.on'):t('traj.off'));};
 $('#autoBtn').onclick=()=>{S.auto=!S.auto;try{localStorage.setItem('vbscout.auto',S.auto?'1':'0');}catch(_){}renderScout();toast(S.auto?t('scout.autoOn'):t('scout.autoOff'));};
 
@@ -2654,6 +2764,7 @@ $$('[data-q]').forEach(b=>b.onclick=async()=>{
   await put('actions',a);
   S.subPending=null; // la scheda "tipo battuta/attacco" si riferiva a un'azione dello scambio precedente
   autoFromLast(a);renderScout(); // nuovo scambio: battitore/ricezione proposti, campo e libero aggiornati // rotazione → aggiorna anche giocatori in campo
+  buzz(60);
   toast((usPoint?t('q.ptUs'):t('q.ptOpp'))+so);
 });
 
@@ -2856,7 +2967,7 @@ $$('#modeSeg button').forEach(b=>b.onclick=()=>{
   S.mode=b.dataset.mode;
   $$('#modeSeg button').forEach(x=>x.classList.toggle('on',x===b));
   $('#videoPanel').classList.toggle('hidden',S.mode!=='video');
-  applyVideoLayout();
+  applyVideoLayout();renderSbCompact();
   syncYtTimer(); // O13
   if(S.currentMatch)renderScout();
 });
@@ -2870,6 +2981,8 @@ function applyVideoLayout(){
   const sc=$('#v-scout');
   sc.classList.toggle('layout-split',split);
   sc.classList.toggle('video-on',S.mode==='video');
+  sc.classList.toggle('mode-live',S.mode==='live');
+  sc.classList.toggle('live-compact',S.mode==='live'&&!S.sbFull);
   const active=split&&S.mode==='video'&&!sc.classList.contains('hidden')&&window.innerWidth>=SPLIT_MIN_W;
   document.body.classList.toggle('scout-split',active);
   renderMiniScore();
@@ -3105,6 +3218,7 @@ async function recordActionInner(outcomeKey){
     $('#courtHint').textContent=courtHintIdle();
     renderScout();
   }
+  buzz(oc&&oc.pt?60:30);
   const ptTxt=oc&&oc.pt?(oc.pt==='us'?' · +1 '+t('c.US'):' · +1 '+t('c.OPP')):'';
   toast(`${fundLbl}: ${oc?oc.lbl:outcomeKey}${ptTxt}${so} ✓`);
 }
@@ -3194,14 +3308,45 @@ $('#videoFile').onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   const v=$('#vid');v.src=URL.createObjectURL(f);v.classList.remove('hidden');
   $('#vidBar').classList.remove('hidden');$('#loadVideoBtn').classList.add('hidden');
-  v.onloadedmetadata=()=>{$('#vSeek').max=v.duration;updVTime();};
+  const mid=S.currentMatch&&S.currentMatch.id,prev=vidMemGet(mid);
+  v.onloadedmetadata=async()=>{
+    $('#vSeek').max=v.duration;
+    // stesso file di prima per questa partita: riparte da dove eri (o dall'ultima azione registrata)
+    const same=prev&&prev.name===f.name&&prev.size===f.size;
+    vidMemSet(mid,{name:f.name,size:f.size,t:same?prev.t:0});
+    let at=same?prev.t||0:0;
+    if(same&&mid){const last=Math.max(0,...(await getByIndex('actions','match',mid)).map(a=>+a.videoTime||0));if(last>at)at=last;}
+    if(at>5&&at<v.duration-2){v.currentTime=Math.max(0,at-3);toast(t('vid.resumed',{t:fmtTime(at-3)}));}
+    updVTime();renderVidResume();
+  };
 };
+// memoria del video per partita: nome e dimensione del file, link YouTube, ultima posizione
+function vidMemGet(mid){if(!mid)return null;try{return JSON.parse(localStorage.getItem('vbscout.vid.'+mid)||'null');}catch(_){return null;}}
+function vidMemSet(mid,patch){if(!mid)return;try{const o={...(vidMemGet(mid)||{}),...patch};localStorage.setItem('vbscout.vid.'+mid,JSON.stringify(o));}catch(_){}}
+let _vidSaveAt=0;
+function vidMemTick(force){
+  const mid=S.currentMatch&&S.currentMatch.id;if(!mid||S.mode!=='video')return;
+  const now=Date.now();if(!force&&now-_vidSaveAt<5000)return;_vidSaveAt=now;
+  if(S.vsrc==='yt'){if(ytPlayer&&ytPlayer.getCurrentTime)vidMemSet(mid,{ytT:ytPlayer.getCurrentTime()});}
+  else{const v=vEl();if(v&&v.currentSrc&&!isNaN(v.duration))vidMemSet(mid,{t:v.currentTime});}
+}
+document.addEventListener('pause',e=>{if(e.target.id==='vid')vidMemTick(true);},true);
+// suggerimento nel pannello video: quale file ricaricare e da dove si riparte
+function renderVidResume(){
+  const el=$('#vidResume');if(!el)return;
+  const mid=S.currentMatch&&S.currentMatch.id,mem=vidMemGet(mid),v=vEl();
+  const loaded=!!(v&&v.currentSrc);
+  if(S.vsrc==='file'&&!loaded&&mem&&mem.name){el.textContent=t('vid.resume',{name:mem.name,t:fmtTime(mem.t||0)});el.classList.remove('hidden');}
+  else el.classList.add('hidden');
+  // YouTube: link già pronto
+  if(mem&&mem.yt&&!$('#ytUrl').value)$('#ytUrl').value=mem.yt;
+}
 const vEl=()=>$('#vid');
 $('#vPlay').onclick=()=>{const v=vEl();if(v.paused){v.play();$('#vPlay').textContent='⏸';}else{v.pause();$('#vPlay').textContent='▶';}};
 $('#vBack').onclick=()=>{vEl().currentTime=Math.max(0,vEl().currentTime-3);};
 $('#vFwd').onclick=()=>{vEl().currentTime+=3;};
 $('#vSeek').oninput=e=>{vEl().currentTime=+e.target.value;};
-function updVTime(){const v=vEl();$('#vTime').textContent=fmtTime(v.currentTime)+' / '+fmtTime(v.duration);$('#vSeek').value=v.currentTime;}
+function updVTime(){const v=vEl();$('#vTime').textContent=fmtTime(v.currentTime)+' / '+fmtTime(v.duration)+(skip.on&&skip.state==='dead'?'  '+t('skip.dead'):'');$('#vSeek').value=v.currentTime;vidMemTick();}
 document.addEventListener('timeupdate',e=>{if(e.target.id==='vid')updVTime();},true);
 
 // ----- video source toggle (file / youtube) -----
@@ -3233,13 +3378,15 @@ function parseYt(u){
   if(/^[\w-]{11}$/.test(u))return u;
   return null;
 }
+let ytResumeAt=0;
 function createYt(id){
   $('#ytWrap').classList.remove('hidden');
-  if(ytPlayer&&ytPlayer.loadVideoById){ytPlayer.loadVideoById(id);return;}
+  const at=ytResumeAt>5?ytResumeAt-3:0;ytResumeAt=0;
+  if(ytPlayer&&ytPlayer.loadVideoById){ytPlayer.loadVideoById({videoId:id,startSeconds:at});if(at)toast(t('vid.resumed',{t:fmtTime(at)}));return;}
   ytPlayer=new YT.Player('ytPlayer',{
     videoId:id,
-    playerVars:{playsinline:1,rel:0,modestbranding:1},
-    events:{onReady:()=>{$('#ytBar').classList.remove('hidden');startYtTimer();}}
+    playerVars:{playsinline:1,rel:0,modestbranding:1,...(at?{start:Math.floor(at)}:{})},
+    events:{onReady:()=>{$('#ytBar').classList.remove('hidden');startYtTimer();if(at)toast(t('vid.resumed',{t:fmtTime(at)}));}}
   });
 }
 // O13: il timer del tempo YouTube gira solo se il pannello video è visibile (vista Scout + modalità video + sorgente YT)
@@ -3255,13 +3402,17 @@ function startYtTimer(){
   if(!ytVisible()){ytTimer=null;return;}
   ytTimer=setInterval(()=>{
     if(ytPlayer&&ytPlayer.getCurrentTime){
-      $('#ytTime').textContent=fmtTime(ytPlayer.getCurrentTime())+' / '+fmtTime(ytPlayer.getDuration());
+      $('#ytTime').textContent=fmtTime(ytPlayer.getCurrentTime())+' / '+fmtTime(ytPlayer.getDuration());vidMemTick();
     }
   },400);
 }
 $('#ytLoad').onclick=()=>{
   const id=parseYt($('#ytUrl').value);
   if(!id)return toast(t('vid.ytBad'));
+  // memoria per partita: stesso link → si riparte dall'ultima posizione
+  const mid=S.currentMatch&&S.currentMatch.id,mem=vidMemGet(mid);
+  ytResumeAt=mem&&mem.ytId===id?(mem.ytT||0):0;
+  vidMemSet(mid,{yt:$('#ytUrl').value.trim(),ytId:id,...(mem&&mem.ytId===id?{}:{ytT:0})});
   loadYtApi();
   if(ytApiReady)createYt(id);else ytPending=id;
 };
@@ -3272,6 +3423,66 @@ $('#ytPlay').onclick=()=>{
 };
 $('#ytBack').onclick=()=>ytPlayer&&ytPlayer.seekTo&&ytPlayer.seekTo(Math.max(0,ytPlayer.getCurrentTime()-3),true);
 $('#ytFwd').onclick=()=>ytPlayer&&ytPlayer.seekTo&&ytPlayer.seekTo(ytPlayer.getCurrentTime()+3,true);
+
+// =========================================================
+//  SALTA PAUSE (beta): riconosce il fischio dell'arbitro nell'audio del video locale.
+//  Dopo il fischio di fine scambio il video va a 3×; al fischio successivo (autorizzazione
+//  alla battuta) torna indietro di 1,5 s alla velocità normale. Tutto sul telefono, offline.
+// =========================================================
+const skip={on:false,state:'rally',lastW:-99,deadSince:0,run:0,timer:null,ac:null,an:null,buf:null,thr:22};
+const SKIP_RATE=3;
+function skipSetup(){
+  if(skip.an)return true;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+    skip.ac=new AC();
+    const src=skip.ac.createMediaElementSource(vEl());
+    skip.an=skip.ac.createAnalyser();skip.an.fftSize=2048;skip.an.smoothingTimeConstant=0;
+    src.connect(skip.an);skip.an.connect(skip.ac.destination);
+    skip.buf=new Float32Array(skip.an.frequencyBinCount);
+    return true;
+  }catch(_){skip.an=null;return false;}
+}
+// un fotogramma audio "sembra un fischio": picco stretto e forte tra 2 e 4,5 kHz rispetto al resto della banda
+function skipFrame(){
+  const an=skip.an,b=skip.buf;an.getFloatFrequencyData(b);
+  const hz=skip.ac.sampleRate/an.fftSize,lo=Math.floor(2000/hz),hi=Math.ceil(4500/hz);
+  const band=Array.from(b.slice(lo,hi)).filter(isFinite);if(!band.length)return false;
+  const peak=Math.max(...band),sorted=[...band].sort((x,y)=>x-y),med=sorted[Math.floor(sorted.length/2)];
+  return peak>-60&&peak-med>skip.thr;
+}
+function skipToRally(seekBack){
+  const v=vEl();skip.state='rally';skip.run=0;applyRate();
+  if(seekBack!=null)v.currentTime=Math.max(0,seekBack);
+  updVTime();
+}
+function skipTick(){
+  const v=vEl();if(!skip.on||!v||v.paused||v.ended)return;
+  const rate=v.playbackRate||1,need=Math.max(2,Math.ceil(0.2/(0.04*rate)));
+  if(skipFrame())skip.run++;else skip.run=0;
+  if(skip.run===need){ // fischio riconosciuto (una volta per fischio)
+    const tw=v.currentTime;
+    if(tw-skip.lastW<1.5)return; // doppio fischio ravvicinato: uno solo
+    skip.lastW=tw;
+    if(skip.state==='rally'){skip.state='dead';skip.deadSince=tw;v.playbackRate=SKIP_RATE;updVTime();}
+    else skipToRally(tw-1.5); // fischio della battuta: riparte poco prima, a velocità normale
+  }
+  // sicurezza: pausa troppo lunga (fischio perso) → torna normale
+  if(skip.state==='dead'&&v.currentTime-skip.deadSince>45)skipToRally();
+}
+function setSkip(on){
+  if(on&&S.vsrc!=='file')return toast(t('skip.fileOnly'));
+  if(on&&!skipSetup())return toast(t('skip.noAudio'));
+  skip.on=on;skip.state='rally';skip.run=0;skip.lastW=-99;
+  if(on){try{skip.ac.resume();}catch(_){}clearInterval(skip.timer);skip.timer=setInterval(skipTick,40);}
+  else{clearInterval(skip.timer);skip.timer=null;applyRate();}
+  $('#skipBtn').classList.toggle('on',on);$('#skipBtn').setAttribute('aria-pressed',String(on));
+  toast(on?t('skip.on'):t('skip.off'));updVTime();
+}
+$('#skipBtn').onclick=()=>setSkip(!skip.on);
+// comandi manuali e scout durante la pausa: si torna subito alla velocità normale
+['#vBack','#vFwd','#vSeek','#rlPrev','#rlNext'].forEach(q=>$(q).addEventListener(q==='#vSeek'?'input':'click',()=>{if(skip.on&&skip.state==='dead')skipToRally();}));
+['#scoutPlayers','#fundChips','#outcomeGrid','#stdBtn'].forEach(q=>$(q).addEventListener('pointerdown',()=>{if(skip.on&&skip.state==='dead')skipToRally();},true));
 
 // =========================================================
 //  VIDEO INTERATTIVO (O7) — seek dal log, clip e playlist
@@ -3351,6 +3562,7 @@ function renderClipBar(a){
   if(!on)return;
   $('#clipInfo').innerHTML=`<b>Clip ${clip.i+1}/${clip.ids.length}</b><br><span style="color:var(--mut)">${actionLabel(a)} · ${fmtTime(a.videoTime)}</span>`;
   $('#clipPrev').disabled=clip.i===0;$('#clipNext').disabled=clip.i>=clip.ids.length-1;
+  $('#clipExport').classList.toggle('hidden',S.vsrc!=='file');
 }
 function clipGo(i){if(i<0||i>=clip.ids.length)return;clip.i=i;playAction(clip.ids[i]);}
 function startClips(ids){
@@ -3360,6 +3572,58 @@ function startClips(ids){
 }
 $('#clipPrev').onclick=()=>clipGo(clip.i-1);
 $('#clipNext').onclick=()=>clipGo(clip.i+1);
+// esporta la playlist in un unico video (registrazione in tempo reale dal player: file locale, Chrome/Android/PC)
+let clipRec=null;
+async function exportClips(){
+  if(clipRec)return;
+  if(S.vsrc!=='file'||!videoReady.file())return toast(t('clip.fileOnly'));
+  const v=vEl(),cap=v.captureStream?()=>v.captureStream():v.mozCaptureStream?()=>v.mozCaptureStream():null;
+  if(!cap||!window.MediaRecorder)return toast(t('clip.unsupported'));
+  const items=clip.ids.map(id=>ACT_CACHE.get(id)).filter(a=>a&&a.videoTime>0);
+  if(!items.length)return toast(t('vid.noneVid'));
+  // mp4 solo se è H.264 (lo leggono WhatsApp e iPhone); altrimenti webm
+  const mime=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>{try{return MediaRecorder.isTypeSupported(m);}catch(_){return false;}})||'';
+  if(skip.on)setSkip(false);
+  stopClipWatch();v.pause();
+  const oldRate=v.playbackRate;v.playbackRate=1;
+  const secs=Math.round(items.length*(CLIP_PRE+CLIP_POST));
+  modal(`<h2 style="margin:0 0 6px;font-size:22px" id="crTitle">${t('clip.recording',{i:1,n:items.length})}</h2>
+    <p style="color:var(--mut);font-size:13px;margin:0 0 14px">${t('clip.hint',{s:secs})}</p>
+    <button class="btn gho full" id="crStop">${t('clip.stop')}</button>`);
+  let stopped=false;$('#crStop').onclick=()=>{stopped=true;};
+  const chunks=[];
+  try{
+    const stream=cap();
+    clipRec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
+    clipRec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+    const seek=tt=>new Promise(r=>{const h=()=>{v.removeEventListener('seeked',h);r();};v.addEventListener('seeked',h);v.currentTime=tt;setTimeout(h,3000);});
+    for(let i=0;i<items.length&&!stopped;i++){
+      const a=items[i],start=Math.max(0,a.videoTime-CLIP_PRE),end=Math.min(v.duration,a.videoTime+CLIP_POST);
+      const ti=$('#crTitle');if(ti)ti.textContent=t('clip.recording',{i:i+1,n:items.length});
+      await seek(start);
+      if(clipRec.state==='inactive')clipRec.start(500);else clipRec.resume();
+      await v.play().catch(()=>{});
+      await new Promise(r=>{const iv=setInterval(()=>{if(stopped||v.currentTime>=end||v.ended){clearInterval(iv);r();}},50);});
+      v.pause();if(clipRec.state==='recording')clipRec.pause();
+    }
+    const done=new Promise(r=>{clipRec.onstop=r;});
+    if(clipRec.state!=='inactive')clipRec.stop();
+    await done;
+  }catch(e){clipRec=null;v.playbackRate=oldRate;closeModal();return toast(t('clip.fail'));}
+  clipRec=null;v.playbackRate=oldRate;
+  if(!chunks.length){closeModal();return toast(t('clip.fail'));}
+  const type=(mime||chunks[0].type||'video/webm').split(';')[0],ext=type.includes('mp4')?'mp4':'webm';
+  const m=S.currentMatch,name=('vbscout-clip-'+[m?('vs '+m.opponent):'',localISODate()].join('_')).replace(/[\\/:*?"<>|]+/g,'_').replace(/\s+/g,'-')+'.'+ext;
+  const blob=new Blob(chunks,{type}),file=new File([blob],name,{type});
+  const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+  modal(`<h2 style="margin:0 0 6px;font-size:22px">🎬 ${t('clip.ready')}</h2>
+    <p style="color:var(--mut);margin:0 0 14px;font-size:13px;word-break:break-all">${esc(name)} · ${Math.max(1,Math.round(blob.size/1048576))} MB</p>
+    ${canShare?`<button class="btn pri full" id="crShare">${t('exp.share')}</button>`:''}
+    <button class="btn ${canShare?'gho':'pri'} full" id="crSave" style="margin-top:8px">${t('exp.download')}</button>`);
+  if(canShare)$('#crShare').onclick=async()=>{try{await navigator.share({files:[file],title:name});closeModal();}catch(err){if(err&&err.name!=='AbortError')toast(t('pdf.shareFail'));}};
+  $('#crSave').onclick=()=>{const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);closeModal();};
+}
+$('#clipExport').onclick=()=>exportClips();
 $('#clipClose').onclick=()=>{clip.ids=[];clip.i=0;stopClipWatch();$('#clipBar').classList.add('hidden');};
 // delega globale: ▶ singola azione (data-seek) o playlist (data-clips)
 document.addEventListener('click',e=>{
@@ -4244,12 +4508,14 @@ if('serviceWorker' in navigator){
 // =========================================================
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
-<ul><li><b>Scout da video sul telefono:</b> il campo delle traiettorie ora si vede sempre intero e il tocco d'arrivo funziona (prima finiva sotto la barra del punteggio).</li>
+<ul><li><b>LIVE in una schermata:</b> barra del punteggio su una riga (⋯ per gli altri comandi), giocatori, fondamentale ed esito senza scorrere; il punto rapido è sotto l'esito.</li>
+<li><b>↶ Annulla ultima</b> sempre a portata di dito, <b>schermo sempre acceso</b> durante lo scout e <b>vibrazione</b> di conferma (Android).</li>
+<li><b>Video: riprendi da dove eri</b>, <b>⏭ Salta pause</b> con il fischio (beta) e <b>🎬 Esporta clip</b> in un video da condividere.</li>
+<li><b>Scout da video sul telefono:</b> il campo delle traiettorie ora si vede sempre intero e il tocco d'arrivo funziona (prima finiva sotto la barra del punteggio).</li>
 <li><b>Traiettorie facoltative:</b> pulsante <b>📍 Traiettorie</b> per spegnerle; anche accese puoi scegliere l'esito senza disegnare.</li>
 <li><b>Partenza automatica:</b> per battuta, attacco e alzata la traiettoria parte già dal giocatore, tocchi solo l'arrivo.</li>
 <li><b>Cambio di posto:</b> durante lo scambio i giocatori sul campo si spostano nelle posizioni di gioco (5-1).</li>
-<li><b>Statistiche di stagione:</b> la partita duplicata per il video conta una volta sola.</li>
-<li><b>Guida all'uso</b> (questa!) e nuovo logo.</li></ul>`},
+<li><b>Statistiche di stagione:</b> la partita duplicata per il video conta una volta sola.</li></ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
 <p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati restano solo sul tuo telefono: niente viene caricato su server.</p>
 <h4>Installa l'app sul telefono</h4>
@@ -4276,6 +4542,11 @@ const GUIDE=[
 <h4>Ogni azione in 3 tocchi</h4>
 <ol><li><b>Giocatore</b></li><li><b>Fondamentale</b> (battuta, ricezione, attacco, difesa, muro)</li><li><b>Esito</b> (es. # perfetta/punto, + positiva, − negativa, = errore)</li></ol>
 <p>Il <b>punteggio si aggiorna da solo</b> con gli esiti che chiudono lo scambio (ace, punto, errore, murato…) e la rotazione avanza al cambio palla.</p>
+<h4>La schermata LIVE</h4>
+<ul><li>In alto una <b>barra su una riga</b>: set, punteggio, <b>BAT/RIC</b>, <b>↶</b> (annulla l'ultima azione) e <b>⋯</b> per aprire tutti i comandi (cambio, formazione, rotazione, libero, + e − del punteggio). Con <b>▴</b> la richiudi.</li>
+<li>Giocatori, fondamentale ed esito stanno in <b>una sola schermata</b>; il <b>Punto rapido</b> è subito sotto l'esito.</li>
+<li>Mentre sei nello Scout lo <b>schermo resta acceso</b>. Su Android ogni azione registrata dà una <b>breve vibrazione</b> (più lunga quando è punto).</li>
+<li>Sbagliato? Tocca <b>↶</b>: l'ultima azione sparisce e il punteggio si corregge; per qualche secondo puoi ancora toccare <b>Annulla</b>.</li></ul>
 <h4>Per andare più veloce</h4>
 <ul><li>A inizio scambio l'app <b>propone già il battitore</b> (o la ricezione).</li>
 <li><b>✓ Standard</b> registra con un tocco l'esito più comune.</li>
@@ -4290,13 +4561,14 @@ const GUIDE=[
 <p>In Stat, con <b>"Tutte le partite"</b>, ogni partita conta una volta sola: se ha la copia video (con azioni) vale la copia, che è più completa, e l'originale dal vivo non viene sommato.</p>
 <h4>2 · Carica il video</h4>
 <p>In Scout tocca <b>▶ VIDEO</b>, poi scegli la sorgente:</p>
-<ul><li><b>📁 File locale</b>: il video registrato sul telefono o tablet. Funziona <b>anche offline</b> e il file non viene caricato da nessuna parte. Se chiudi l'app, al rientro devi <b>ricaricare il file</b> (le azioni già fatte restano).</li>
-<li><b>▶ YouTube</b>: incolla il link della partita (anche "non in elenco"). Serve la connessione.</li></ul>
+<ul><li><b>📁 File locale</b>: il video registrato sul telefono o tablet. Funziona <b>anche offline</b> e il file non viene caricato da nessuna parte. Se chiudi l'app, al rientro devi <b>ricaricare il file</b>: l'app ti ricorda quale e, se è lo stesso, <b>riparte da dove eri</b> (le azioni già fatte restano).</li>
+<li><b>▶ YouTube</b>: incolla il link della partita (anche "non in elenco"). Serve la connessione. L'app ricorda il link e la posizione.</li></ul>
 <h4>3 · I comandi del video</h4>
 <ul><li><b>⏪ / ⏩</b>: indietro / avanti di 3 secondi.</li>
 <li><b>⏩ 1×</b>: velocità 1× → 1,5× → 2× → 0,5×. A 1,5× o 2× scorri le fasi morte; a 0,5× guardi bene un attacco o un muro.</li>
 <li><b>⏸ Auto-pausa</b>: il video si ferma mentre scegli giocatore e fondamentale e <b>riparte da solo</b> dopo l'esito. È il modo più comodo per non perdere azioni.</li>
 <li><b>⏮ Scambio / Scambio ⏭</b>: salta all'inizio dello scambio precedente o successivo (tra quelli già scoutati). Utile per ricontrollare.</li>
+<li><b>⏭ Salta pause</b> (beta, solo file locale): l'app ascolta il <b>fischio dell'arbitro</b>. Dopo il fischio di fine scambio il video va a 3×, al fischio della battuta torna a velocità normale poco prima del servizio. In palestre molto rumorose o con altri campi vicini può sbagliare: tocca un comando o un giocatore e torna subito normale.</li>
 <li><b>⧉ Affianca</b> (tablet o PC): video e scout uno accanto all'altro.</li>
 <li>Sul telefono, quando scorri verso il campo, la barra grande del punteggio sale e in alto resta una <b>mini-barra</b> con set, punteggio e BAT/RIC: così il campo si vede tutto. Per cambi, rotazione o formazione torna in cima.</li></ul>
 <h4>4 · Cosa registri in più rispetto al LIVE</h4>
@@ -4310,7 +4582,8 @@ const GUIDE=[
 <ul><li><b>Azioni registrate</b> (sotto lo scout): tocca il minuto <b>▶ 12:34</b> per rivedere quell'azione.</li>
 <li><b>Stat → Numeri</b>: nella tabella per giocatore tocca <b>Rivedi le azioni in video</b> → parte la sequenza di tutte le sue azioni.</li>
 <li><b>Stat → Mappa</b>: i punti con il <b>bordo bianco</b> hanno il video, toccali per rivederli; <b>Riproduci tutte in sequenza</b> crea una playlist (es. tutti gli attacchi da zona 4).</li>
-<li>Nella playlist usi <b>⏮ ⏭</b> per passare da una clip all'altra e <b>✕</b> per chiudere. Ogni clip parte 5 secondi prima del momento in cui hai registrato l'azione.</li></ul>
+<li>Nella playlist usi <b>⏮ ⏭</b> per passare da una clip all'altra e <b>✕</b> per chiudere. Ogni clip parte 5 secondi prima del momento in cui hai registrato l'azione.</li>
+<li><b>🎬 Esporta clip</b> (nella playlist): crea un unico video con tutte le clip, da mandare su WhatsApp o salvare. La registrazione avviene in tempo reale (circa 7 secondi per clip). Funziona con un file locale su Chrome (Android o computer); su iPhone/iPad non è supportato.</li></ul>
 <div class="tip"><b>Consigli</b><br>• Registra l'esito <b>appena finisce l'azione</b>: così la clip è centrata.<br>• Per riprendere: telefono fisso dietro il campo, un po' in alto, con tutto il campo inquadrato.<br>• Una partita intera si scouta bene a 1,5× con Auto-pausa e Sequenza auto attive.<br>• Le clip sono perfette da mostrare alla squadra: "ecco i nostri attacchi murati".</div>`},
 {id:'score',ic:'🔄',t:'Cambi, punteggio e correzioni',h:`
 <ul><li><b>Cambio</b>: tocca Cambio, scegli chi esce e chi entra, conferma. La formazione e il libero si aggiornano.</li>
@@ -4354,7 +4627,10 @@ const GUIDE=[
 <li>La licenza vale su <b>un dispositivo</b>. Per spostarla: account → <b>Usa la licenza su questo dispositivo</b> (al massimo una volta ogni 7 giorni). Squadre e partite si spostano con Backup e Ripristina.</li>
 <li><b>Offline</b> la licenza resta valida 14 giorni: poi basta collegarsi a internet un attimo.</li></ul>`},
 {id:'faq',ic:'❓',t:'Problemi frequenti',h:`
-<ul><li><b>Le traiettorie mi rallentano</b>: spegnile con <b>📍 Traiettorie</b> (Scout, modalità VIDEO), oppure scegli direttamente l'esito senza toccare il campo.</li>
+<ul><li><b>Nel LIVE non trovo Cambio o Formazione</b>: tocca <b>⋯</b> nella barra in alto; con <b>▴</b> la richiudi.</li>
+<li><b>Salta pause va veloce durante il gioco</b>: ha perso un fischio. Tocca un giocatore o un comando del video e torna normale; se succede spesso spegnilo.</li>
+<li><b>Esporta clip non funziona</b>: serve un file video locale (non YouTube) e Chrome su Android o computer.</li>
+<li><b>Le traiettorie mi rallentano</b>: spegnile con <b>📍 Traiettorie</b> (Scout, modalità VIDEO), oppure scegli direttamente l'esito senza toccare il campo.</li>
 <li><b>La traiettoria parte dal posto sbagliato</b>: tocca <b>↺ Azzera</b> e disegnala a mano con 2 tocchi (partenza e arrivo).</li>
 <li><b>Un giocatore sul campo è in una posizione diversa da come giocate</b>: durante lo scambio l'app usa il cambio di posto del 5-1. Se il vostro sistema è diverso, scrivimi.</li>
 <li><b>Compare "Nuova versione disponibile"</b>: toccalo per aggiornare l'app.</li>
