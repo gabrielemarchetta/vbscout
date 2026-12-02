@@ -12,6 +12,7 @@
 - PWA offline: manifest.json + service worker. L'app deve funzionare completamente senza rete dopo il primo caricamento.
 - Dati di squadre, giocatori, partite e statistiche salvati solo in locale (IndexedDB): non vanno mai mandati su un server.
 - Unico backend ammesso: **Firebase** (Authentication email/password + Firestore), solo per login e licenze. Vedi la sezione "Login e licenze".
+- Ad ogni modifica che l'utente vede (funzioni, pulsanti, comportamento) aggiorna **nella stessa consegna** la guida all'uso in `index.html` (costante `GUIDE`): il capitolo interessato, la voce nel capitolo «🆕 Novità» (tieni solo le ultime 6–8 novità) e, se serve, «Problemi frequenti».
 - Ad ogni modifica dell'app incrementa `CACHE_VERSION` in `sw.js` (es. `vbscout-v21` → `vbscout-v22`). Se aggiungi un file, inseriscilo anche in `APP_SHELL`.
 
 ## Struttura
