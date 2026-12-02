@@ -4243,6 +4243,13 @@ if('serviceWorker' in navigator){
 //  GUIDA ALL'USO (contenuto in italiano)
 // =========================================================
 const GUIDE=[
+{id:'news',ic:'🆕',t:'Novità',h:`
+<ul><li><b>Scout da video sul telefono:</b> il campo delle traiettorie ora si vede sempre intero e il tocco d'arrivo funziona (prima finiva sotto la barra del punteggio).</li>
+<li><b>Traiettorie facoltative:</b> pulsante <b>📍 Traiettorie</b> per spegnerle; anche accese puoi scegliere l'esito senza disegnare.</li>
+<li><b>Partenza automatica:</b> per battuta, attacco e alzata la traiettoria parte già dal giocatore, tocchi solo l'arrivo.</li>
+<li><b>Cambio di posto:</b> durante lo scambio i giocatori sul campo si spostano nelle posizioni di gioco (5-1).</li>
+<li><b>Statistiche di stagione:</b> la partita duplicata per il video conta una volta sola.</li>
+<li><b>Guida all'uso</b> (questa!) e nuovo logo.</li></ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
 <p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati restano solo sul tuo telefono: niente viene caricato su server.</p>
 <h4>Installa l'app sul telefono</h4>
@@ -4290,7 +4297,8 @@ const GUIDE=[
 <li><b>⏩ 1×</b>: velocità 1× → 1,5× → 2× → 0,5×. A 1,5× o 2× scorri le fasi morte; a 0,5× guardi bene un attacco o un muro.</li>
 <li><b>⏸ Auto-pausa</b>: il video si ferma mentre scegli giocatore e fondamentale e <b>riparte da solo</b> dopo l'esito. È il modo più comodo per non perdere azioni.</li>
 <li><b>⏮ Scambio / Scambio ⏭</b>: salta all'inizio dello scambio precedente o successivo (tra quelli già scoutati). Utile per ricontrollare.</li>
-<li><b>⧉ Affianca</b> (tablet o PC): video e scout uno accanto all'altro.</li></ul>
+<li><b>⧉ Affianca</b> (tablet o PC): video e scout uno accanto all'altro.</li>
+<li>Sul telefono, quando scorri verso il campo, la barra grande del punteggio sale e in alto resta una <b>mini-barra</b> con set, punteggio e BAT/RIC: così il campo si vede tutto. Per cambi, rotazione o formazione torna in cima.</li></ul>
 <h4>4 · Cosa registri in più rispetto al LIVE</h4>
 <ul><li><b>Tutti i fondamentali</b>, compresa l'<b>alzata</b> con la direzione (dove alza il palleggiatore).</li>
 <li><b>Tutti gli esiti</b> dell'attacco: punto, positivo, difeso, tocco muro, murato, errore → in Stat compaiono <b>Kill%</b> ed <b>Efficienza</b>.</li>
@@ -4346,7 +4354,10 @@ const GUIDE=[
 <li>La licenza vale su <b>un dispositivo</b>. Per spostarla: account → <b>Usa la licenza su questo dispositivo</b> (al massimo una volta ogni 7 giorni). Squadre e partite si spostano con Backup e Ripristina.</li>
 <li><b>Offline</b> la licenza resta valida 14 giorni: poi basta collegarsi a internet un attimo.</li></ul>`},
 {id:'faq',ic:'❓',t:'Problemi frequenti',h:`
-<ul><li><b>Compare "Nuova versione disponibile"</b>: toccalo per aggiornare l'app.</li>
+<ul><li><b>Le traiettorie mi rallentano</b>: spegnile con <b>📍 Traiettorie</b> (Scout, modalità VIDEO), oppure scegli direttamente l'esito senza toccare il campo.</li>
+<li><b>La traiettoria parte dal posto sbagliato</b>: tocca <b>↺ Azzera</b> e disegnala a mano con 2 tocchi (partenza e arrivo).</li>
+<li><b>Un giocatore sul campo è in una posizione diversa da come giocate</b>: durante lo scambio l'app usa il cambio di posto del 5-1. Se il vostro sistema è diverso, scrivimi.</li>
+<li><b>Compare "Nuova versione disponibile"</b>: toccalo per aggiornare l'app.</li>
 <li><b>YouTube non si carica</b>: serve la connessione. Offline usa un file video locale.</li>
 <li><b>Il video locale è sparito</b>: è normale dopo aver chiuso l'app, ricaricalo da "Carica video dal dispositivo". Le azioni restano.</li>
 <li><b>La rotazione non torna</b>: controlla BAT/RIC e la formazione, poi correggi con le frecce della rotazione.</li>
