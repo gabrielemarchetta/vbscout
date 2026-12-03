@@ -585,7 +585,10 @@ video{width:100%;border-radius:14px;background:#000;display:block}
     <div class="card" id="courtCard">
       <div class="courtwrap"><canvas class="court" id="court" width="270" height="480"></canvas></div>
       <div class="courthint" id="courtHint">Tocca il punto di partenza dell'azione</div>
-      <button class="btn sm gho full" id="resetCourt" style="margin-top:8px" data-i18n="court.reset">↺ Azzera traiettoria</button>
+      <div class="row" style="margin-top:8px;gap:8px">
+        <button class="btn sm gho grow" id="resetCourt" data-i18n="court.reset">↺ Azzera traiettoria</button>
+        <button class="btn sm gho grow" id="sideBtn" data-i18n-aria="court.sideAria" aria-label="Inverti il lato della nostra squadra sul campo" title="">⇄ Cambia lato</button>
+      </div>
     </div>
 
     <!-- step 4: outcome -->
@@ -1160,6 +1163,11 @@ const I18N={
 'clip.stop':["Interrompi","Stop","Abbrechen","Detener","Arrêter"],
 'clip.ready':["Video delle clip pronto","Clips video ready","Clip-Video bereit","Vídeo de los clips listo","Vidéo des clips prête"],
 'clip.fail':["Registrazione non riuscita","Recording failed","Aufnahme fehlgeschlagen","Grabación fallida","Échec de l'enregistrement"],
+'court.side':["⇄ Cambia lato","⇄ Switch sides","⇄ Seite wechseln","⇄ Cambiar lado","⇄ Changer de côté"],
+'court.sideAria':["Inverti il lato della nostra squadra sul campo (come nel video)","Swap our team's side on the court (as in the video)","Seite unserer Mannschaft auf dem Feld tauschen (wie im Video)","Invertir el lado de nuestro equipo en la pista (como en el vídeo)","Inverser le côté de notre équipe sur le terrain (comme dans la vidéo)"],
+'court.sideL':["Noi a sinistra","Us on the left","Wir links","Nosotros a la izquierda","Nous à gauche"],
+'court.sideR':["Noi a destra","Us on the right","Wir rechts","Nosotros a la derecha","Nous à droite"],
+'court.tbSwap':["Tie-break, 8 punti: cambio campo, lati invertiti (⇄ per correggere)","Tie-break, 8 points: change of ends, sides swapped (⇄ to fix)","Tie-Break, 8 Punkte: Seitenwechsel, Seiten getauscht (⇄ zum Korrigieren)","Tie-break, 8 puntos: cambio de campo, lados invertidos (⇄ para corregir)","Tie-break, 8 points : changement de côté, côtés inversés (⇄ pour corriger)"],
 'court.tagAuto':["partenza automatica · tocca l'arrivo","auto start · tap the end point","Start automatisch · Ziel tippen","salida automática · toca la llegada","départ auto · touche l'arrivée"],
 'court.autoEnd':["Partenza dal giocatore: tocca il punto di arrivo (o scegli subito l'esito)","Start from the player: tap the end point (or pick the outcome now)","Start beim Spieler: Zielpunkt tippen (oder gleich das Ergebnis wählen)","Salida desde el jugador: toca el punto de llegada (o elige ya el resultado)","Départ du joueur : touche le point d'arrivée (ou choisis tout de suite le résultat)"],
 'traj.btn':["Traiettorie","Trajectories","Flugbahnen","Trayectorias","Trajectoires"],
@@ -2364,7 +2372,7 @@ function renderScout(){
   if(S.mode==='video')renderVidResume();
   // court
   if(!courtCtx)initCourt();
-  applyCourtOrient();
+  applyCourtOrient();renderSideBtn();
   drawCourt();
   renderLog();
 }
@@ -2659,6 +2667,7 @@ function renderScore(){
   sb.classList.toggle('us',sv==='us');sb.classList.toggle('opp',sv==='opp');
   sb.setAttribute('aria-label',sv==='us'?t('sb.srvAria'):sv==='opp'?t('sb.recAria'):t('sb.whoAria'));
   renderLiberoBar();
+  checkTbSwap();renderSideBtn();
   if(courtCtx)drawCourt(); // la rotazione (e chi batte) si riflette subito sul campo
   fixStickyTop();
   renderMiniScore();
@@ -3166,7 +3175,41 @@ let _splitRz;window.addEventListener('resize',()=>{clearTimeout(_splitRz);_split
 // Il campo dello scout si disegna in orizzontale (rete verticale, la nostra metà a sinistra): sta sotto al video
 // senza occupare tutto lo schermo. Le coordinate salvate restano quelle "verticali" usate da statistiche e mappe:
 // si ruota solo il disegno (setTransform) e si convertono i tocchi.
-let courtHz=false;
+let courtHz=false,courtRight=false;
+// Lato della nostra squadra sul campo orizzontale ('L' sinistra, 'R' destra), salvato per set come nel video:
+// a ogni set le squadre cambiano campo, quindi il lato si inverte da solo; nel tie-break si inverte di nuovo a 8 punti.
+function decidingSet(m,i){return setTarget(m,i)===15;}
+function baseSide(m,i){
+  const s=m.sets[i];if(s&&s.side)return s.side;
+  if(i<=0)return 'L';
+  return baseSide(m,i-1)==='L'?'R':'L'; // set successivo: cambio campo
+}
+function courtSide(){
+  const m=S.currentMatch;if(!m||!m.sets)return 'L';
+  const i=m.curSet,s=m.sets[i]||{},base=baseSide(m,i);
+  const tb=decidingSet(m,i)&&Math.max(s.us||0,s.them||0)>=8; // tie-break: cambio campo a 8
+  return tb?(base==='L'?'R':'L'):base;
+}
+async function toggleSide(){
+  const m=S.currentMatch;if(!m)return;
+  const s=m.sets[m.curSet];if(!s)return;
+  s.side=baseSide(m,m.curSet)==='L'?'R':'L';
+  await put('matches',m);renderSideBtn();drawCourt();
+  toast(courtSide()==='R'?t('court.sideR'):t('court.sideL'));
+}
+function renderSideBtn(){
+  const b=$('#sideBtn');if(!b)return;
+  b.classList.toggle('hidden',S.mode!=='video');
+  b.title=courtSide()==='R'?t('court.sideR'):t('court.sideL');
+}
+// tie-break: avviso una volta sola quando si arriva a 8 (solo nello scout da video, dove c'è il campo)
+function checkTbSwap(){
+  const m=S.currentMatch;if(!m||S.mode!=='video')return;
+  const i=m.curSet,s=m.sets[i];if(!s||!decidingSet(m,i))return;
+  const k=m.id+'|'+i,on=Math.max(s.us||0,s.them||0)>=8;
+  if(on&&S._tbSwap!==k){S._tbSwap=k;toast(t('court.tbSwap'));}
+  if(!on&&S._tbSwap===k)S._tbSwap=null;
+}
 function applyCourtOrient(){
   const c=$('#court');if(!c)return;
   const hz=S.mode==='video';
@@ -3176,7 +3219,7 @@ function applyCourtOrient(){
 }
 // testo sempre dritto, anche sul campo ruotato (dx, dy = spostamento sullo schermo)
 function ctext(ctx,txt,x,y,dx=0,dy=0){
-  if(ctx===courtCtx&&courtHz){ctx.save();ctx.translate(x,y);ctx.rotate(-Math.PI/2);ctx.fillText(txt,dx,dy);ctx.restore();}
+  if(ctx===courtCtx&&courtHz){ctx.save();ctx.translate(x,y);ctx.rotate(courtRight?Math.PI/2:-Math.PI/2);ctx.fillText(txt,dx,dy);ctx.restore();}
   else ctx.fillText(txt,x+dx,y+dy);
 }
 function initCourt(){
@@ -3184,7 +3227,7 @@ function initCourt(){
   c.addEventListener('pointerdown',e=>{
     const r=c.getBoundingClientRect();
     let x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
-    if(courtHz){const X=x,Y=y;x=Y;y=1-X;} // dal campo orizzontale alle coordinate verticali
+    if(courtHz){const X=x,Y=y;if(courtRight){x=1-Y;y=X;}else{x=Y;y=1-X;}} // dal campo orizzontale alle coordinate verticali
     if(S.selFund==='difesa'){
       // difesa: un solo punto d'impatto, solo nella nostra metà campo
       if(y<0.5){toast(t('court.digHalf'));return;}
@@ -3201,6 +3244,7 @@ function initCourt(){
 }
 function courtHintIdle(){if(S.selFund==='difesa')return t('court.digIdle');if(S.fromAuto)return t('court.autoEnd');return trajRequired()?t('court.tapStart'):t('court.optIdle');}
 // azzera: la partenza torna libera (si disegna a mano con 2 tocchi)
+$('#sideBtn').onclick=()=>toggleSide();
 $('#resetCourt').onclick=()=>{S.from=null;S.to=null;S.fromAuto=false;S.noAutoFor=S.selPlayer+'|'+S.selFund;$('#courtHint').textContent=courtHintIdle();drawCourt();};
 // court drawing: vertical court, net in middle. our half = bottom.
 // Geometria condivisa tra disegno e calcolo zone (B4): canvas W×H, margine esterno M (zona "fuori")
@@ -3209,7 +3253,10 @@ COURT.line3Top=COURT.M+(COURT.H/2-COURT.M)*(2/3);      // linea 3 m avversaria (
 COURT.line3Bot=COURT.H/2+(COURT.H/2-COURT.M)*(1/3);    // linea 3 m nostra (px)
 function drawCourt(){
   const ctx=courtCtx,W=COURT.W,H=COURT.H;
-  if(courtHz)ctx.setTransform(0,1,-1,0,COURT.H,0);else ctx.setTransform(1,0,0,1,0,0);
+  courtRight=courtHz&&courtSide()==='R';
+  if(!courtHz)ctx.setTransform(1,0,0,1,0,0);
+  else if(courtRight)ctx.setTransform(0,-1,1,0,0,COURT.W); // noi a destra
+  else ctx.setTransform(0,1,-1,0,COURT.H,0);               // noi a sinistra
   drawCourtBase(ctx);
   drawFieldPlayers(ctx);
   // points
@@ -3319,7 +3366,7 @@ function drawCourtBase(ctx){
   // labels
   ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='bold 11px Manrope';ctx.textAlign='center';
   // campo orizzontale (scout): scritte nel margine verde in alto, al centro di ogni metà
-  if(ctx===courtCtx&&courtHz){ctx.textBaseline='middle';ctext(ctx,t('court.oppLbl'),9,H*0.25);ctext(ctx,t('c.US'),9,H*0.75);ctx.textBaseline='alphabetic';}
+  if(ctx===courtCtx&&courtHz){const lx=courtRight?W-9:9;ctx.textBaseline='middle';ctext(ctx,t('court.oppLbl'),lx,H*0.25);ctext(ctx,t('c.US'),lx,H*0.75);ctx.textBaseline='alphabetic';}
   else{ctx.fillText(t('court.oppLbl'),W/2,38);ctx.fillText(t('c.US'),W/2,H-26);}
 }
 // zone from normalized point (1-6 volleyball rotation per half)
@@ -4701,14 +4748,14 @@ if('serviceWorker' in navigator){
 // =========================================================
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
-<ul><li><b>Punto rapido dal punteggio:</b> tocca il numero di <b>NOI</b> o dell'<b>AVVERSARIO</b> nella barra in alto e scegli come è arrivato il punto, senza scorrere.</li>
+<ul><li><b>⇄ Cambia lato</b> sul campo delle traiettorie: la tua squadra a sinistra o a destra come nel video; si inverte da solo a ogni set e a 8 punti nel tie-break.</li>
+<li><b>Punto rapido dal punteggio:</b> tocca il numero di <b>NOI</b> o dell'<b>AVVERSARIO</b> nella barra in alto e scegli come è arrivato il punto, senza scorrere.</li>
 <li><b>LIVE più veloce:</b> dopo ogni azione il fondamentale successivo è già proposto (battuta → difesa, ricezione/difesa → attacco) e il giocatore si deseleziona, così non registri per sbaglio sul giocatore di prima.</li>
 <li><b>🔄 Cambio in 3 tocchi:</b> accanto alla panchina; scelti chi esce e chi entra, si conferma da solo (si annulla con ↶).</li>
 <li><b>VIDEO: il video resta fisso in alto</b> mentre scouti; i comandi stanno su una riga e le opzioni (sorgente, velocità, auto-pausa…) dietro <b>⚙</b>.</li>
 <li><b>Campo delle traiettorie orizzontale</b> sotto al video: noi a sinistra, avversario a destra.</li>
 <li><b>Telefono girato o tablet in orizzontale:</b> video e scout affiancati da soli; sul telefono sparisce l'intestazione per lasciare spazio.</li>
 <li><b>Attaccante proposto dall'alzata</b> (Sequenza auto) e <b>scorciatoie da tastiera</b> per chi scouta al computer.</li>
-<li><b>Giocatori come sul campo</b> (4 · 3 · 2 / 5 · 6 · 1) e <b>panchina a tendina</b>.</li>
 </ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
 <p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati restano solo sul tuo telefono: niente viene caricato su server.</p>
@@ -4772,7 +4819,8 @@ const GUIDE=[
 <h4>4 · Cosa registri in più rispetto al LIVE</h4>
 <ul><li><b>Tutti i fondamentali</b>, compresa l'<b>alzata</b> con la direzione (dove alza il palleggiatore).</li>
 <li><b>Tutti gli esiti</b> dell'attacco: punto, positivo, difeso, tocco muro, murato, errore → in Stat compaiono <b>Kill%</b> ed <b>Efficienza</b>.</li>
-<li>Le <b>traiettorie</b> (facoltative) si disegnano sul <b>campo orizzontale</b> sotto al video: <b>noi a sinistra</b>, avversario a destra, rete al centro. Per battuta, attacco e alzata la <b>partenza si mette da sola</b> dove si trova il giocatore, tu tocchi solo il punto d'arrivo. Con <b>↺ Azzera</b> la disegni a mano con 2 tocchi. Con il pulsante <b>📍 Traiettorie</b> spegni il campo e registri solo giocatore, fondamentale ed esito.</li>
+<li>Le <b>traiettorie</b> (facoltative) si disegnano sul <b>campo orizzontale</b> sotto al video, rete al centro. Con <b>⇄ Cambia lato</b> metti la tua squadra <b>a sinistra o a destra</b>, come la vedi nel video: la scelta vale per il set, al set successivo i lati si invertono da soli (le squadre cambiano campo) e nel tie-break si invertono di nuovo a 8 punti. Per battuta, attacco e alzata la <b>partenza si mette da sola</b> dove si trova il giocatore, tu tocchi solo il punto d'arrivo. Con <b>↺ Azzera</b> la disegni a mano con 2 tocchi. Con il pulsante <b>📍 Traiettorie</b> spegni il campo e registri solo giocatore, fondamentale ed esito.</li>
+<li>In <b>difesa</b> non c'è traiettoria: tocchi <b>un solo punto</b>, dove avete difeso la palla nella vostra metà campo (facoltativo).</li>
 <li>Durante lo scambio i giocatori sul campo si spostano nelle <b>posizioni di gioco</b> (cambio di posto del 5-1): palleggiatore tra 2 e 3, opposto in 2, schiacciatore in 4, centrale in 3, libero in 5. A inizio scambio tornano nelle zone di rotazione.</li></ul>
 <h4>5 · Sequenza automatica 🔁</h4>
 <p>Con <b>🔁 Sequenza auto</b> attiva, dopo ogni esito l'app <b>propone già il fondamentale successivo</b> (ricezione → alzata → attacco → difesa…) e, quando è chiaro, anche il giocatore: il battitore in zona 1 e il palleggiatore per l'alzata. Se scegli la <b>direzione dell'alzata</b>, propone anche <b>chi attacca</b>: posto 4 → schiacciatore in prima linea, primo tempo e sette → centrale, posto 2 → opposto, pipe → schiacciatore in seconda linea, seconda linea → opposto dietro. Tu tocchi solo il giocatore (se serve) e l'esito: si va molto più veloci.</p>
@@ -4834,7 +4882,7 @@ const GUIDE=[
 {id:'faq',ic:'❓',t:'Problemi frequenti',h:`
 <ul><li><b>Nel LIVE non trovo Cambio o Formazione</b>: il cambio è <b>🔄</b> accanto alla panchina; tutto il resto con <b>⋯</b> nella barra in alto (con <b>▴</b> la richiudi).</li>
 <li><b>Dove sono i comandi del video (velocità, auto-pausa, YouTube…)?</b> Tocca <b>⚙</b> nella riga sotto al video.</li>
-<li><b>Il campo delle traiettorie è girato</b>: è voluto, sta sotto al video. Noi siamo a sinistra, l'avversario a destra.</li>
+<li><b>Il campo delle traiettorie è girato o al contrario rispetto al video</b>: sta in orizzontale per stare sotto al video; tocca <b>⇄ Cambia lato</b> per mettere la tua squadra dalla parte giusta.</li>
 <li><b>Salta pause (✂️) va veloce durante il gioco</b>: ha perso un fischio. Tocca un giocatore o un comando del video e torna normale; se succede spesso spegnilo.</li>
 <li><b>Esporta clip non funziona</b>: serve un file video locale (non YouTube) e Chrome su Android o computer.</li>
 <li><b>Le traiettorie mi rallentano</b>: spegnile con <b>📍 Traiettorie</b> (Scout, modalità VIDEO), oppure scegli direttamente l'esito senza toccare il campo.</li>
