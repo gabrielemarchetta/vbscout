@@ -2374,7 +2374,7 @@ function renderScout(){
   // outcomes
   // LIVE: dell'attacco si segnano solo gli esiti che chiudono lo scambio (punto, errore, murato)
   const liveAtk=S.mode==='live'&&S.selFund==='attacco';
-  const outs=FUNDAMENTALS[S.selFund].outcomes.filter(o=>!liveAtk||['#','=','/'].includes(o.k));
+  const outs=FUNDAMENTALS[S.selFund].outcomes.filter(o=>!liveAtk||['#','-','=','/'].includes(o.k)); // LIVE: punto, difeso, errore, murato
   $('#outcomeGrid').innerHTML=outs.map(o=>`<button class="out ${o.cls}" data-o="${o.k}"><span class="badge">${o.k}</span><span class="lbl">${o.lbl}</span></button>`).join('');
   $$('#outcomeGrid .out').forEach(b=>b.onclick=()=>recordAction(b.dataset.o));
   renderSubType();renderAssist();
@@ -2851,7 +2851,7 @@ function renderAssist(){
   $('#autoBtn').classList.toggle('on',S.auto);$('#autoBtn').setAttribute('aria-pressed',S.auto);
   const o=FUNDAMENTALS[S.selFund].outcomes.find(x=>x.k===STD_OUT[S.selFund]);
   $('#stdBtn').textContent='✓ '+t('scout.std')+' · '+(o?o.lbl:'');
-  $('#stdBtn').classList.toggle('hidden',S.mode==='live'&&S.selFund==='attacco');
+  $('#stdBtn').classList.remove('hidden');
   const live=S.mode==='live';
   $('#autoBtn').classList.toggle('hidden',live);
   $('#nextHint').textContent=live?t('scout.hintLive'):S.auto?t('scout.hintAuto'):'';
@@ -3947,7 +3947,8 @@ function fundMetrics(fund,list,nSets){
     m.main=m.posPct;m.mainTxt=fmtPct(m.posPct);m.mainLbl='Pos%';
   }else if(fund==='attacco'){
     // scout LIVE: si registrano solo gli attacchi che chiudono lo scambio → Kill%/Eff% non avrebbero senso
-    m.closingOnly=n>0&&list.every(a=>a.mode!=='video');
+    // se nel LIVE si segnano anche gli attacchi difesi (palla in gioco), le percentuali tornano ad avere senso
+    m.closingOnly=n>0&&list.every(a=>a.mode!=='video')&&!list.some(a=>['-','+','v'].includes(a.outcome));
     m.saldo=c['#']-c['=']-c['/'];
     if(m.closingOnly){
       m.killPct=null;m.errPct=null;m.blkPct=null;m.touchPct=null;m.eff=null;
@@ -4764,14 +4765,14 @@ if('serviceWorker' in navigator){
 // =========================================================
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
-<ul><li><b>Mappa delle difese</b> (Stat → Mappa): dove difendete e con che esito, zona per zona.</li>
+<ul><li><b>LIVE: attacco «difeso»</b> (palla rimasta in gioco) e ✓ Standard anche per l'attacco; segnando i difesi in Stat compaiono Kill% ed Efficienza.</li>
+<li><b>Mappa delle difese</b> (Stat → Mappa): dove difendete e con che esito, zona per zona.</li>
 <li><b>⇄ Cambia lato</b> sul campo delle traiettorie: la tua squadra a sinistra o a destra come nel video; si inverte da solo a ogni set e a 8 punti nel tie-break.</li>
 <li><b>Punto rapido dal punteggio:</b> tocca il numero di <b>NOI</b> o dell'<b>AVVERSARIO</b> nella barra in alto e scegli come è arrivato il punto, senza scorrere.</li>
 <li><b>LIVE più veloce:</b> dopo ogni azione il fondamentale successivo è già proposto (battuta → difesa, ricezione/difesa → attacco) e il giocatore si deseleziona, così non registri per sbaglio sul giocatore di prima.</li>
 <li><b>🔄 Cambio in 3 tocchi:</b> accanto alla panchina; scelti chi esce e chi entra, si conferma da solo (si annulla con ↶).</li>
 <li><b>VIDEO: il video resta fisso in alto</b> mentre scouti; i comandi stanno su una riga e le opzioni (sorgente, velocità, auto-pausa…) dietro <b>⚙</b>.</li>
-<li><b>Campo delle traiettorie orizzontale</b> sotto al video: noi a sinistra, avversario a destra.</li>
-<li><b>Telefono girato o tablet in orizzontale:</b> video e scout affiancati da soli; sul telefono sparisce l'intestazione per lasciare spazio.</li>
+<li><b>Campo delle traiettorie orizzontale</b> sotto al video, con la tua squadra dal lato che scegli (⇄).</li>
 </ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
 <p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati restano solo sul tuo telefono: niente viene caricato su server.</p>
@@ -4813,7 +4814,7 @@ const GUIDE=[
 <li><b>✓ Standard</b> registra con un tocco l'esito più comune.</li>
 <li><b>⚡ Veloce</b>: dopo il giocatore salta subito al fondamentale; <b>↺ Stesso giocatore</b> ripete l'ultimo.</li>
 <li><b>Punto rapido</b> (tocca il punteggio): punto nostro, errore avversario, errore nostro, punto avversario… quando non vuoi registrare chi l'ha fatto.</li></ul>
-<div class="tip">Nel LIVE dell'attacco si segnano solo gli esiti che chiudono lo scambio (punto, errore, murato). Per il dettaglio completo usa lo scout da video.</div>`},
+<div class="tip">Nel LIVE l'attacco ha quattro esiti: <b>punto</b>, <b>difeso</b> (palla rimasta in gioco), <b>murato</b> ed <b>errore</b>; ✓ Standard = difeso. Se segni anche i difesi, in Stat compaiono <b>Kill%</b> ed <b>Efficienza</b> dell'attacco; se segni solo gli attacchi che chiudono lo scambio vedi il Saldo (punti − errori − murati). Positivo e tocco muro si segnano nello scout da video.</div>`},
 {id:'video',ic:'🎬',t:'Scout da video',h:`
 <p>Lo scout da video è il modo più completo di usare VBScout: rivedi la partita con calma, registri <b>ogni tocco</b> con le <b>traiettorie</b>, e ogni azione resta <b>agganciata al momento del video</b>, così poi la rivedi con un tocco.</p>
 <h4>1 · Prepara la partita</h4>
@@ -4834,7 +4835,7 @@ const GUIDE=[
 <li><b>⧉ Affianca</b>: video e scout uno accanto all'altro. Quando giri il telefono o usi il tablet <b>in orizzontale</b> si attiva da solo (sul telefono sparisce anche l'intestazione per lasciare spazio); con il pulsante puoi sceglierlo tu e l'app ricorda la scelta.</li></ul>
 <h4>4 · Cosa registri in più rispetto al LIVE</h4>
 <ul><li><b>Tutti i fondamentali</b>, compresa l'<b>alzata</b> con la direzione (dove alza il palleggiatore).</li>
-<li><b>Tutti gli esiti</b> dell'attacco: punto, positivo, difeso, tocco muro, murato, errore → in Stat compaiono <b>Kill%</b> ed <b>Efficienza</b>.</li>
+<li><b>Tutti gli esiti</b> dell'attacco, anche <b>positivo</b> e <b>tocco muro</b> (nel LIVE ci sono punto, difeso, murato, errore) → in Stat <b>Kill%</b> ed <b>Efficienza</b> complete.</li>
 <li>Le <b>traiettorie</b> (facoltative) si disegnano sul <b>campo orizzontale</b> sotto al video, rete al centro. Con <b>⇄ Cambia lato</b> metti la tua squadra <b>a sinistra o a destra</b>, come la vedi nel video: la scelta vale per il set, al set successivo i lati si invertono da soli (le squadre cambiano campo) e nel tie-break si invertono di nuovo a 8 punti. Per battuta, attacco e alzata la <b>partenza si mette da sola</b> dove si trova il giocatore, tu tocchi solo il punto d'arrivo. Con <b>↺ Azzera</b> la disegni a mano con 2 tocchi. Con il pulsante <b>📍 Traiettorie</b> spegni il campo e registri solo giocatore, fondamentale ed esito.</li>
 <li>In <b>difesa</b> non c'è traiettoria: tocchi <b>un solo punto</b>, dove avete difeso la palla nella vostra metà campo (facoltativo). Con questi punti si costruisce la <b>mappa delle difese</b> in Stat → Mappa.</li>
 <li>Durante lo scambio i giocatori sul campo si spostano nelle <b>posizioni di gioco</b> (cambio di posto del 5-1): palleggiatore tra 2 e 3, opposto in 2, schiacciatore in 4, centrale in 3, libero in 5. A inizio scambio tornano nelle zone di rotazione.</li></ul>
