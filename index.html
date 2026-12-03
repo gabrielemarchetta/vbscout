@@ -637,6 +637,11 @@ video{width:100%;border-radius:14px;background:#000;display:block}
         <div class="maphead"><b id="mapTrajTitle">Traiettorie · Attacco</b><span class="tag" id="mapTrajCount">0 azioni</span></div>
         <div class="mapwrap"><canvas id="mapTraj" data-i18n-aria="map.trajAria" aria-label="Mappa delle traiettorie"></canvas></div>
       </div>
+      <div class="card mapcard">
+        <div class="maphead"><b data-i18n="map.digTitle">Difesa · dove difendete</b><span class="tag" id="mapDigCount">0 azioni</span></div>
+        <div class="mapwrap"><canvas id="mapDig" data-i18n-aria="map.digAria" aria-label="Mappa di densità delle difese"></canvas></div>
+        <div class="maplegend" id="mapDigLegend" style="margin-top:8px;font-size:12px"></div>
+      </div>
     </div>
     <div class="card maplegend" id="mapLegend"></div>
     <div class="sec-title"><span data-i18n="map.vids">Azioni con video</span> <span class="tag" id="mapVidCount">0</span></div>
@@ -1363,6 +1368,10 @@ const I18N={
 'map.whiteBorder':["Bordo bianco = azione con video: toccala sulla mappa per rivederla","White border = action with video: tap it on the map to replay","Weißer Rand = Aktion mit Video: auf der Karte antippen zum Ansehen","Borde blanco = acción con vídeo: tócala en el mapa para volver a verla","Bord blanc = action avec vidéo : touche-la sur la carte pour la revoir"],
 'map.playAll':["Riproduci tutte in sequenza ({n})","Play all in sequence ({n})","Alle nacheinander abspielen ({n})","Reproducir todas en secuencia ({n})","Tout lire à la suite ({n})"],
 'map.noVid':["Nessuna azione con riferimento video. Tagga in modalità <b>VIDEO</b> per poterle rivedere da qui.","No actions with a video reference. Tag in <b>VIDEO</b> mode to replay them from here.","Keine Aktionen mit Videobezug. Im Modus <b>VIDEO</b> erfassen, um sie hier anzusehen.","Ninguna acción con referencia de vídeo. Etiqueta en modo <b>VIDEO</b> para verlas desde aquí.","Aucune action avec référence vidéo. Saisis en mode <b>VIDEO</b> pour les revoir d'ici."],
+'map.digTitle':["Difesa · dove difendete","Defence · where you dig","Abwehr · wo ihr abwehrt","Defensa · dónde defendéis","Défense · où vous défendez"],
+'map.digAria':["Mappa di densità delle difese","Dig density map","Dichtekarte der Abwehr","Mapa de densidad de las defensas","Carte de densité des défenses"],
+'map.noDig':["Nessuna difesa con il punto segnato","No digs with a marked point","Keine Abwehr mit markiertem Punkt","Ninguna defensa con el punto marcado","Aucune défense avec le point marqué"],
+'map.digNote':["Punto toccato in difesa (scout da video) · per zona: difese e % positive (# +)","Point tapped for digs (video scouting) · per zone: digs and % positive (# +)","Bei der Abwehr getippter Punkt (Video-Scouting) · pro Zone: Abwehren und % positiv (# +)","Punto tocado en defensa (scouting por vídeo) · por zona: defensas y % positivas (# +)","Point touché en défense (scouting vidéo) · par zone : défenses et % positives (# +)"],
 'map.noRec':["Nessuna ricezione con traiettoria","No receptions with trajectory","Keine Annahmen mit Flugbahn","Ninguna recepción con trayectoria","Aucune réception avec trajectoire"],
 'map.noTraj':["Nessuna traiettoria per questo filtro","No trajectories for this filter","Keine Flugbahnen für diesen Filter","Ninguna trayectoria para este filtro","Aucune trajectoire pour ce filtre"],
 // --- report ---
@@ -4398,7 +4407,7 @@ ${ATK_CLOSING?t('rep.legendLive'):''} ${t('rep.legend2')}${HAS_DIFESA?' · '+t('
 //  MAPPA (O6) — densità ricezioni + traiettorie per fondamentale
 // =========================================================
 let statTab='num', mapFund='attacco';
-const mapHits={mapRec:[],mapTraj:[]};   // punti cliccabili (coordinate normalizzate) → id azione
+const mapHits={mapRec:[],mapTraj:[],mapDig:[]};   // punti cliccabili (coordinate normalizzate) → id azione
 $$('#statTabSeg button').forEach(b=>b.onclick=()=>{
   statTab=b.dataset.st;
   $$('#statTabSeg button').forEach(x=>x.classList.toggle('on',x===b));
@@ -4442,30 +4451,37 @@ async function renderMap(){
   if(pSel.value!=='all')skill=skill.filter(a=>a.playerId===pSel.value);
   const rec=skill.filter(a=>a.fund==='ricezione'&&recPoint(a));
   const traj=skill.filter(a=>a.fund===mapFund).sort((a,b)=>a.ts-b.ts).slice(-300);
-  drawRecMap(rec);drawTrajMap(traj);
+  const dig=skill.filter(a=>a.fund==='difesa'&&a.to&&a.to.y>=.5);
+  drawRecMap(rec);drawTrajMap(traj);drawDigMap(dig);
   $('#mapRecCount').textContent=t('c.nActions',{n:rec.length});
+  $('#mapDigCount').textContent=t('c.nActions',{n:dig.length});
+  $('#mapDigLegend').innerHTML=FUNDAMENTALS.difesa.outcomes.map(o=>`<span><i style="background:${OUTCOME_COLOR[o.cls]}"></i>${o.k} ${o.lbl}</span>`).join('')+
+    `<div style="color:var(--mut2);margin-top:4px;flex-basis:100%">${t('map.digNote')}</div>`;
   $('#mapTrajCount').textContent=t('c.nActions',{n:traj.length});
   $('#mapTrajTitle').textContent=t('map.traj')+' · '+FUNDAMENTALS[mapFund].label;
   // legenda: esiti del fondamentale selezionato + scala densità
   $('#mapLegend').innerHTML=FUNDAMENTALS[mapFund].outcomes.map(o=>`<span><i style="background:${OUTCOME_COLOR[o.cls]}"></i>${o.k} ${o.lbl}</span>`).join('')+
     `<span><i style="background:linear-gradient(90deg,#2b6cff,#ffd23f,#ff4d5e)"></i>${t('map.density')}</span><span>${t('map.whiteBorder')}</span>`;
   // elenco azioni con video (ricezioni + fondamentale selezionato)
-  const vids=rec.concat(traj).filter(a=>a.videoTime>0).sort((a,b)=>a.ts-b.ts);
+  const vids=rec.concat(traj,dig).filter(a=>a.videoTime>0).sort((a,b)=>a.ts-b.ts);
   $('#mapVidCount').textContent=vids.length;
   $('#mapVidList').innerHTML=vids.length?
     `<button class="btn pri full" data-clips="${vids.map(a=>a.id).join(',')}" style="margin-bottom:8px">▶ ${t('map.playAll',{n:vids.length})}</button>`+
     vids.slice(-60).reverse().map(a=>`<div class="logrow"><span class="dot" style="background:${outcomeColor(a)}"></span>
-      ${actionLabel(a)} <span style="color:var(--mut2);font-size:11px">${esc(zoneLabel(a.fromZone))}→${esc(zoneLabel(a.toZone))}</span>
+      ${actionLabel(a)} <span style="color:var(--mut2);font-size:11px">${a.fund==='difesa'?esc(zoneLabel(a.toZone)):esc(zoneLabel(a.fromZone))+'→'+esc(zoneLabel(a.toZone))}</span>
       <span class="meta">${vlinkHtml(a)}</span></div>`).join('')
     :`<div class="empty" style="padding:18px">${t('map.noVid')}</div>`;
 }
-function drawRecMap(list){
-  const ctx=mapCtx('mapRec'),W=COURT.W,H=COURT.H;
+function drawRecMap(list){drawHalfMap('mapRec',list.map(a=>({a,p:recPoint(a)})),t('map.noRec'));}
+// difesa: il punto toccato in difesa (from = to) nella nostra metà
+function drawDigMap(list){drawHalfMap('mapDig',list.map(a=>({a,p:a.to})),t('map.noDig'));}
+// mappa della nostra metà: densità, punti colorati per esito e, per zona, numero di azioni e % positive (# +)
+function drawHalfMap(cid,pts,emptyTxt){
+  const ctx=mapCtx(cid),W=COURT.W,H=COURT.H;
   drawCourtBase(ctx);
-  // oscura la metà avversaria: la mappa riguarda la nostra ricezione
+  // oscura la metà avversaria: la mappa riguarda la nostra metà campo
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,W,H/2);
-  const pts=list.map(a=>({a,p:recPoint(a)}));
-  mapHits.mapRec=pts.map(o=>({x:o.p.x,y:o.p.y,id:o.a.id,v:o.a.videoTime>0}));
+  mapHits[cid]=pts.map(o=>({x:o.p.x,y:o.p.y,id:o.a.id,v:o.a.videoTime>0}));
   if(pts.length){
     // densità: somma di kernel gaussiani su griglia 3px, colorata blu→giallo→rosso
     const cs=3,gw=Math.ceil(W/cs),gh=Math.ceil(H/cs),g=new Float32Array(gw*gh),R=26,sig2=2*(R/2)**2;
@@ -4500,7 +4516,7 @@ function drawRecMap(list){
     ctx.font='700 11px Manrope';
     ctx.fillText(l.length?`${l.length} · ${Math.round(l.filter(a=>['#','+'].includes(a.outcome)).length/l.length*100)}% pos.`:'—',colX(c),r.y+8);
   });
-  if(!pts.length){ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='700 12px Manrope';ctx.fillText(t('map.noRec'),W/2,H/4);}
+  if(!pts.length){ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='700 12px Manrope';ctx.fillText(emptyTxt,W/2,H/4);}
 }
 function drawTrajMap(list){
   const ctx=mapCtx('mapTraj'),W=COURT.W,H=COURT.H;
@@ -4516,7 +4532,7 @@ function drawTrajMap(list){
   if(!list.length){ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='700 12px Manrope';ctx.textAlign='center';ctx.fillText(t('map.noTraj'),W/2,H/2-12);}
 }
 // tocco su un punto della mappa → riproduce l'azione più vicina con video (raggio 14px)
-['mapRec','mapTraj'].forEach(id=>$('#'+id).addEventListener('click',e=>{
+['mapRec','mapTraj','mapDig'].forEach(id=>$('#'+id).addEventListener('click',e=>{
   const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
   let best=null,bd=14;
   for(const h of mapHits[id]){if(!h.v)continue;const d=Math.hypot((h.x-x)*r.width,(h.y-y)*r.height);if(d<bd){bd=d;best=h;}}
@@ -4748,14 +4764,14 @@ if('serviceWorker' in navigator){
 // =========================================================
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
-<ul><li><b>⇄ Cambia lato</b> sul campo delle traiettorie: la tua squadra a sinistra o a destra come nel video; si inverte da solo a ogni set e a 8 punti nel tie-break.</li>
+<ul><li><b>Mappa delle difese</b> (Stat → Mappa): dove difendete e con che esito, zona per zona.</li>
+<li><b>⇄ Cambia lato</b> sul campo delle traiettorie: la tua squadra a sinistra o a destra come nel video; si inverte da solo a ogni set e a 8 punti nel tie-break.</li>
 <li><b>Punto rapido dal punteggio:</b> tocca il numero di <b>NOI</b> o dell'<b>AVVERSARIO</b> nella barra in alto e scegli come è arrivato il punto, senza scorrere.</li>
 <li><b>LIVE più veloce:</b> dopo ogni azione il fondamentale successivo è già proposto (battuta → difesa, ricezione/difesa → attacco) e il giocatore si deseleziona, così non registri per sbaglio sul giocatore di prima.</li>
 <li><b>🔄 Cambio in 3 tocchi:</b> accanto alla panchina; scelti chi esce e chi entra, si conferma da solo (si annulla con ↶).</li>
 <li><b>VIDEO: il video resta fisso in alto</b> mentre scouti; i comandi stanno su una riga e le opzioni (sorgente, velocità, auto-pausa…) dietro <b>⚙</b>.</li>
 <li><b>Campo delle traiettorie orizzontale</b> sotto al video: noi a sinistra, avversario a destra.</li>
 <li><b>Telefono girato o tablet in orizzontale:</b> video e scout affiancati da soli; sul telefono sparisce l'intestazione per lasciare spazio.</li>
-<li><b>Attaccante proposto dall'alzata</b> (Sequenza auto) e <b>scorciatoie da tastiera</b> per chi scouta al computer.</li>
 </ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
 <p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati restano solo sul tuo telefono: niente viene caricato su server.</p>
@@ -4820,7 +4836,7 @@ const GUIDE=[
 <ul><li><b>Tutti i fondamentali</b>, compresa l'<b>alzata</b> con la direzione (dove alza il palleggiatore).</li>
 <li><b>Tutti gli esiti</b> dell'attacco: punto, positivo, difeso, tocco muro, murato, errore → in Stat compaiono <b>Kill%</b> ed <b>Efficienza</b>.</li>
 <li>Le <b>traiettorie</b> (facoltative) si disegnano sul <b>campo orizzontale</b> sotto al video, rete al centro. Con <b>⇄ Cambia lato</b> metti la tua squadra <b>a sinistra o a destra</b>, come la vedi nel video: la scelta vale per il set, al set successivo i lati si invertono da soli (le squadre cambiano campo) e nel tie-break si invertono di nuovo a 8 punti. Per battuta, attacco e alzata la <b>partenza si mette da sola</b> dove si trova il giocatore, tu tocchi solo il punto d'arrivo. Con <b>↺ Azzera</b> la disegni a mano con 2 tocchi. Con il pulsante <b>📍 Traiettorie</b> spegni il campo e registri solo giocatore, fondamentale ed esito.</li>
-<li>In <b>difesa</b> non c'è traiettoria: tocchi <b>un solo punto</b>, dove avete difeso la palla nella vostra metà campo (facoltativo).</li>
+<li>In <b>difesa</b> non c'è traiettoria: tocchi <b>un solo punto</b>, dove avete difeso la palla nella vostra metà campo (facoltativo). Con questi punti si costruisce la <b>mappa delle difese</b> in Stat → Mappa.</li>
 <li>Durante lo scambio i giocatori sul campo si spostano nelle <b>posizioni di gioco</b> (cambio di posto del 5-1): palleggiatore tra 2 e 3, opposto in 2, schiacciatore in 4, centrale in 3, libero in 5. A inizio scambio tornano nelle zone di rotazione.</li></ul>
 <h4>5 · Sequenza automatica 🔁</h4>
 <p>Con <b>🔁 Sequenza auto</b> attiva, dopo ogni esito l'app <b>propone già il fondamentale successivo</b> (ricezione → alzata → attacco → difesa…) e, quando è chiaro, anche il giocatore: il battitore in zona 1 e il palleggiatore per l'alzata. Se scegli la <b>direzione dell'alzata</b>, propone anche <b>chi attacca</b>: posto 4 → schiacciatore in prima linea, primo tempo e sette → centrale, posto 2 → opposto, pipe → schiacciatore in seconda linea, seconda linea → opposto dietro. Tu tocchi solo il giocatore (se serve) e l'esito: si va molto più veloci.</p>
@@ -4861,6 +4877,7 @@ const GUIDE=[
 <li><b>Giocatore × Fondamentale</b>: tocca una cella per filtrare su quel giocatore e fondamentale.</li></ul>`},
 {id:'map',ic:'🗺️',t:'Mappe',h:`
 <ul><li><b>Ricezione</b>: dove cade la battuta avversaria, con la densità per zona.</li>
+<li><b>Difesa</b>: dove difendete (il punto toccato in difesa nello scout da video), con la densità e, per ogni zona, quante difese e la % di positive (# e +). Ti dice in quali zone la difesa regge e in quali no.</li>
 <li><b>Traiettorie</b>: battute, attacchi e alzate disegnate sul campo, colorate per esito.</li>
 <li>Usa i <b>filtri</b> (giocatore, fondamentale, partita) per vedere, per esempio, dove attacca il tuo opposto.</li>
 <li>I punti con il <b>bordo bianco</b> hanno il video: toccali per rivedere l'azione.</li></ul>`},
