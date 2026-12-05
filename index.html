@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c0e12">
 <title>VBScout — Scouting Pallavolo</title>
+<!-- anteprima del link (WhatsApp, Instagram, Facebook, Telegram): per queste l'indirizzo dell'immagine deve essere completo -->
+<meta name="description" content="Scouting pallavolo dal telefono, live e da video: statistiche, rotazioni e report PDF. Funziona offline in palestra. Demo gratis.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VBScout">
+<meta property="og:locale" content="it_IT">
+<meta property="og:title" content="VBScout — Scouting pallavolo dal telefono">
+<meta property="og:description" content="Scout live e da video, statistiche e report PDF. Funziona offline in palestra. Prova la demo gratis.">
+<meta property="og:url" content="https://gabrielemarchetta.github.io/vbscout/">
+<meta property="og:image" content="https://gabrielemarchetta.github.io/vbscout/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="VBScout: scouting pallavolo dal telefono, live e da video">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -108,6 +121,12 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xm
 .btn:active{transform:scale(.97)}
 .btn.pri{background:linear-gradient(180deg,var(--acc),var(--acc-d));border:none;color:var(--on-acc);box-shadow:0 8px 22px rgba(255,106,43,.32)}
 .btn.gho{background:transparent}
+/* partita di prova: giallo ben visibile in entrambi i temi */
+.smpbox{background:#ffd23f;color:#141414;border:2px solid #141414;border-radius:var(--rad);padding:12px 14px;margin:0 0 14px}
+.smpt{font-weight:800;font-size:15px;letter-spacing:.5px}
+.smpd{font-size:13px;line-height:1.4;margin-top:4px}
+.smpbox .btn.gho{color:#141414;border-color:#141414}
+.smpbtn{background:#ffd23f;color:#141414;border-color:#141414}
 .btn.sm{padding:9px 13px;font-size:13px;border-radius:9px}
 .btn.danger{color:var(--bad);border-color:rgba(255,77,94,.4)}
 .btn.full{width:100%}
@@ -404,6 +423,7 @@ video{width:100%;border-radius:14px;background:#000;display:block}
 
 <!-- ============ MATCH / SETUP VIEW ============ -->
 <section class="view" id="v-match">
+  <div class="smpBanner"></div>
   <div id="bkBanner"></div>
   <div class="sec-title" data-i18n="match.current">Partita corrente</div>
   <div class="card" id="matchCard"></div>
@@ -411,6 +431,7 @@ video{width:100%;border-radius:14px;background:#000;display:block}
   <div class="sec-title" data-i18n="match.teams">Le tue squadre</div>
   <div id="teamList"></div>
   <button class="btn gho full" id="addTeamBtn" data-i18n="team.add">+ Nuova squadra</button>
+  <div id="smpTry"></div>
 
   <div class="sec-title" data-i18n="match.archive">Archivio partite</div>
   <div id="matchArchive"></div>
@@ -419,6 +440,7 @@ video{width:100%;border-radius:14px;background:#000;display:block}
 
 <!-- ============ ROSTER VIEW ============ -->
 <section class="view hidden" id="v-roster">
+  <div class="smpBanner"></div>
   <div class="sec-title"><span data-i18n="roster.title">Rosa</span> — <span id="rosterTeamName">—</span></div>
   <div class="card">
     <div class="pgrid" id="rosterGrid"></div>
@@ -612,6 +634,7 @@ video{width:100%;border-radius:14px;background:#000;display:block}
 
 <!-- ============ STATS VIEW ============ -->
 <section class="view hidden" id="v-stats">
+  <div class="smpBanner"></div>
   <div class="seg" id="statTabSeg" style="margin:4px 0 2px">
     <button data-st="num" class="on">📊 <span data-i18n="st.tabNum">Numeri</span></button>
     <button data-st="map">🗺️ <span data-i18n="st.tabMap">Mappa</span></button>
@@ -792,7 +815,7 @@ const I18N={
 'acc.haveAcc':["Hai già un account? Accedi","Already have an account? Sign in","Schon ein Konto? Anmelden","¿Ya tienes cuenta? Inicia sesión","Déjà un compte ? Connecte-toi"],
 'acc.privacy':["Usiamo la tua email solo per l'accesso e la licenza. Squadre, giocatori e partite restano solo su questo dispositivo.","We use your email only for sign-in and the licence. Teams, players and matches stay only on this device.","Deine E-Mail dient nur zur Anmeldung und Lizenz. Mannschaften, Spieler und Spiele bleiben nur auf diesem Gerät.","Usamos tu email solo para el acceso y la licencia. Equipos, jugadores y partidos se quedan solo en este dispositivo.","Ton e-mail sert uniquement à la connexion et à la licence. Équipes, joueurs et matchs restent sur cet appareil."],
 'acc.privacyLink':["Informativa privacy","Privacy notice","Datenschutzhinweis","Aviso de privacidad","Avis de confidentialité"],
-'acc.privacyText':["Titolare: lo sviluppatore di VBScout (contatto: vbscout.coach@gmail.com · Instagram @joel86volley). Dati raccolti: email e password, gestite da Google Firebase con server in Europa; la password non è mai visibile allo sviluppatore. Finalità: accesso all'app e verifica della licenza. Conservazione: finché l'account esiste; puoi chiederne la cancellazione in qualsiasi momento tramite il contatto indicato. I dati di squadre, giocatori, partite e statistiche non vengono mai inviati a nessun server.","Controller: the VBScout developer (contact: vbscout.coach@gmail.com · Instagram @joel86volley). Data collected: email and password, handled by Google Firebase on European servers; the password is never visible to the developer. Purpose: access to the app and licence check. Retention: as long as the account exists; you can ask for deletion at any time via the contact above. Team, player, match and statistics data are never sent to any server.","Verantwortlich: der Entwickler von VBScout (Kontakt: vbscout.coach@gmail.com · Instagram @joel86volley). Erhobene Daten: E-Mail und Passwort, verwaltet von Google Firebase auf europäischen Servern; das Passwort ist für den Entwickler nie sichtbar. Zweck: Zugang zur App und Lizenzprüfung. Speicherdauer: solange das Konto besteht; Löschung jederzeit über den Kontakt oben möglich. Mannschafts-, Spieler-, Spiel- und Statistikdaten werden nie an einen Server gesendet.","Responsable: el desarrollador de VBScout (contacto: vbscout.coach@gmail.com · Instagram @joel86volley). Datos recogidos: email y contraseña, gestionados por Google Firebase con servidores en Europa; la contraseña nunca es visible para el desarrollador. Finalidad: acceso a la app y verificación de la licencia. Conservación: mientras exista la cuenta; puedes pedir su eliminación en cualquier momento mediante el contacto indicado. Los datos de equipos, jugadores, partidos y estadísticas nunca se envían a ningún servidor.","Responsable : le développeur de VBScout (contact : vbscout.coach@gmail.com · Instagram @joel86volley). Données collectées : e-mail et mot de passe, gérés par Google Firebase sur des serveurs européens ; le mot de passe n'est jamais visible par le développeur. Finalité : accès à l'app et vérification de la licence. Conservation : tant que le compte existe ; tu peux demander la suppression à tout moment via le contact indiqué. Les données d'équipes, joueurs, matchs et statistiques ne sont jamais envoyées à un serveur."],
+'acc.privacyText':["Titolare: lo sviluppatore di VBScout (contatto: vbscout.coach@gmail.com · Instagram @vbscout.coach). Dati raccolti: email e password, gestite da Google Firebase con server in Europa; la password non è mai visibile allo sviluppatore. Finalità: accesso all'app e verifica della licenza. Conservazione: finché l'account esiste; puoi chiederne la cancellazione in qualsiasi momento tramite il contatto indicato. I dati di squadre, giocatori, partite e statistiche non vengono mai inviati a nessun server.","Controller: the VBScout developer (contact: vbscout.coach@gmail.com · Instagram @vbscout.coach). Data collected: email and password, handled by Google Firebase on European servers; the password is never visible to the developer. Purpose: access to the app and licence check. Retention: as long as the account exists; you can ask for deletion at any time via the contact above. Team, player, match and statistics data are never sent to any server.","Verantwortlich: der Entwickler von VBScout (Kontakt: vbscout.coach@gmail.com · Instagram @vbscout.coach). Erhobene Daten: E-Mail und Passwort, verwaltet von Google Firebase auf europäischen Servern; das Passwort ist für den Entwickler nie sichtbar. Zweck: Zugang zur App und Lizenzprüfung. Speicherdauer: solange das Konto besteht; Löschung jederzeit über den Kontakt oben möglich. Mannschafts-, Spieler-, Spiel- und Statistikdaten werden nie an einen Server gesendet.","Responsable: el desarrollador de VBScout (contacto: vbscout.coach@gmail.com · Instagram @vbscout.coach). Datos recogidos: email y contraseña, gestionados por Google Firebase con servidores en Europa; la contraseña nunca es visible para el desarrollador. Finalidad: acceso a la app y verificación de la licencia. Conservación: mientras exista la cuenta; puedes pedir su eliminación en cualquier momento mediante el contacto indicado. Los datos de equipos, jugadores, partidos y estadísticas nunca se envían a ningún servidor.","Responsable : le développeur de VBScout (contact : vbscout.coach@gmail.com · Instagram @vbscout.coach). Données collectées : e-mail et mot de passe, gérés par Google Firebase sur des serveurs européens ; le mot de passe n'est jamais visible par le développeur. Finalité : accès à l'app et vérification de la licence. Conservation : tant que le compte existe ; tu peux demander la suppression à tout moment via le contact indiqué. Les données d'équipes, joueurs, matchs et statistiques ne sont jamais envoyées à un serveur."],
 'acc.created':["Per attivare la versione completa acquista il pass stagione qui sotto, oppure contattami.","To activate the full version, buy the season pass below or contact me.","Um die Vollversion zu aktivieren, kaufe unten den Saisonpass oder kontaktiere mich.","Para activar la versión completa, compra el pase de temporada abajo o contáctame.","Pour activer la version complète, achète le pass saison ci-dessous ou contacte-moi."],
 'acc.signedIn':["Accesso effettuato","Signed in","Angemeldet","Sesión iniciada","Connecté"],
 'acc.noLic':["Nessuna licenza attiva per questo account. Contattami per attivarla.","No active licence for this account. Contact me to activate it.","Keine aktive Lizenz für dieses Konto. Kontaktiere mich zur Aktivierung.","Ninguna licencia activa para esta cuenta. Contáctame para activarla.","Aucune licence active pour ce compte. Contacte-moi pour l'activer."],
@@ -897,6 +920,23 @@ const I18N={
 'home.ended':["🏁 Conclusa {r}","🏁 Finished {r}","🏁 Beendet {r}","🏁 Terminado {r}","🏁 Terminé {r}"],
 'home.live':["In corso {r}","In progress {r}","Läuft {r}","En curso {r}","En cours {r}"],
 'home.toPlay':["Da giocare","To be played","Noch zu spielen","Por jugar","À jouer"],
+// --- partita di prova (dati inventati, fuori dai limiti della demo) ---
+'smp.try':["🧪 Guarda una partita di prova","🧪 See a sample match","🧪 Beispielspiel ansehen","🧪 Ver un partido de prueba","🧪 Voir un match d'essai"],
+'smp.tryD':["Dati inventati, già pronti: statistiche, mappe e report PDF senza inserire niente.","Made-up data, ready to go: stats, maps and PDF report without entering anything.","Erfundene Daten, sofort bereit: Statistiken, Karten und PDF-Bericht ohne Eingaben.","Datos inventados, listos: estadísticas, mapas e informe PDF sin introducir nada.","Données inventées, prêtes : statistiques, cartes et rapport PDF sans rien saisir."],
+'smp.team':["🧪 Squadra di prova","🧪 Sample team","🧪 Beispielteam","🧪 Equipo de prueba","🧪 Équipe d'essai"],
+'smp.cat':["Dati inventati","Made-up data","Erfundene Daten","Datos inventados","Données inventées"],
+'smp.opp':["Avversario di prova","Sample opponent","Beispielgegner","Rival de prueba","Adversaire d'essai"],
+'smp.bannerT':["PARTITA DI PROVA","SAMPLE MATCH","BEISPIELSPIEL","PARTIDO DE PRUEBA","MATCH D'ESSAI"],
+'smp.banner':["Dati inventati per vedere come funziona VBScout. Non conta nei limiti della demo.","Made-up data to see how VBScout works. It doesn't count towards the demo limits.","Erfundene Daten, um VBScout kennenzulernen. Zählt nicht zu den Demo-Grenzen.","Datos inventados para ver cómo funciona VBScout. No cuenta en los límites de la demo.","Données inventées pour voir comment fonctionne VBScout. Ne compte pas dans les limites de la démo."],
+'smp.own':["+ Crea la tua squadra","+ Create your team","+ Eigene Mannschaft anlegen","+ Crea tu equipo","+ Crée ton équipe"],
+'smp.del':["🗑 Elimina la prova","🗑 Delete the sample","🗑 Beispiel löschen","🗑 Eliminar la prueba","🗑 Supprimer l'essai"],
+'smp.delQ':["Eliminare la partita di prova?","Delete the sample match?","Beispielspiel löschen?","¿Eliminar el partido de prueba?","Supprimer le match d'essai ?"],
+'smp.delMsg':["Vengono tolti squadra, giocatori e partita di prova. Le tue squadre e partite non vengono toccate.","The sample team, players and match are removed. Your own teams and matches are not touched.","Beispielteam, Spieler und Spiel werden entfernt. Deine eigenen Mannschaften und Spiele bleiben unverändert.","Se eliminan el equipo, los jugadores y el partido de prueba. Tus equipos y partidos no se tocan.","L'équipe, les joueurs et le match d'essai sont supprimés. Tes équipes et matchs ne sont pas touchés."],
+'smp.ready':["Partita di prova pronta: guarda Stat e il report PDF","Sample match ready: check Stats and the PDF report","Beispielspiel bereit: sieh dir Statistik und PDF-Bericht an","Partido de prueba listo: mira Estad. y el informe PDF","Match d'essai prêt : regarde Stats et le rapport PDF"],
+'smp.err':["Non è stato possibile creare la partita di prova","Could not create the sample match","Beispielspiel konnte nicht erstellt werden","No se pudo crear el partido de prueba","Impossible de créer le match d'essai"],
+'smp.open':["🧪 Apri la partita di prova","🧪 Open the sample match","🧪 Beispielspiel öffnen","🧪 Abrir el partido de prueba","🧪 Ouvrir le match d'essai"],
+'smp.deleted':["Partita di prova eliminata","Sample match deleted","Beispielspiel gelöscht","Partido de prueba eliminado","Match d'essai supprimé"],
+'smp.noEdit':["La squadra e la partita di prova non si possono rinominare","The sample team and match can't be renamed","Beispielteam und -spiel können nicht umbenannt werden","El equipo y el partido de prueba no se pueden renombrar","L'équipe et le match d'essai ne peuvent pas être renommés"],
 'home.step1':["1 · Crea la tua squadra","1 · Create your team","1 · Erstelle deine Mannschaft","1 · Crea tu equipo","1 · Crée ton équipe"],
 'home.step1d':["Inizia dal nome della squadra che vuoi scoutare.","Start with the name of the team you want to scout.","Beginne mit dem Namen der Mannschaft, die du scouten willst.","Empieza por el nombre del equipo que quieres analizar.","Commence par le nom de l'équipe que tu veux scouter."],
 'home.step2':["2 · Aggiungi i giocatori","2 · Add the players","2 · Spieler hinzufügen","2 · Añade los jugadores","2 · Ajoute les joueurs"],
@@ -1721,7 +1761,7 @@ async function saveState(){await put('meta',{k:'state',currentTeam:S.currentTeam
 //  Per revocare togli l'impronta dalla lista.
 // =========================================================
 const DEMO_MAX_TEAMS=1, DEMO_MAX_MATCHES=2;
-const CONTACT_URL='https://instagram.com/joel86volley';
+const CONTACT_URL='https://instagram.com/vbscout.coach';
 const CONTACT_EMAIL='vbscout.coach@gmail.com';
 const mailBtn=(mt='8px')=>`<a class="btn gho full" href="mailto:${CONTACT_EMAIL}?subject=VBScout" style="margin-top:${mt};text-align:center;text-decoration:none">📧 ${CONTACT_EMAIL}</a>`;
 // Acquisto: Payment Link di Stripe LIVE (pubblico: nessun segreto). Per le prove usare il link della sandbox.
@@ -1763,7 +1803,7 @@ async function hashCode(c){
   const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('vbscout:'+normCode(c)));
   return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 }
-const realMatches=()=>S.matches.filter(m=>!m.sourceMatch).length;
+const realMatches=()=>S.matches.filter(m=>!m.sourceMatch&&!m.sample).length; // copie video e partita di prova non contano
 async function loadLic(){
   const r=await getOne('meta','lic')||{};
   LIC.code=r.code||null;LIC.made=Math.max(r.made||0,realMatches());
@@ -1982,7 +2022,7 @@ function accountInfoSheet(){
     ACCT=null;await saveAcct();applyLicState();renderMatchView();toast(t('acc.logout')+' ✓');
   };
 }
-const canNewTeam=()=>LIC.unlocked||S.teams.length<DEMO_MAX_TEAMS;
+const canNewTeam=()=>LIC.unlocked||S.teams.filter(x=>!x.sample).length<DEMO_MAX_TEAMS; // la squadra di prova non conta
 const canNewMatch=()=>LIC.unlocked||LIC.made<DEMO_MAX_MATCHES;
 // link di pagamento con email e UID dell'account: nel pannello Stripe il pagamento mostra chi attivare
 function buyUrl(){
@@ -2057,6 +2097,7 @@ function limitSheet(why){
 
 $('#addTeamBtn').onclick=()=>{if(!canNewTeam())return limitSheet(t('lic.oneTeam'));teamSheet();};
 function teamSheet(team){
+  if(team&&team.sample)return toast(t('smp.noEdit')); // la prova si elimina dal riquadro giallo
   const ed=!!team;
   modal(`<h2 style="margin:0 0 14px;font-size:22px">${ed?t('team.edit'):t('team.new')}</h2>
     <label class="fld">${t('team.name')}</label><input class="inp" id="tName" value="${esc(team?.name||'')}" placeholder="${t('team.namePh')}">
@@ -2082,11 +2123,172 @@ function teamSheet(team){
 }
 
 // =========================================================
+//  PARTITA DI PROVA: squadra, giocatori e partita inventati (sample:true),
+//  generati sul dispositivo con le stesse regole dello scout LIVE (rotazioni, libero, fasi K1/K2).
+//  Non contano nei limiti della demo; si eliminano con un tocco. Niente rete, niente file in più.
+// =========================================================
+const isSampleTeam=tm=>!!(tm&&tm.sample);
+const sampleTeam=()=>S.teams.find(isSampleTeam)||null;
+function sampleRng(seed){return ()=>{seed|=0;seed=seed+0x6D2B79F5|0;let x=Math.imul(seed^seed>>>15,1|seed);x=x+Math.imul(x^x>>>7,61|x)^x;return ((x^x>>>14)>>>0)/4294967296;};}
+let sampleBusy=false;
+async function openSample(){
+  const ex=sampleTeam();
+  if(ex){
+    S.currentTeam=ex;S.currentMatch=S.matches.filter(m=>m.teamId===ex.id).sort((a,b)=>b.createdAt-a.createdAt)[0]||null;
+    S.selPlayer=null;S.from=null;S.to=null;S.setCall=null;
+    await saveState();show('match');return;
+  }
+  if(sampleBusy)return;sampleBusy=true;
+  try{await buildSample();}catch(e){console.warn('partita di prova',e);await loadAll();renderMatchView();toast(t('smp.err'));}
+  finally{sampleBusy=false;}
+}
+async function buildSample(seed=28){ // seme fisso: stessa partita (3-1) su ogni dispositivo
+  const R=sampleRng(seed);
+  const pick=o=>{let r=R(),acc=0;for(const k in o){acc+=o[k];if(r<acc)return k;}return Object.keys(o).pop();};
+  const now=Date.now();
+  const team={id:uid(),name:t('smp.team'),cat:t('smp.cat'),createdAt:now,sample:true};
+  const P=(number,name,role)=>({id:uid(),teamId:team.id,number,name,role,sample:true});
+  const pl={S:P(3,'Luca Bianchi','Palleggiatore'),O:P(8,'Andrea Ferri','Opposto'),H1:P(5,'Matteo Galli','Schiacciatore'),
+    H2:P(11,'Davide Conti','Schiacciatore'),M1:P(7,'Simone Moretti','Centrale'),M2:P(14,'Paolo Greco','Centrale'),
+    L:P(1,'Nicola Fontana','Libero'),B1:P(10,'Riccardo Testa','Schiacciatore'),B2:P(12,'Filippo Leone','Centrale'),B3:P(6,'Tommaso Villa','Palleggiatore')};
+  const players=Object.values(pl);
+  const m={id:uid(),teamId:team.id,createdAt:now,opponent:t('smp.opp'),date:localISODate(),homeAway:'home',
+    format:{type:'bo5'},sets:[],curSet:0,sample:true};
+  // lo stato dell'app serve agli helper dello scout (curOnCourt, phaseNow…): lo uso e poi passo alla prova
+  S.players.push(...players);S.currentTeam=team;S.currentMatch=m;
+  const acts=[];let ts=now-3*3600*1000;
+  // coordinate normalizzate del campo (noi nella metà bassa, y>0.5)
+  const W=COURT.W,M=COURT.M,colOf={4:0,3:1,2:2,5:0,6:1,1:2};
+  const jit=(v,d)=>v+(R()-.5)*d;
+  const ourPos=z=>({x:(M+((colOf[z]+.5)/3)*(W-2*M))/W+(R()-.5)*.12,y:[2,3,4].includes(z)?jit(.6,.06):jit(.84,.12)});
+  const oppPt=()=>({x:.1+R()*.8,y:.08+R()*.36});
+  const clamp=p=>({x:Math.min(.95,Math.max(.05,p.x)),y:Math.min(.98,Math.max(.02,p.y))});
+  const rec=(fund,pid,outcome,from,to,extra)=>{
+    const s=m.sets[m.curSet],oc=FUNDAMENTALS[fund].outcomes.find(x=>x.k===outcome);
+    from=from&&clamp(from);to=to&&clamp(to);
+    const a={id:uid(),matchId:m.id,teamId:team.id,playerId:pid,fund,outcome,
+      from:from||null,to:to||null,fromZone:from?zoneOf(from):null,toZone:to?zoneOf(to):null,setCall:null,
+      serveType:null,attackType:null,...(extra||{}),
+      rotation:curSetterZone(),phase:phaseNow(),playerZone:playerZoneNow(pid),formationSnapshot:formationSnapshot(),
+      setNum:m.curSet+1,mode:'live',videoTime:null,ts:ts+=6000+Math.floor(R()*9000)};
+    acts.push(a);
+    if(oc&&oc.pt){if(oc.pt==='us')s.us++;else s.them++;applyServeAfterPoint(a,oc.pt);return true;}
+    return false;
+  };
+  const gen=(side,gtype,gsub)=>{
+    const s=m.sets[m.curSet],usPt=(side==='us'&&gtype==='point')||(side==='opp'&&gtype==='error');
+    const a={id:uid(),matchId:m.id,teamId:team.id,generic:true,side,gtype,gsub:gsub||null,setNum:m.curSet+1,
+      rotation:curSetterZone(),phase:phaseNow(),mode:'live',videoTime:null,ts:ts+=6000+Math.floor(R()*9000)};
+    acts.push(a);if(usPt)s.us++;else s.them++;applyServeAfterPoint(a,usPt?'us':'opp');
+  };
+  const zonesNow=()=>curOnCourt().zones;
+  const zoneOfP=id=>{const z=zonesNow();return +Object.keys(z).find(k=>z[k]===id);};
+  const role=id=>String(players.find(p=>p.id===id)?.role||'').toLowerCase();
+  const backRow=()=>[5,6,1].map(z=>zonesNow()[z]);
+  const frontRow=()=>[4,3,2].map(z=>zonesNow()[z]);
+  // attacco: dopo una buona ricezione/difesa anche i centrali; altrimenti palla alta a schiacciatori/opposto
+  const attack=(q,depth)=>{
+    const fr=frontRow().filter(id=>role(id)!=='palleggiatore');
+    let cand=q>=1?fr:fr.filter(id=>role(id)!=='centrale');
+    const pipe=backRow().filter(id=>['schiacciatore','opposto'].includes(role(id)));
+    if(q>=1&&pipe.length&&R()<.15)cand=pipe;
+    if(!cand.length)cand=fr.length?fr:pipe;
+    const pid=cand[Math.floor(R()*cand.length)],z=zoneOfP(pid);
+    const kill=q>=2?.55:q>=1?.47:.35;
+    const o=pick({'#':kill,'v':.05,'/':.07,'=':.09,'-':1-kill-.21});
+    const at=role(pid)==='centrale'?'primotempo':[5,6,1].includes(z)?'pipe':(R()<.12?'pallonetto':'attacco');
+    if(rec('attacco',pid,o,ourPos(z),oppPt(),{attackType:at}))return;
+    defend(depth+1);
+  };
+  // fase di difesa: attacco avversario → punto loro, errore loro, muro o difesa nostra
+  const defend=depth=>{
+    if(depth>4){R()<.5?gen('opp','point','attacco'):gen('opp','error');return;}
+    const r=R();
+    if(r<.22){gen('opp','point',R()<.8?'attacco':'altro');return;}
+    if(r<.34){gen('opp','error');return;}
+    if(r<.52){
+      const fr=frontRow(),mb=fr.filter(id=>role(id)==='centrale');
+      const pid=mb.length&&R()<.6?mb[0]:fr[Math.floor(R()*fr.length)];
+      const o=pick({'#':.3,'+':.3,'-':.25,'=':.15});
+      if(rec('muro',pid,o,null,null))return;
+      if(o==='+'){attack(1,depth);return;}
+      defend(depth+1);return;
+    }
+    const br=backRow(),pid=br[Math.floor(R()*br.length)],z=zoneOfP(pid);
+    const o=pick({'#':.2,'+':.38,'-':.3,'=':.12});
+    const p=ourPos(z);
+    if(rec('difesa',pid,o,p,p))return;
+    attack(o==='#'?2:o==='+'?1:0,depth);
+  };
+  const rally=()=>{
+    const s=m.sets[m.curSet];
+    if(s.serve==='us'){
+      const srv=zonesNow()[1],o=pick({'#':.08,'=':.13,'+':.27,'-':.52});
+      const st=pick({saltofloat:.5,float:.3,salto:.2});
+      if(rec('battuta',srv,o,{x:jit(.75,.2),y:.985},oppPt(),{serveType:st}))return;
+      defend(0);return;
+    }
+    // ricevono libero e schiacciatori in seconda linea (più l'eventuale schiacciatore in zona 4)
+    const z=zonesNow(),rc=[5,6,1,4].map(k=>z[k]).filter(id=>['libero','schiacciatore'].includes(role(id)));
+    const pid=rc[Math.floor(R()*rc.length)]||z[6],zz=zoneOfP(pid);
+    const o=pick({'#':.22,'+':.35,'-':.25,'/':.06,'=':.06});
+    if(rec('ricezione',pid,o,{x:.2+R()*.6,y:.02},ourPos(zz)))return;
+    if(o==='/'){defend(1);return;}
+    attack(o==='#'?2:o==='+'?1:0,0);
+  };
+  // 4 set, meglio dei 5; formazione di partenza P1 con il palleggiatore in zona 1
+  const lineup={1:pl.S.id,2:pl.H1.id,3:pl.M1.id,4:pl.O.id,5:pl.H2.id,6:pl.M2.id};
+  for(let i=0;i<5;i++){
+    const first=i%2===0?'us':'opp';
+    m.sets.push({us:0,them:0,firstServe:first,serve:first,
+      lu:{lineup:{...lineup},setterId:pl.S.id,setterZone:1,libero:pl.L.id,libero2:null,libFor:[pl.M1.id,pl.M2.id],rotStep:0,libIn:null,libAuto:true,libSplit:false}});
+    m.curSet=i;
+    let guard=0;while(!setWinner(m,i)&&guard++<400)rally();
+    if(matchOverAfter(m,i))break;
+  }
+  m.finished=true;
+  // salvataggio in un'unica transazione
+  await new Promise((res,rej)=>{
+    const tr=db.transaction(['teams','players','matches','actions'],'readwrite');
+    tr.objectStore('teams').put(team);players.forEach(p=>tr.objectStore('players').put(p));
+    tr.objectStore('matches').put(m);acts.forEach(a=>tr.objectStore('actions').put(a));
+    tr.oncomplete=()=>res();tr.onerror=()=>rej(tr.error);tr.onabort=()=>rej(tr.error);
+  });
+  S.teams.push(team);S.matches.push(m);S._syncFor=null;S.selPlayer=null;S.from=null;S.to=null;S.setCall=null;
+  await saveState();show('match');toast(t('smp.ready'));
+}
+async function deleteSample(){
+  const tm=sampleTeam();if(!tm)return;
+  if(!await confirmSheet(t('smp.delQ'),t('smp.delMsg'),t('smp.del')))return;
+  const pls=await getByIndex('players','team',tm.id);for(const p of pls)await del('players',p.id);
+  const mts=await getByIndex('matches','team',tm.id);
+  for(const x of mts){const acts=await getByIndex('actions','match',x.id);for(const a of acts)await del('actions',a.id);await del('matches',x.id);}
+  await del('teams',tm.id);
+  await loadAll();
+  if(isSampleTeam(S.currentTeam)){S.currentTeam=S.teams.find(x=>!x.sample)||null;S.currentMatch=null;}
+  await saveState();show('match');toast(t('smp.deleted'));
+}
+// riquadro ben visibile in cima a Partita, Rosa e Stat quando si guarda la prova
+function renderSampleBanners(){
+  const on=isSampleTeam(S.currentTeam);
+  $$('.smpBanner').forEach(el=>{
+    if(!on){el.innerHTML='';return;}
+    el.innerHTML=`<div class="smpbox"><div class="smpt">🧪 ${t('smp.bannerT')}</div>
+      <div class="smpd">${t('smp.banner')}</div>
+      <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn pri grow" data-smp="own">${t('smp.own')}</button>
+      <button class="btn gho grow" data-smp="del">${t('smp.del')}</button></div></div>`;
+  });
+  $$('[data-smp="own"]').forEach(b=>b.onclick=()=>{show('match');$('#addTeamBtn').click();});
+  $$('[data-smp="del"]').forEach(b=>b.onclick=()=>deleteSample());
+}
+
+// =========================================================
 //  MATCH VIEW
 // =========================================================
 function renderCtx(){
   $('#ctxTeam').textContent=S.currentTeam?S.currentTeam.name:t('ctx.noTeam');
   $('#ctxMatch').textContent=S.currentMatch?('vs '+S.currentMatch.opponent):t('ctx.noMatch');
+  renderSampleBanners();
 }
 // stato della partita per la home: 'ready' (da giocare) | 'live' (in corso) | 'won' | 'lost' | 'ended' (set fissi)
 function playedSets(m){return (m.sets||[]).filter(s=>(s.us||0)+(s.them||0)>0);}
@@ -2107,12 +2309,14 @@ function guideStep(n,title,desc,btn,id){
     <div class="disp" style="font-size:22px;font-weight:800">${title}</div>
     <p style="color:var(--mut);font-size:14px;line-height:1.4;margin:6px 0 14px">${desc}</p>
     <button class="btn pri full" id="${id}">${btn}</button>
+    ${n==='1'&&!sampleTeam()?`<button class="btn full smpbtn" data-smp="try" style="margin-top:8px">${t('smp.try')}</button>
+      <p style="color:var(--mut2);font-size:12px;line-height:1.4;margin:6px 2px 0">${t('smp.tryD')}</p>`:''}
     <button class="btn gho full" data-guide="${n==='1'?'start':n==='2'?'lineup':'start'}" style="margin-top:8px">${t('gd.btn')}</button>`;
 }
 // promemoria backup: se ci sono partite giocate e l'ultimo backup è assente o più vecchio di 7 giorni
 function renderBackupBanner(){
   const b=$('#bkBanner');if(!b)return;
-  const played=S.matches.some(m=>playedSets(m).length);
+  const played=S.matches.some(m=>!m.sample&&playedSets(m).length); // la partita di prova non va salvata
   const age=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/DAY):null;
   if(!played||(age!=null&&age<7)){b.innerHTML='';return;}
   b.innerHTML=`<div class="card" style="margin:12px 0 4px;border-color:var(--acc);display:flex;gap:10px;align-items:center;flex-wrap:wrap">
@@ -2203,6 +2407,10 @@ function renderMatchView(){
   }).join(''):'')+(S.currentTeam&&!$('#newMatch')?`<button class="btn gho full" id="newMatch2" style="margin-top:6px">${t('match.new')}</button>`:''); // sempre disponibile se non è già nel riquadro in alto
   $$('[data-setcur]').forEach(b=>b.onclick=async()=>{S.currentMatch=S.matches.find(m=>m.id===b.dataset.setcur);await saveState();renderMatchView();renderCtx();toast(t('match.activated'));});
   const nm2=$('#newMatch2');if(nm2)nm2.onclick=()=>matchSheet();
+  // partita di prova sempre raggiungibile sotto le squadre (se non è già nel riquadro del primo avvio)
+  $('#smpTry').innerHTML=!isSampleTeam(S.currentTeam)&&!document.querySelector('#matchCard [data-smp="try"]')
+    ?`<button class="btn full smpbtn" data-smp="try" style="margin-top:8px">${sampleTeam()?t('smp.open'):t('smp.try')}</button>`:'';
+  $$('[data-smp="try"]').forEach(b=>b.onclick=()=>openSample());
   $('#licBox').innerHTML=licBadgeHtml();
   const ub=$('#unlockBtn');if(ub)ub.onclick=()=>limitSheet(t('lic.using'));
   const bb=$('#buyBtn');if(bb)bb.onclick=()=>buySheet();
@@ -2242,6 +2450,7 @@ function matchSheet(m){
     const obj=m||{id:uid(),teamId:S.currentTeam.id,createdAt:Date.now(),sets:[{us:0,them:0}],curSet:0};
     // demo: una copia "per scout da video" non si può rinominare (altrimenti diventerebbe una partita in più)
     if(!LIC.unlocked&&m&&m.sourceMatch&&opp!==m.opponent)return toast(t('lic.noRename'));
+    if(m&&m.sample&&opp!==m.opponent)return toast(t('smp.noEdit')); // resta riconoscibile come partita di prova
     obj.opponent=opp;obj.date=$('#mDate').value;obj.homeAway=ha;
     obj.format=fmt==='fixed'?{type:'fixed',n:+$('#fmtN').value||3}:{type:fmt};
     await put('matches',obj);
@@ -4682,8 +4891,8 @@ $('#importFile').onchange=e=>{
     try{
       const d=JSON.parse(rd.result);if(d.app!=='vbscout')throw 0;
       if(!LIC.unlocked){
-        const ids=new Set([...S.teams.map(t=>t.id),...(d.teams||[]).map(t=>t.id)]);
-        const mids=new Set([...S.matches.filter(m=>!m.sourceMatch).map(m=>m.id),...(d.matches||[]).filter(m=>!m.sourceMatch).map(m=>m.id)]);
+        const ids=new Set([...S.teams.filter(t=>!t.sample).map(t=>t.id),...(d.teams||[]).filter(t=>t&&!t.sample).map(t=>t.id)]);
+        const mids=new Set([...S.matches.filter(m=>!m.sourceMatch&&!m.sample).map(m=>m.id),...(d.matches||[]).filter(m=>m&&!m.sourceMatch&&!m.sample).map(m=>m.id)]);
         if(ids.size>DEMO_MAX_TEAMS||mids.size>DEMO_MAX_MATCHES){e.target.value='';return limitSheet(t('lic.backupLimit'));}
       }
       const one=d.kind==='match'&&Array.isArray(d.matches)&&d.matches.length===1?d.matches[0]:null;
@@ -4765,20 +4974,22 @@ if('serviceWorker' in navigator){
 // =========================================================
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
-<ul><li><b>LIVE: attacco «difeso»</b> (palla rimasta in gioco) e ✓ Standard anche per l'attacco; segnando i difesi in Stat compaiono Kill% ed Efficienza.</li>
+<ul><li><b>🧪 Partita di prova:</b> nella schermata Partita tocca <b>Guarda una partita di prova</b> per vedere subito statistiche, mappe e report PDF con dati inventati. È segnalata in giallo, non conta nei limiti della demo e si elimina con un tocco.</li>
+<li><b>LIVE: attacco «difeso»</b> (palla rimasta in gioco) e ✓ Standard anche per l'attacco; segnando i difesi in Stat compaiono Kill% ed Efficienza.</li>
 <li><b>Mappa delle difese</b> (Stat → Mappa): dove difendete e con che esito, zona per zona.</li>
 <li><b>⇄ Cambia lato</b> sul campo delle traiettorie: la tua squadra a sinistra o a destra come nel video; si inverte da solo a ogni set e a 8 punti nel tie-break.</li>
 <li><b>Punto rapido dal punteggio:</b> tocca il numero di <b>NOI</b> o dell'<b>AVVERSARIO</b> nella barra in alto e scegli come è arrivato il punto, senza scorrere.</li>
 <li><b>LIVE più veloce:</b> dopo ogni azione il fondamentale successivo è già proposto (battuta → difesa, ricezione/difesa → attacco) e il giocatore si deseleziona, così non registri per sbaglio sul giocatore di prima.</li>
 <li><b>🔄 Cambio in 3 tocchi:</b> accanto alla panchina; scelti chi esce e chi entra, si conferma da solo (si annulla con ↶).</li>
 <li><b>VIDEO: il video resta fisso in alto</b> mentre scouti; i comandi stanno su una riga e le opzioni (sorgente, velocità, auto-pausa…) dietro <b>⚙</b>.</li>
-<li><b>Campo delle traiettorie orizzontale</b> sotto al video, con la tua squadra dal lato che scegli (⇄).</li>
 </ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
 <p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati restano solo sul tuo telefono: niente viene caricato su server.</p>
 <h4>Installa l'app sul telefono</h4>
 <ul><li><b>Android (Chrome):</b> menu ⋮ → <b>Installa app</b> (o "Aggiungi a schermata Home").</li>
 <li><b>iPhone (Safari):</b> pulsante Condividi → <b>Aggiungi alla schermata Home</b>.</li></ul>
+<h4>Vuoi prima vedere come funziona?</h4>
+<p>Nella schermata <b>Partita</b> tocca <b>🧪 Guarda una partita di prova</b>: si crea una squadra con una partita già scoutata (dati inventati). Puoi aprire <b>Stat</b>, la <b>Mappa</b> e il <b>report PDF</b> come in una partita vera. Finché la guardi resta in alto il riquadro giallo <b>PARTITA DI PROVA</b>. Non conta nei limiti della demo e non si può rinominare. Quando hai finito tocca <b>🗑 Elimina la prova</b>, oppure <b>+ Crea la tua squadra</b> per iniziare con la tua.</p>
 <h4>Le 3 cose da fare la prima volta</h4>
 <ol><li><b>Crea la squadra</b> (Partita → + Nuova squadra): nome e categoria.</li>
 <li><b>Aggiungi i giocatori</b> (Rosa): numero, cognome e <b>ruolo</b>. Ne servono almeno 6 più il libero: i ruoli servono per formazione, libero e rotazioni.</li>
@@ -4898,7 +5109,8 @@ const GUIDE=[
 <li>La licenza vale su <b>un dispositivo</b>. Per spostarla: account → <b>Usa la licenza su questo dispositivo</b> (al massimo una volta ogni 7 giorni). Squadre e partite si spostano con Backup e Ripristina.</li>
 <li><b>Offline</b> la licenza resta valida 14 giorni: poi basta collegarsi a internet un attimo.</li></ul>`},
 {id:'faq',ic:'❓',t:'Problemi frequenti',h:`
-<ul><li><b>Nel LIVE non trovo Cambio o Formazione</b>: il cambio è <b>🔄</b> accanto alla panchina; tutto il resto con <b>⋯</b> nella barra in alto (con <b>▴</b> la richiudi).</li>
+<ul><li><b>Non trovo più il pulsante «+ Nuova squadra» / dice che nella demo c'è una sola squadra</b>: la squadra di prova (🧪) non conta. Se vedi ancora il limite, hai già creato la tua squadra: la demo ne permette una.</li>
+<li><b>Nel LIVE non trovo Cambio o Formazione</b>: il cambio è <b>🔄</b> accanto alla panchina; tutto il resto con <b>⋯</b> nella barra in alto (con <b>▴</b> la richiudi).</li>
 <li><b>Dove sono i comandi del video (velocità, auto-pausa, YouTube…)?</b> Tocca <b>⚙</b> nella riga sotto al video.</li>
 <li><b>Il campo delle traiettorie è girato o al contrario rispetto al video</b>: sta in orizzontale per stare sotto al video; tocca <b>⇄ Cambia lato</b> per mettere la tua squadra dalla parte giusta.</li>
 <li><b>Salta pause (✂️) va veloce durante il gioco</b>: ha perso un fischio. Tocca un giocatore o un comando del video e torna normale; se succede spesso spegnilo.</li>
