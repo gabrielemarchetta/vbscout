@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c0e12">
-<title>VBScout — Scouting Pallavolo</title>
+<title>VBScout — App di scouting pallavolo dal telefono, live e da video</title>
 <!-- anteprima del link (WhatsApp, Instagram, Facebook, Telegram): per queste l'indirizzo dell'immagine deve essere completo -->
 <meta name="description" content="Scouting pallavolo dal telefono, live e da video: statistiche, rotazioni e report PDF. Funziona offline in palestra. Demo gratis.">
 <meta property="og:type" content="website">
@@ -18,6 +18,16 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="VBScout: scouting pallavolo dal telefono, live e da video">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://gabrielemarchetta.github.io/vbscout/">
+<!-- dati strutturati per Google: che cos'è l'app, a chi serve, che costa (demo gratis) -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"VBScout",
+"applicationCategory":"SportsApplication","operatingSystem":"Android, iOS, Windows, macOS (browser, installabile come app)",
+"inLanguage":["it","en","de","es","fr"],"url":"https://gabrielemarchetta.github.io/vbscout/",
+"image":"https://gabrielemarchetta.github.io/vbscout/og-image.jpg",
+"description":"App di scouting pallavolo per allenatori: scout live a bordo campo e da video, statistiche per giocatore, rotazione e set, side-out e break-point, report PDF. Funziona offline in palestra e i dati restano sul telefono.",
+"offers":[{"@type":"Offer","name":"Demo","price":"0","priceCurrency":"EUR"},{"@type":"Offer","name":"Versione completa (stagione)","price":"14.90","priceCurrency":"EUR"}]}
+</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -31,7 +41,8 @@
    Da codice: document.documentElement.dataset.theme='light' oppure setTheme('light'). */
 (function(){var m='auto';try{m=localStorage.getItem('vbscout.theme')||'auto';}catch(e){}
   var d=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');
-  document.documentElement.setAttribute('data-theme',d);})();
+  document.documentElement.setAttribute('data-theme',d);
+  try{if(localStorage.getItem('vbscout.introHide')==='1')document.documentElement.classList.add('nointro');}catch(e){}})();
 </script>
 <style>
 /* font locali (vendor/fonts, licenza SIL OFL): funzionano anche offline */
@@ -127,6 +138,15 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xm
 .smpd{font-size:13px;line-height:1.4;margin-top:4px}
 .smpbox .btn.gho{color:#141414;border-color:#141414}
 .smpbtn{background:#ffd23f;color:#141414;border-color:#141414}
+/* avviso browser interno dei social (Instagram, TikTok…) */
+.iabbox{background:#ffd23f;color:#141414;border:2px solid #141414;border-radius:var(--rad);padding:12px 14px;margin:0 0 14px}
+.iabbox .btn{min-height:44px}.iabbox .btn.gho{color:#141414;border-color:#141414}
+/* riquadro "cos'è VBScout": testo statico (lo legge anche Google), nascosto dopo il primo uso */
+.intro{margin:0 0 14px;border-color:var(--acc)}
+.intro h1{font-size:26px;font-weight:800;margin:0 0 4px;line-height:1.1}
+.intro p{color:var(--mut);font-size:14px;margin:0 0 10px;line-height:1.4}
+.intro ul{margin:0 0 12px;padding:0;list-style:none}.intro li{font-size:14px;line-height:1.4;padding:5px 0}
+html.nointro #introCard{display:none}
 .btn.sm{padding:9px 13px;font-size:13px;border-radius:9px}
 .btn.danger{color:var(--bad);border-color:rgba(255,77,94,.4)}
 .btn.full{width:100%}
@@ -420,11 +440,27 @@ video{width:100%;border-radius:14px;background:#000;display:block}
 </div>
 
 <div class="wrap">
+<div id="iabBanner"></div>
 
 <!-- ============ MATCH / SETUP VIEW ============ -->
 <section class="view" id="v-match">
+  <div class="card intro" id="introCard">
+    <h1 data-i18n="intro.h">Scouting pallavolo dal telefono</h1>
+    <p data-i18n="intro.p">Per allenatori di pallavolo, dalle giovanili alla serie C: registri la partita tocco per tocco e hai subito le statistiche.</p>
+    <ul>
+      <li data-i18n-html="intro.l1">📱 <b>Scout live</b> a bordo campo o <b>da video</b>, con traiettorie, zone ed esiti</li>
+      <li data-i18n-html="intro.l2">📊 Statistiche per <b>giocatore, rotazione e set</b>: ricezione, attacco, battuta, muro, side-out e break-point</li>
+      <li data-i18n-html="intro.l3">📄 <b>Report PDF</b> da mandare allo staff, anche <b>senza connessione</b> in palestra</li>
+      <li data-i18n-html="intro.l4">🔒 I dati restano <b>sul tuo telefono</b>. Demo gratis, senza registrazione</li>
+    </ul>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <button class="btn pri grow" id="introGo" type="button" data-i18n="intro.go">Crea la tua squadra</button>
+      <button class="btn smpbtn grow" id="introTry" type="button" data-i18n="intro.try">🧪 Prova con dati finti</button></div>
+    <button class="btn gho full" id="introHide" type="button" style="margin-top:8px" data-i18n="intro.ok">Ho capito, nascondi</button>
+  </div>
   <div class="smpBanner"></div>
   <div id="bkBanner"></div>
+  <div id="installCard"></div>
   <div class="sec-title" data-i18n="match.current">Partita corrente</div>
   <div class="card" id="matchCard"></div>
 
@@ -459,6 +495,7 @@ video{width:100%;border-radius:14px;background:#000;display:block}
       </select>
     </div>
     <button class="btn pri full" id="addPlayerBtn" style="margin-top:12px" data-i18n="roster.add">Aggiungi alla rosa</button>
+    <button class="btn gho full" id="bulkPlayerBtn" style="margin-top:8px" data-i18n="roster.bulk">📋 Incolla la lista dei giocatori</button>
   </div>
 </section>
 
@@ -764,7 +801,7 @@ const LOCALES={it:'it-IT',en:'en-GB',de:'de-DE',es:'es-ES',fr:'fr-FR'};
 // DE / ES / FR: da far rivedere a un madrelingua che conosce la pallavolo.
 const I18N={
 // --- generali ---
-'app.title':["VBScout — Scouting Pallavolo","VBScout — Volleyball Scouting","VBScout — Volleyball-Scouting","VBScout — Scouting de Voleibol","VBScout — Scouting Volley-ball"],
+'app.title':["VBScout — App di scouting pallavolo dal telefono, live e da video","VBScout — Volleyball scouting app for your phone, live and from video","VBScout — Volleyball-Scouting-App fürs Handy, live und per Video","VBScout — App de scouting de voleibol en el móvil, en directo y desde vídeo","VBScout — App de scouting volley sur téléphone, en direct et en vidéo"],
 'c.undo':["Annulla","Undo","Rückgängig","Deshacer","Annuler"],
 'c.cancel':["Annulla","Cancel","Abbrechen","Cancelar","Annuler"],
 'c.delete':["Elimina","Delete","Löschen","Eliminar","Supprimer"],
@@ -815,7 +852,7 @@ const I18N={
 'acc.haveAcc':["Hai già un account? Accedi","Already have an account? Sign in","Schon ein Konto? Anmelden","¿Ya tienes cuenta? Inicia sesión","Déjà un compte ? Connecte-toi"],
 'acc.privacy':["Usiamo la tua email solo per l'accesso e la licenza. Squadre, giocatori e partite restano solo su questo dispositivo.","We use your email only for sign-in and the licence. Teams, players and matches stay only on this device.","Deine E-Mail dient nur zur Anmeldung und Lizenz. Mannschaften, Spieler und Spiele bleiben nur auf diesem Gerät.","Usamos tu email solo para el acceso y la licencia. Equipos, jugadores y partidos se quedan solo en este dispositivo.","Ton e-mail sert uniquement à la connexion et à la licence. Équipes, joueurs et matchs restent sur cet appareil."],
 'acc.privacyLink':["Informativa privacy","Privacy notice","Datenschutzhinweis","Aviso de privacidad","Avis de confidentialité"],
-'acc.privacyText':["Titolare: lo sviluppatore di VBScout (contatto: vbscout.coach@gmail.com · Instagram @vbscout.coach). Dati raccolti: email e password, gestite da Google Firebase con server in Europa; la password non è mai visibile allo sviluppatore. Finalità: accesso all'app e verifica della licenza. Conservazione: finché l'account esiste; puoi chiederne la cancellazione in qualsiasi momento tramite il contatto indicato. I dati di squadre, giocatori, partite e statistiche non vengono mai inviati a nessun server.","Controller: the VBScout developer (contact: vbscout.coach@gmail.com · Instagram @vbscout.coach). Data collected: email and password, handled by Google Firebase on European servers; the password is never visible to the developer. Purpose: access to the app and licence check. Retention: as long as the account exists; you can ask for deletion at any time via the contact above. Team, player, match and statistics data are never sent to any server.","Verantwortlich: der Entwickler von VBScout (Kontakt: vbscout.coach@gmail.com · Instagram @vbscout.coach). Erhobene Daten: E-Mail und Passwort, verwaltet von Google Firebase auf europäischen Servern; das Passwort ist für den Entwickler nie sichtbar. Zweck: Zugang zur App und Lizenzprüfung. Speicherdauer: solange das Konto besteht; Löschung jederzeit über den Kontakt oben möglich. Mannschafts-, Spieler-, Spiel- und Statistikdaten werden nie an einen Server gesendet.","Responsable: el desarrollador de VBScout (contacto: vbscout.coach@gmail.com · Instagram @vbscout.coach). Datos recogidos: email y contraseña, gestionados por Google Firebase con servidores en Europa; la contraseña nunca es visible para el desarrollador. Finalidad: acceso a la app y verificación de la licencia. Conservación: mientras exista la cuenta; puedes pedir su eliminación en cualquier momento mediante el contacto indicado. Los datos de equipos, jugadores, partidos y estadísticas nunca se envían a ningún servidor.","Responsable : le développeur de VBScout (contact : vbscout.coach@gmail.com · Instagram @vbscout.coach). Données collectées : e-mail et mot de passe, gérés par Google Firebase sur des serveurs européens ; le mot de passe n'est jamais visible par le développeur. Finalité : accès à l'app et vérification de la licence. Conservation : tant que le compte existe ; tu peux demander la suppression à tout moment via le contact indiqué. Les données d'équipes, joueurs, matchs et statistiques ne sont jamais envoyées à un serveur."],
+'acc.privacyText':["Titolare: lo sviluppatore di VBScout (contatto: vbscout.coach@gmail.com · Instagram @vbscout.coach). Dati raccolti: email e password, gestite da Google Firebase con server in Europa; la password non è mai visibile allo sviluppatore. Finalità: accesso all'app e verifica della licenza. Conservazione: finché l'account esiste; puoi chiederne la cancellazione in qualsiasi momento tramite il contatto indicato. I dati di squadre, giocatori, partite e statistiche non vengono mai inviati a nessun server. Conteggio visite anonimo: tramite GoatCounter (servizio europeo, senza cookie) vengono contate le aperture dell'app e l'uso di alcune funzioni (es. PDF creato), con sito di provenienza e misura dello schermo; nessun dato personale né dati delle partite. Si disattiva da Impostazioni → Privacy.", "Controller: the VBScout developer (contact: vbscout.coach@gmail.com · Instagram @vbscout.coach). Data collected: email and password, handled by Google Firebase on European servers; the password is never visible to the developer. Purpose: access to the app and licence check. Retention: as long as the account exists; you can ask for deletion at any time via the contact above. Team, player, match and statistics data are never sent to any server. Anonymous visit count: via GoatCounter (European service, no cookies) app opens and the use of some features (e.g. PDF created) are counted, with referring site and screen size; no personal data and no match data. You can turn it off in Settings → Privacy.", "Verantwortlich: der Entwickler von VBScout (Kontakt: vbscout.coach@gmail.com · Instagram @vbscout.coach). Erhobene Daten: E-Mail und Passwort, verwaltet von Google Firebase auf europäischen Servern; das Passwort ist für den Entwickler nie sichtbar. Zweck: Zugang zur App und Lizenzprüfung. Speicherdauer: solange das Konto besteht; Löschung jederzeit über den Kontakt oben möglich. Mannschafts-, Spieler-, Spiel- und Statistikdaten werden nie an einen Server gesendet. Anonyme Besuchszählung: über GoatCounter (europäischer Dienst, ohne Cookies) werden App-Starts und die Nutzung einiger Funktionen (z. B. PDF erstellt) gezählt, mit Herkunftsseite und Bildschirmgröße; keine persönlichen Daten und keine Spieldaten. Abschaltbar unter Einstellungen → Datenschutz.", "Responsable: el desarrollador de VBScout (contacto: vbscout.coach@gmail.com · Instagram @vbscout.coach). Datos recogidos: email y contraseña, gestionados por Google Firebase con servidores en Europa; la contraseña nunca es visible para el desarrollador. Finalidad: acceso a la app y verificación de la licencia. Conservación: mientras exista la cuenta; puedes pedir su eliminación en cualquier momento mediante el contacto indicado. Los datos de equipos, jugadores, partidos y estadísticas nunca se envían a ningún servidor. Recuento anónimo de visitas: mediante GoatCounter (servicio europeo, sin cookies) se cuentan las aperturas de la app y el uso de algunas funciones (p. ej. PDF creado), con sitio de procedencia y tamaño de pantalla; ningún dato personal ni datos de partidos. Se desactiva en Ajustes → Privacidad.", "Responsable : le développeur de VBScout (contact : vbscout.coach@gmail.com · Instagram @vbscout.coach). Données collectées : e-mail et mot de passe, gérés par Google Firebase sur des serveurs européens ; le mot de passe n'est jamais visible par le développeur. Finalité : accès à l'app et vérification de la licence. Conservation : tant que le compte existe ; tu peux demander la suppression à tout moment via le contact indiqué. Les données d'équipes, joueurs, matchs et statistiques ne sont jamais envoyées à un serveur. Comptage anonyme des visites : via GoatCounter (service européen, sans cookies), les ouvertures de l'app et l'utilisation de certaines fonctions (ex. PDF créé) sont comptées, avec site d'origine et taille d'écran ; aucune donnée personnelle ni donnée de match. Désactivable dans Paramètres → Confidentialité."],
 'acc.created':["Per attivare la versione completa acquista il pass stagione qui sotto, oppure contattami.","To activate the full version, buy the season pass below or contact me.","Um die Vollversion zu aktivieren, kaufe unten den Saisonpass oder kontaktiere mich.","Para activar la versión completa, compra el pase de temporada abajo o contáctame.","Pour activer la version complète, achète le pass saison ci-dessous ou contacte-moi."],
 'acc.signedIn':["Accesso effettuato","Signed in","Angemeldet","Sesión iniciada","Connecté"],
 'acc.noLic':["Nessuna licenza attiva per questo account. Contattami per attivarla.","No active licence for this account. Contact me to activate it.","Keine aktive Lizenz für dieses Konto. Kontaktiere mich zur Aktivierung.","Ninguna licencia activa para esta cuenta. Contáctame para activarla.","Aucune licence active pour ce compte. Contacte-moi pour l'activer."],
@@ -867,7 +904,7 @@ const I18N={
 'buy.note':["La tua email è già inserita nel pagamento: così riconosco subito il tuo account.","Your email is already filled in at checkout, so I can recognise your account right away.","Deine E-Mail ist beim Bezahlen schon eingetragen, so erkenne ich dein Konto sofort.","Tu email ya está en el pago: así reconozco tu cuenta enseguida.","Ton e-mail est déjà rempli au paiement : je reconnais ainsi ton compte tout de suite."],
 'buy.opened':["Pagamento aperto in una nuova finestra","Checkout opened in a new window","Bezahlseite in neuem Fenster geöffnet","Pago abierto en una ventana nueva","Paiement ouvert dans une nouvelle fenêtre"],
 'lic.demo':["Versione demo","Demo version","Demoversion","Versión demo","Version démo"],
-'lic.left':["1 squadra · partite rimaste: {n} su {max}","1 team · matches left: {n} of {max}","1 Mannschaft · verbleibende Spiele: {n} von {max}","1 equipo · partidos restantes: {n} de {max}","1 équipe · matchs restants : {n} sur {max}"],
+'lic.left':["1 squadra · partite libere: {n} su {max} (se ne elimini una, la ritrovi libera)","1 team · free match slots: {n} of {max} (delete one to free a slot)","1 Mannschaft · freie Spielplätze: {n} von {max} (löschst du eins, wird ein Platz frei)","1 equipo · huecos libres: {n} de {max} (si borras uno, queda libre)","1 équipe · places libres : {n} sur {max} (supprime un match pour libérer une place)"],
 'lic.unlockFull':["🔓 Sblocca versione completa","🔓 Unlock full version","🔓 Vollversion freischalten","🔓 Desbloquear versión completa","🔓 Débloquer la version complète"],
 'lic.contactTxt':["Per la versione completa contattami, oppure inserisci il tuo codice di sblocco.","For the full version contact me, or enter your unlock code.","Für die Vollversion kontaktiere mich oder gib deinen Freischaltcode ein.","Para la versión completa contáctame o introduce tu código de desbloqueo.","Pour la version complète, contacte-moi ou saisis ton code de déblocage."],
 'lic.code':["Codice di sblocco","Unlock code","Freischaltcode","Código de desbloqueo","Code de déblocage"],
@@ -879,7 +916,7 @@ const I18N={
 'lic.activated':["✓ Versione completa attivata","✓ Full version activated","✓ Vollversion aktiviert","✓ Versión completa activada","✓ Version complète activée"],
 'lic.oneTeam':["Nella demo puoi creare una sola squadra.","In the demo you can create only one team.","In der Demo kannst du nur eine Mannschaft anlegen.","En la demo solo puedes crear un equipo.","Dans la démo, tu ne peux créer qu'une seule équipe."],
 'lic.using':["Stai usando la versione demo.","You are using the demo version.","Du nutzt die Demoversion.","Estás usando la versión demo.","Tu utilises la version démo."],
-'lic.maxMatches':["Nella demo puoi creare al massimo {n} partite.","In the demo you can create at most {n} matches.","In der Demo kannst du höchstens {n} Spiele anlegen.","En la demo puedes crear como máximo {n} partidos.","Dans la démo, tu peux créer au maximum {n} matchs."],
+'lic.maxMatches':["Nella demo puoi tenere {n} partite salvate alla volta. Per crearne un'altra, prima salva il PDF o il backup ed elimina una partita dall'archivio.","In the demo you can keep {n} saved matches at a time. To create another, save the PDF or backup first and delete a match from the archive.","In der Demo kannst du {n} Spiele gleichzeitig speichern. Für ein weiteres sichere zuerst PDF oder Backup und lösche ein Spiel im Archiv.","En la demo puedes guardar {n} partidos a la vez. Para crear otro, guarda antes el PDF o la copia y borra un partido del archivo.","Dans la démo, tu peux garder {n} matchs à la fois. Pour en créer un autre, enregistre d'abord le PDF ou la sauvegarde et supprime un match de l'archive."],
 'lic.noRename':["Nella demo non puoi rinominare una copia video","In the demo you can't rename a video copy","In der Demo kann eine Videokopie nicht umbenannt werden","En la demo no puedes renombrar una copia de vídeo","Dans la démo, impossible de renommer une copie vidéo"],
 'lic.oneCopy':["Nella demo puoi creare una sola copia per scout da video per ogni partita.","In the demo you can create only one video-scouting copy per match.","In der Demo ist pro Spiel nur eine Kopie fürs Video-Scouting möglich.","En la demo solo puedes crear una copia para scouting de vídeo por partido.","Dans la démo, une seule copie pour le scouting vidéo par match."],
 'lic.backupLimit':["Questo backup supera i limiti della demo (1 squadra, 2 partite).","This backup exceeds the demo limits (1 team, 2 matches).","Dieses Backup überschreitet die Demo-Grenzen (1 Mannschaft, 2 Spiele).","Esta copia supera los límites de la demo (1 equipo, 2 partidos).","Cette sauvegarde dépasse les limites de la démo (1 équipe, 2 matchs)."],
@@ -921,6 +958,34 @@ const I18N={
 'home.live':["In corso {r}","In progress {r}","Läuft {r}","En curso {r}","En cours {r}"],
 'home.toPlay':["Da giocare","To be played","Noch zu spielen","Por jugar","À jouer"],
 // --- partita di prova (dati inventati, fuori dai limiti della demo) ---
+'iab.title':["Sei nel browser di {app}","You're in the {app} browser","Du bist im {app}-Browser","Estás en el navegador de {app}","Tu es dans le navigateur de {app}"],
+'iab.msg':["Qui VBScout funziona, ma i dati restano chiusi dentro {app} e possono andare persi, e l'app non si può installare. Aprila nel browser del telefono.","VBScout works here, but your data stays locked inside {app} and may be lost, and you can't install it. Open it in your phone's browser.","VBScout funktioniert hier, aber deine Daten bleiben in dieser App und können verloren gehen; installieren geht nicht. Öffne es im Browser des Handys.","VBScout funciona aquí, pero los datos quedan dentro de esta app y pueden perderse, y no se puede instalar. Ábrelo en el navegador del móvil.","VBScout fonctionne ici, mais les données restent enfermées dans cette app et peuvent être perdues, et l'installation est impossible. Ouvre-le dans le navigateur du téléphone."],
+'iab.howAndroid':["Tocca «Apri in Chrome» qui sotto, oppure ⋮ in alto a destra → «Apri nel browser».","Tap “Open in Chrome” below, or ⋮ at the top right → “Open in browser”.","Tippe unten auf „In Chrome öffnen“ oder oben rechts auf ⋮ → „Im Browser öffnen“.","Toca «Abrir en Chrome» abajo, o ⋮ arriba a la derecha → «Abrir en el navegador».","Touche « Ouvrir dans Chrome » ci-dessous, ou ⋮ en haut à droite → « Ouvrir dans le navigateur »."],
+'iab.howIos':["Tocca ⋯ in alto a destra → «Apri nel browser esterno» (o «Apri in Safari»).","Tap ⋯ at the top right → “Open in external browser” (or “Open in Safari”).","Tippe oben rechts auf ⋯ → „Im externen Browser öffnen“ (oder „In Safari öffnen“).","Toca ⋯ arriba a la derecha → «Abrir en navegador externo» (o «Abrir en Safari»).","Touche ⋯ en haut à droite → « Ouvrir dans le navigateur externe » (ou « Ouvrir dans Safari »)."],
+'iab.chrome':["Apri in Chrome","Open in Chrome","In Chrome öffnen","Abrir en Chrome","Ouvrir dans Chrome"],
+'iab.copy':["Copia link","Copy link","Link kopieren","Copiar enlace","Copier le lien"],
+'iab.copied':["Link copiato: incollalo in Chrome o Safari","Link copied: paste it into Chrome or Safari","Link kopiert: in Chrome oder Safari einfügen","Enlace copiado: pégalo en Chrome o Safari","Lien copié : colle-le dans Chrome ou Safari"],
+'iab.later':["Resto qui","Stay here","Hier bleiben","Me quedo aquí","Rester ici"],
+'inst.title':["Installa VBScout sul telefono","Install VBScout on your phone","VBScout aufs Handy installieren","Instala VBScout en el móvil","Installe VBScout sur ton téléphone"],
+'inst.msg':["Si apre dall'icona come un'app, funziona offline in palestra e il telefono tiene i dati più al sicuro.","It opens from its icon like an app, works offline in the gym and your phone keeps the data safer.","Startet über das Symbol wie eine App, funktioniert offline in der Halle und das Handy schützt die Daten besser.","Se abre desde el icono como una app, funciona sin conexión en el pabellón y el móvil guarda mejor los datos.","Elle s'ouvre depuis l'icône comme une app, fonctionne hors ligne au gymnase et le téléphone protège mieux les données."],
+'inst.ios':["Su iPhone: tocca Condividi ⬆️ in basso → «Aggiungi alla schermata Home».","On iPhone: tap Share ⬆️ → “Add to Home Screen”.","Auf dem iPhone: Teilen ⬆️ → „Zum Home-Bildschirm“.","En iPhone: toca Compartir ⬆️ → «Añadir a pantalla de inicio».","Sur iPhone : touche Partager ⬆️ → « Sur l'écran d'accueil »."],
+'inst.btn':["📲 Installa","📲 Install","📲 Installieren","📲 Instalar","📲 Installer"],
+'inst.no':["Non ora","Not now","Nicht jetzt","Ahora no","Pas maintenant"],
+'inst.ok':["Ho capito","Got it","Verstanden","Entendido","Compris"],
+'inst.done':["✓ VBScout installato: aprilo dall'icona","✓ VBScout installed: open it from the icon","✓ VBScout installiert: über das Symbol öffnen","✓ VBScout instalado: ábrelo desde el icono","✓ VBScout installé : ouvre-le depuis l'icône"],
+'intro.h':["Scouting pallavolo dal telefono","Volleyball scouting from your phone","Volleyball-Scouting vom Handy","Scouting de voleibol desde el móvil","Le scouting volley sur ton téléphone"],
+'intro.p':["Per allenatori di pallavolo, dalle giovanili alla serie C: registri la partita tocco per tocco e hai subito le statistiche.","For volleyball coaches, from youth teams to regional leagues: record the match touch by touch and get the stats right away.","Für Volleyball-Trainer, von der Jugend bis zur Regionalliga: Spiel Ballkontakt für Ballkontakt erfassen und sofort Statistiken haben.","Para entrenadores de voleibol, de cantera a categoría regional: registras el partido toque a toque y tienes las estadísticas al momento.","Pour les entraîneurs de volley, des jeunes au niveau régional : tu enregistres le match touche par touche et tu as les stats tout de suite."],
+'intro.l1':["📱 <b>Scout live</b> a bordo campo o <b>da video</b>, con traiettorie, zone ed esiti","📱 <b>Live scouting</b> courtside or <b>from video</b>, with trajectories, zones and outcomes","📱 <b>Live-Scouting</b> am Spielfeld oder <b>per Video</b>, mit Flugbahnen, Zonen und Ergebnissen","📱 <b>Scouting en directo</b> a pie de pista o <b>desde vídeo</b>, con trayectorias, zonas y resultados","📱 <b>Scouting en direct</b> au bord du terrain ou <b>en vidéo</b>, avec trajectoires, zones et résultats"],
+'intro.l2':["📊 Statistiche per <b>giocatore, rotazione e set</b>: ricezione, attacco, battuta, muro, side-out e break-point","📊 Stats by <b>player, rotation and set</b>: reception, attack, serve, block, side-out and break-point","📊 Statistik nach <b>Spieler, Rotation und Satz</b>: Annahme, Angriff, Aufschlag, Block, Side-out und Break-point","📊 Estadísticas por <b>jugador, rotación y set</b>: recepción, ataque, saque, bloqueo, side-out y break-point","📊 Stats par <b>joueur, rotation et set</b> : réception, attaque, service, contre, side-out et break-point"],
+'intro.l3':["📄 <b>Report PDF</b> da mandare allo staff, anche <b>senza connessione</b> in palestra","📄 <b>PDF report</b> to send to your staff, even <b>offline</b> in the gym","📄 <b>PDF-Bericht</b> fürs Trainerteam, auch <b>offline</b> in der Halle","📄 <b>Informe PDF</b> para el cuerpo técnico, incluso <b>sin conexión</b> en el pabellón","📄 <b>Rapport PDF</b> à envoyer au staff, même <b>hors ligne</b> au gymnase"],
+'intro.l4':["🔒 I dati restano <b>sul tuo telefono</b>. Demo gratis, senza registrazione","🔒 Your data stays <b>on your phone</b>. Free demo, no sign-up","🔒 Die Daten bleiben <b>auf deinem Handy</b>. Kostenlose Demo, ohne Anmeldung","🔒 Los datos se quedan <b>en tu móvil</b>. Demo gratis, sin registro","🔒 Les données restent <b>sur ton téléphone</b>. Démo gratuite, sans inscription"],
+'intro.ok':["Ho capito, nascondi","Got it, hide this","Verstanden, ausblenden","Entendido, ocultar","Compris, masquer"],
+'intro.go':["Crea la tua squadra","Create your team","Team anlegen","Crea tu equipo","Crée ton équipe"],
+'intro.try':["🧪 Prova con dati finti","🧪 Try with sample data","🧪 Mit Beispieldaten testen","🧪 Prueba con datos de ejemplo","🧪 Essaie avec des données fictives"],
+'set.priv':["Privacy","Privacy","Datenschutz","Privacidad","Confidentialité"],
+'set.statsOn':["Conteggio visite anonimo: attivo","Anonymous visit count: on","Anonyme Besuchszählung: an","Recuento anónimo de visitas: activo","Comptage anonyme des visites : activé"],
+'set.statsOff':["Conteggio visite anonimo: disattivato","Anonymous visit count: off","Anonyme Besuchszählung: aus","Recuento anónimo de visitas: desactivado","Comptage anonyme des visites : désactivé"],
+'set.statsNote':["Conta solo quante volte si apre l'app e quali funzioni si usano (es. «PDF creato»), senza cookie e senza dati personali. Squadre, giocatori e partite non escono mai dal telefono. Tocca per cambiare.","Only counts app opens and which features are used (e.g. “PDF created”), with no cookies and no personal data. Teams, players and matches never leave your phone. Tap to change.","Zählt nur App-Starts und genutzte Funktionen (z. B. „PDF erstellt“), ohne Cookies und ohne persönliche Daten. Teams, Spieler und Spiele verlassen nie das Handy. Zum Ändern tippen.","Solo cuenta cuántas veces se abre la app y qué funciones se usan (p. ej. «PDF creado»), sin cookies ni datos personales. Equipos, jugadores y partidos nunca salen del móvil. Toca para cambiar.","Compte seulement les ouvertures de l'app et les fonctions utilisées (ex. « PDF créé »), sans cookies ni données personnelles. Équipes, joueurs et matchs ne quittent jamais le téléphone. Touche pour changer."],
 'smp.try':["🧪 Guarda una partita di prova","🧪 See a sample match","🧪 Beispielspiel ansehen","🧪 Ver un partido de prueba","🧪 Voir un match d'essai"],
 'smp.tryD':["Dati inventati, già pronti: statistiche, mappe e report PDF senza inserire niente.","Made-up data, ready to go: stats, maps and PDF report without entering anything.","Erfundene Daten, sofort bereit: Statistiken, Karten und PDF-Bericht ohne Eingaben.","Datos inventados, listos: estadísticas, mapas e informe PDF sin introducir nada.","Données inventées, prêtes : statistiques, cartes et rapport PDF sans rien saisir."],
 'smp.team':["🧪 Squadra di prova","🧪 Sample team","🧪 Beispielteam","🧪 Equipo de prueba","🧪 Équipe d'essai"],
@@ -940,7 +1005,7 @@ const I18N={
 'home.step1':["1 · Crea la tua squadra","1 · Create your team","1 · Erstelle deine Mannschaft","1 · Crea tu equipo","1 · Crée ton équipe"],
 'home.step1d':["Inizia dal nome della squadra che vuoi scoutare.","Start with the name of the team you want to scout.","Beginne mit dem Namen der Mannschaft, die du scouten willst.","Empieza por el nombre del equipo que quieres analizar.","Commence par le nom de l'équipe que tu veux scouter."],
 'home.step2':["2 · Aggiungi i giocatori","2 · Add the players","2 · Spieler hinzufügen","2 · Añade los jugadores","2 · Ajoute les joueurs"],
-'home.step2d':["Almeno 6 giocatori più il libero, con numero e ruolo: servono per formazione e rotazioni.","At least 6 players plus the libero, with number and role: needed for lineup and rotations.","Mindestens 6 Spieler plus Libero, mit Nummer und Position: nötig für Aufstellung und Rotationen.","Al menos 6 jugadores más el líbero, con número y rol: necesarios para alineación y rotaciones.","Au moins 6 joueurs plus le libéro, avec numéro et poste : nécessaires pour la composition et les rotations."],
+'home.step2d':["Almeno 6 giocatori più il libero, con numero e ruolo: servono per formazione e rotazioni. Il nome è facoltativo e puoi incollare tutta la lista in una volta.","At least 6 players plus the libero, with number and role: needed for lineup and rotations. The name is optional and you can paste the whole list at once.","Mindestens 6 Spieler plus Libero, mit Nummer und Position: nötig für Aufstellung und Rotationen. Der Name ist optional, du kannst die ganze Liste auf einmal einfügen.","Al menos 6 jugadores más el líbero, con número y rol: sirven para la formación y las rotaciones. El nombre es opcional y puedes pegar toda la lista de una vez.","Au moins 6 joueurs plus le libéro, avec numéro et poste : nécessaires pour la formation et les rotations. Le nom est facultatif et tu peux coller toute la liste d'un coup."],
 'home.goRoster':["Vai alla Rosa","Go to Roster","Zum Kader","Ir a la plantilla","Aller à l'effectif"],
 'home.step3':["3 · Crea la prima partita","3 · Create the first match","3 · Erstes Spiel anlegen","3 · Crea el primer partido","3 · Crée le premier match"],
 'home.step3d':["Avversario, data e formato: poi si parte con lo scout.","Opponent, date and format: then scouting starts.","Gegner, Datum und Format: dann geht das Scouting los.","Rival, fecha y formato: y empieza el scouting.","Adversaire, date et format : puis le scouting commence."],
@@ -976,7 +1041,7 @@ const I18N={
 'roster.empty':["Nessun giocatore.<br>Aggiungine uno qui sotto.","No players yet.<br>Add one below.","Noch keine Spieler.<br>Unten hinzufügen.","Ningún jugador.<br>Añade uno abajo.","Aucun joueur.<br>Ajoutes-en un ci-dessous."],
 'roster.num':["N°","No.","Nr.","N.º","N°"],
 'roster.name':["Nome","Name","Name","Nombre","Nom"],
-'roster.namePh':["Cognome","Surname","Nachname","Apellido","Nom de famille"],
+'roster.namePh':["Cognome (facoltativo)","Surname (optional)","Nachname (optional)","Apellido (opcional)","Nom (facultatif)"],
 'roster.role':["Ruolo","Position","Position","Posición","Poste"],
 'roster.add':["Aggiungi alla rosa","Add to roster","Zum Kader hinzufügen","Añadir a la plantilla","Ajouter à l'effectif"],
 'roster.remove':["Rimuovi dalla rosa","Remove from roster","Aus dem Kader entfernen","Quitar de la plantilla","Retirer de l'effectif"],
@@ -986,6 +1051,16 @@ const I18N={
 'roster.enterNum':["Inserisci il numero","Enter the number","Nummer eingeben","Introduce el número","Saisis le numéro"],
 'roster.enterName':["Inserisci il nome","Enter the name","Namen eingeben","Introduce el nombre","Saisis le nom"],
 'roster.numUsed':["Numero già usato","Number already used","Nummer bereits vergeben","Número ya usado","Numéro déjà utilisé"],
+'roster.noName':["Giocatore {n}","Player {n}","Spieler {n}","Jugador {n}","Joueur {n}"],
+'roster.bulk':["📋 Incolla la lista dei giocatori","📋 Paste the player list","📋 Spielerliste einfügen","📋 Pegar la lista de jugadores","📋 Coller la liste des joueurs"],
+'roster.bulkT':["Più giocatori insieme","Several players at once","Mehrere Spieler auf einmal","Varios jugadores a la vez","Plusieurs joueurs d'un coup"],
+'roster.bulkD':["Una riga per giocatore: numero, nome (facoltativo) e ruolo in sigla: P palleggiatore, O opposto, S schiacciatore, C centrale, L libero, U universale. Puoi incollare la lista dal gruppo WhatsApp.","One line per player: number, name (optional) and role: S setter, OPP opposite, OH outside hitter, MB middle, L libero, U universal. You can paste the list from your team chat.","Eine Zeile pro Spieler: Nummer, Name (optional) und Position ausgeschrieben, z. B. Zuspieler, Diagonal, Außen, Mittel, Libero.","Una línea por jugador: número, nombre (opcional) y rol escrito, p. ej. Colocador, Opuesto, Receptor, Central, Líbero.","Une ligne par joueur : numéro, nom (facultatif) et poste en toutes lettres, ex. Passeur, Pointu, Réceptionneur, Central, Libéro."],
+'roster.bulkAdd':["Aggiungi {n} giocatori","Add {n} players","{n} Spieler hinzufügen","Añadir {n} jugadores","Ajouter {n} joueurs"],
+'roster.bulkBad':["Righe saltate","Skipped lines","Übersprungene Zeilen","Líneas omitidas","Lignes ignorées"],
+'roster.bulkNoRole':["Ruolo con «?»: non indicato, metto Schiacciatore (lo cambi toccando il giocatore).","Role with “?”: not given, set to Outside hitter (tap the player to change it).","Position mit „?“: fehlt, gesetzt auf Außenangreifer (zum Ändern Spieler antippen).","Rol con «?»: no indicado, pongo Receptor (tócalo para cambiarlo).","Poste avec « ? » : non indiqué, mis Réceptionneur (touche le joueur pour le changer)."],
+'roster.bulkDone':["✓ {n} giocatori aggiunti","✓ {n} players added","✓ {n} Spieler hinzugefügt","✓ {n} jugadores añadidos","✓ {n} joueurs ajoutés"],
+'roster.save':["Salva modifiche","Save changes","Änderungen speichern","Guardar cambios","Enregistrer"],
+'roster.saved':["✓ Giocatore aggiornato","✓ Player updated","✓ Spieler aktualisiert","✓ Jugador actualizado","✓ Joueur mis à jour"],
 'roster.added':["Aggiunto #{n}","Added #{n}","#{n} hinzugefügt","Añadido #{n}","#{n} ajouté"],
 'role.palleggiatore':["Palleggiatore","Setter","Zuspieler","Colocador","Passeur"],
 'role.opposto':["Opposto","Opposite","Diagonal","Opuesto","Pointu"],
@@ -1415,6 +1490,24 @@ const I18N={
 'map.noRec':["Nessuna ricezione con traiettoria","No receptions with trajectory","Keine Annahmen mit Flugbahn","Ninguna recepción con trayectoria","Aucune réception avec trajectoire"],
 'map.noTraj':["Nessuna traiettoria per questo filtro","No trajectories for this filter","Keine Flugbahnen für diesen Filter","Ninguna trayectoria para este filtro","Aucune trajectoire pour ce filtre"],
 // --- report ---
+'rep.foot':["Report creato con VBScout, lo scout di pallavolo dal telefono (anche offline) · Provalo gratis:","Report made with VBScout, volleyball scouting from your phone (offline too) · Try it free:","Bericht erstellt mit VBScout, Volleyball-Scouting vom Handy (auch offline) · Kostenlos testen:","Informe creado con VBScout, el scouting de voleibol desde el móvil (también sin conexión) · Pruébalo gratis:","Rapport créé avec VBScout, le scouting de volley sur téléphone (même hors ligne) · Essaie-le gratuitement :"],
+'card.btn':["Card storia","Story card","Story-Karte","Tarjeta historia","Carte story"],
+'card.won':["VITTORIA","WIN","SIEG","VICTORIA","VICTOIRE"],
+'card.lost':["SCONFITTA","DEFEAT","NIEDERLAGE","DERROTA","DÉFAITE"],
+'card.final':["RISULTATO FINALE","FINAL SCORE","ENDSTAND","RESULTADO FINAL","SCORE FINAL"],
+'card.rec':["Ricezione positiva","Positive reception","Positive Annahme","Recepción positiva","Réception positive"],
+'card.atk':["Attacco vincente","Attack kill","Angriff Punkt","Ataque ganador","Attaque gagnante"],
+'card.atkPts':["Punti in attacco","Attack points","Angriffspunkte","Puntos de ataque","Points en attaque"],
+'card.ace':["Ace","Aces","Asse","Aces","Aces"],
+'card.blk':["Muri punto","Block points","Blockpunkte","Bloqueos punto","Contres gagnants"],
+'card.top':["Migliori realizzatori","Top scorers","Top-Scorer","Máximos anotadores","Meilleurs marqueurs"],
+'card.pts':["punti","pts","Pkt.","puntos","pts"],
+'card.foot':["Statistiche fatte con VBScout · provalo gratis","Stats made with VBScout · try it free","Statistik mit VBScout · kostenlos testen","Estadísticas hechas con VBScout · pruébalo gratis","Stats faites avec VBScout · essaie-le gratuitement"],
+'card.ready':["Card per le storie pronta","Story card ready","Story-Karte fertig","Tarjeta para historias lista","Carte story prête"],
+'card.hint':["Formato verticale 9:16: pubblicala nelle storie di Instagram o WhatsApp e tagga la squadra.","Vertical 9:16: post it to your Instagram or WhatsApp story and tag the team.","Hochformat 9:16: in der Instagram- oder WhatsApp-Story posten und das Team markieren.","Formato vertical 9:16: publícala en las historias de Instagram o WhatsApp y etiqueta al equipo.","Format vertical 9:16 : publie-la en story Instagram ou WhatsApp et identifie l'équipe."],
+'card.share':["Condividi","Share","Teilen","Compartir","Partager"],
+'card.save':["Salva immagine","Save image","Bild speichern","Guardar imagen","Enregistrer l'image"],
+'card.err':["Non è stato possibile creare la card","Could not create the card","Karte konnte nicht erstellt werden","No se pudo crear la tarjeta","Impossible de créer la carte"],
 'rep.title':["Referto tecnico","Technical report","Technischer Bericht","Informe técnico","Rapport technique"],
 'rep.summary':["Riepilogo","Summary","Zusammenfassung","Resumen","Récapitulatif"],
 'rep.nMatches':["{n} partite","{n} matches","{n} Spiele","{n} partidos","{n} matchs"],
@@ -1505,7 +1598,7 @@ function setLang(code){
   applyI18n(document);
   // ridisegna la vista aperta (le altre si ridisegnano quando le apri)
   try{
-    renderCtx();
+    renderCtx();renderIabBanner();
     if(curView==='match')renderMatchView();
     if(curView==='roster')renderRoster();
     if(curView==='scout')renderScout();
@@ -1753,7 +1846,7 @@ async function saveState(){await put('meta',{k:'state',currentTeam:S.currentTeam
 
 // =========================================================
 //  DEMO / SBLOCCO (senza login)
-//  Demo: 1 squadra e 2 partite (le copie "per scout da video" non contano).
+//  Demo: 1 squadra e 2 partite salvate alla volta (le copie "per scout da video" e la partita di prova non contano).
 //  Sblocco con codice. Nel codice ci sono solo le impronte (SHA-256), non i codici in chiaro.
 //  - UNLOCK_HASHES: codici validi su qualsiasi dispositivo  → SHA-256('vbscout:'+CODICE)
 //  - DEVICE_HASHES: codici validi su UN solo dispositivo    → SHA-256('vbscout-dev:'+IDDISPOSITIVO+':'+CODICE)
@@ -1763,6 +1856,7 @@ async function saveState(){await put('meta',{k:'state',currentTeam:S.currentTeam
 const DEMO_MAX_TEAMS=1, DEMO_MAX_MATCHES=2;
 const CONTACT_URL='https://instagram.com/vbscout.coach';
 const CONTACT_EMAIL='vbscout.coach@gmail.com';
+const APP_URL='https://gabrielemarchetta.github.io/vbscout/'; // indirizzo pubblico: solo per link condivisi (PDF, card), non per caricare file
 const mailBtn=(mt='8px')=>`<a class="btn gho full" href="mailto:${CONTACT_EMAIL}?subject=VBScout" style="margin-top:${mt};text-align:center;text-decoration:none">📧 ${CONTACT_EMAIL}</a>`;
 // Acquisto: Payment Link di Stripe LIVE (pubblico: nessun segreto). Per le prove usare il link della sandbox.
 const BUY_URL='https://buy.stripe.com/9B67sK3HY9sg9WvbK91Jm00';
@@ -2023,7 +2117,7 @@ function accountInfoSheet(){
   };
 }
 const canNewTeam=()=>LIC.unlocked||S.teams.filter(x=>!x.sample).length<DEMO_MAX_TEAMS; // la squadra di prova non conta
-const canNewMatch=()=>LIC.unlocked||LIC.made<DEMO_MAX_MATCHES;
+const canNewMatch=()=>LIC.unlocked||realMatches()<DEMO_MAX_MATCHES; // 2 partite salvate alla volta: eliminandone una se ne può creare un'altra
 // link di pagamento con email e UID dell'account: nel pannello Stripe il pagamento mostra chi attivare
 function buyUrl(){
   const q=new URLSearchParams();
@@ -2057,7 +2151,7 @@ function buySheet(){
 function licBadgeHtml(){
   const accBtn=`<button class="btn gho full" id="accBtn" style="margin-top:8px">${ACCT?'👤 '+esc(ACCT.email):t('acc.loginBtn')}</button>`;
   if(LIC.unlocked)return `<div style="text-align:center;color:var(--mut2);font-size:12px;margin:18px 0 4px">${acctLicValid()?esc(acctStatusText()):t('lic.full')}</div>${ACCT?accBtn:''}`;
-  const left=Math.max(0,DEMO_MAX_MATCHES-LIC.made);
+  const left=Math.max(0,DEMO_MAX_MATCHES-realMatches());
   return `<div class="card" style="margin-top:18px;text-align:center">
     <div style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);font-weight:700">${t('lic.demo')}</div>
     <div style="margin:6px 0 12px;font-size:14px">${t('lic.left',{n:`<b>${left}</b>`,max:DEMO_MAX_MATCHES})}</div>
@@ -2109,7 +2203,7 @@ function teamSheet(team){
     const obj=team||{id:uid(),createdAt:Date.now()};
     obj.name=name;obj.cat=$('#tCat').value.trim();
     await put('teams',obj);
-    if(!team){S.teams.push(obj);S.currentTeam=obj;}else{const i=S.teams.findIndex(t=>t.id===obj.id);S.teams[i]=obj;}
+    if(!team){S.teams.push(obj);S.currentTeam=obj;gcCount('squadra-creata',true);}else{const i=S.teams.findIndex(t=>t.id===obj.id);S.teams[i]=obj;}
     await saveState();closeModal();renderMatchView();renderCtx();toast(t('team.saved'));
   };
   if(ed)$('#tDel').onclick=async()=>{
@@ -2255,7 +2349,7 @@ async function buildSample(seed=28){ // seme fisso: stessa partita (3-1) su ogni
     tr.oncomplete=()=>res();tr.onerror=()=>rej(tr.error);tr.onabort=()=>rej(tr.error);
   });
   S.teams.push(team);S.matches.push(m);S._syncFor=null;S.selPlayer=null;S.from=null;S.to=null;S.setCall=null;
-  await saveState();show('match');toast(t('smp.ready'));
+  await saveState();show('match');toast(t('smp.ready'));gcCount('partita-prova',true);
 }
 async function deleteSample(){
   const tm=sampleTeam();if(!tm)return;
@@ -2325,11 +2419,19 @@ function renderBackupBanner(){
     <button class="btn sm pri" id="bkNow">${t('bk.btn')}</button></div>`;
   $('#bkNow').onclick=()=>$('#exportJson').click();
 }
+function hideIntro(){document.documentElement.classList.add('nointro');try{localStorage.setItem('vbscout.introHide','1');}catch(_){}}
+$('#introHide').onclick=hideIntro;
+$('#introGo').onclick=()=>$('#addTeamBtn').click();
+$('#introTry').onclick=()=>openSample();
 function renderMatchView(){
   renderCtx();
   // current match card
   const mc=$('#matchCard');
   renderBackupBanner();
+  renderInstallCard();
+  // riquadro introduttivo: sparisce da solo quando c'è una squadra vera (o se l'hai chiuso)
+  if(S.teams.some(x=>!x.sample))hideIntro();
+  else document.documentElement.classList.toggle('nointro',S.teams.length>0||(()=>{try{return localStorage.getItem('vbscout.introHide')==='1';}catch(_){return false;}})());
   if(S.currentMatch){
     const m=S.currentMatch,st=matchState(m);
     const sets=playedSets(m).map(s=>`<b style="color:var(--acc2)">${s.us}</b>-${s.them}`).join(' · ')||'—';
@@ -2339,7 +2441,8 @@ function renderMatchView(){
     const btns=st==='won'||st==='lost'||st==='ended'
       ?`<div class="row" style="margin-top:14px;gap:8px;flex-wrap:wrap">
           <button class="btn pri grow" id="homePdf">📄 ${t('rep.pdfShort')}</button>
-          <button class="btn gho grow" id="homeBk">⬇ Backup</button></div>
+          <button class="btn pri grow" id="homeCard">📸 ${t('card.btn')}</button></div>
+        <div class="row" style="margin-top:8px;gap:8px"><button class="btn gho grow" id="homeBk">⬇ Backup</button></div>
         <div class="row" style="margin-top:8px;gap:8px"><button class="btn gho grow" id="newMatch">${t('match.new')}</button>
           <button class="btn gho" id="editMatch" aria-label="${t('match.edit')}">✎</button></div>`
       :`<div class="row" style="margin-top:14px">
@@ -2353,6 +2456,7 @@ function renderMatchView(){
     const go=$('#goScout');if(go)go.onclick=()=>show('scout');
     $('#editMatch').onclick=()=>matchSheet(m);
     const hp=$('#homePdf');if(hp)hp.onclick=()=>sharePdf(m.id);
+    const hc=$('#homeCard');if(hc)hc.onclick=()=>shareStoryCard(m.id);
     const hb=$('#homeBk');if(hb)hb.onclick=()=>$('#exportJson').click();
     const nm=$('#newMatch');if(nm)nm.onclick=()=>matchSheet();
   }else if(!S.currentTeam){
@@ -2413,7 +2517,7 @@ function renderMatchView(){
   $$('[data-smp="try"]').forEach(b=>b.onclick=()=>openSample());
   $('#licBox').innerHTML=licBadgeHtml();
   const ub=$('#unlockBtn');if(ub)ub.onclick=()=>limitSheet(t('lic.using'));
-  const bb=$('#buyBtn');if(bb)bb.onclick=()=>buySheet();
+  const bb=$('#buyBtn');if(bb)bb.onclick=()=>{gcCount('acquista-click',true);buySheet();};
   const ab=$('#accBtn');if(ab)ab.onclick=()=>accountSheet();
 }
 
@@ -2454,7 +2558,7 @@ function matchSheet(m){
     obj.opponent=opp;obj.date=$('#mDate').value;obj.homeAway=ha;
     obj.format=fmt==='fixed'?{type:'fixed',n:+$('#fmtN').value||3}:{type:fmt};
     await put('matches',obj);
-    if(!m){S.matches.push(obj);S.currentMatch=obj;LIC.made++;await saveLic();}else{const i=S.matches.findIndex(x=>x.id===obj.id);S.matches[i]=obj;}
+    if(!m){S.matches.push(obj);S.currentMatch=obj;LIC.made++;gcCount('partita-creata',true);await saveLic();}else{const i=S.matches.findIndex(x=>x.id===obj.id);S.matches[i]=obj;}
     await saveState();closeModal();renderMatchView();renderCtx();toast(t('match.saved'));
   };
   // nuova partita vuota con le stesse formazioni per set: lo scout da video non si somma a quello dal vivo
@@ -2494,8 +2598,16 @@ function renderRoster(){
   g.innerHTML=pls.map(p=>`<div class="pcell" data-del="${p.id}">${isLibero(p)?'<span class="zb">L</span>':''}<div class="num">${p.number}</div><div class="nm">${esc(p.name)}</div><div class="rl">${esc(roleLabel(p.role).slice(0,4))}</div></div>`).join('');
   $$('#rosterGrid .pcell').forEach(c=>c.onclick=()=>{
     const p=S.players.find(x=>x.id===c.dataset.del);
-    modal(`<h2 style="margin:0 0 6px;font-size:22px">#${p.number} ${esc(p.name)}</h2><p style="color:var(--mut);margin:0 0 16px">${esc(roleLabel(p.role))}</p>
-      <button class="btn danger gho full" id="delP">${t('roster.remove')}</button>`);
+    // modifica nome e ruolo (il numero resta: identifica il giocatore nello scout)
+    modal(`<h2 style="margin:0 0 12px;font-size:22px">#${p.number} ${esc(p.name)}</h2>
+      <label class="fld">${t('roster.name')}</label><input class="inp" id="edPName" value="${esc(p.name)}">
+      <label class="fld" style="margin-top:10px">${t('roster.role')}</label>
+      <select class="inp" id="edPRole">${ROLE_KEYS.map(r=>`<option value="${r}"${r===p.role?' selected':''}>${esc(roleLabel(r))}</option>`).join('')}</select>
+      <button class="btn pri full" id="saveP" style="margin-top:14px">${t('roster.save')}</button>
+      <button class="btn danger gho full" id="delP" style="margin-top:8px">${t('roster.remove')}</button>`);
+    $('#saveP').onclick=async()=>{
+      p.name=$('#edPName').value.trim()||t('roster.noName',{n:p.number});p.role=$('#edPRole').value;
+      await put('players',p);closeModal();renderRoster();toast(t('roster.saved'));};
     $('#delP').onclick=async()=>{
       if(!await confirmSheet(t('roster.removeQ',{n:p.number,name:p.name}),t('roster.removeMsg'),t('roster.removeBtn')))return;
       await del('players',p.id);S.players=S.players.filter(x=>x.id!==p.id);closeModal();renderRoster();};
@@ -2505,11 +2617,68 @@ $('#addPlayerBtn').onclick=async()=>{
   if(!S.currentTeam)return toast(t('team.selectFirst'));
   const num=parseInt($('#pNum').value),name=$('#pName').value.trim();
   if(isNaN(num))return toast(t('roster.enterNum'));
-  if(!name)return toast(t('roster.enterName'));
   if(teamPlayers().some(p=>p.number===num))return toast(t('roster.numUsed'));
-  const p={id:uid(),teamId:S.currentTeam.id,number:num,name,role:$('#pRole').value};
+  // nome facoltativo: basta il numero (si può aggiungere dopo toccando il giocatore)
+  const p={id:uid(),teamId:S.currentTeam.id,number:num,name:name||t('roster.noName',{n:num}),role:$('#pRole').value};
   await put('players',p);S.players.push(p);
   $('#pNum').value='';$('#pName').value='';renderRoster();toast(t('roster.added',{n:num}));
+};
+
+// ---- rosa veloce: una riga per giocatore, es. "7 Rossi P" · "10 Bianchi Mario S" · "3" (solo numero) ----
+// ruolo in fondo alla riga (facoltativo): sigla o nome per esteso, in qualsiasi lingua dell'app
+const ROLE_KEYS=['Palleggiatore','Opposto','Schiacciatore','Centrale','Libero','Universale'];
+const ROLE_ABBR={
+  it:{P:'Palleggiatore',PAL:'Palleggiatore',PALL:'Palleggiatore',O:'Opposto',OPP:'Opposto',S:'Schiacciatore',SC:'Schiacciatore',SCH:'Schiacciatore',B:'Schiacciatore',BANDA:'Schiacciatore',C:'Centrale',CEN:'Centrale',L:'Libero',LIB:'Libero',U:'Universale',UNI:'Universale'},
+  en:{S:'Palleggiatore',SET:'Palleggiatore',O:'Opposto',OP:'Opposto',OPP:'Opposto',OH:'Schiacciatore',H:'Schiacciatore',MB:'Centrale',M:'Centrale',L:'Libero',LIB:'Libero',U:'Universale'}
+};
+function parseRoleToken(tok){
+  const up=tok.toUpperCase().replace(/[^A-ZÀ-Ÿ]/g,'');if(!up)return null;
+  const ab=(ROLE_ABBR[LANG]||ROLE_ABBR.it)[up];if(ab)return ab;
+  if(up.length>=3)for(const r of ROLE_KEYS){
+    const names=[r,...(I18N['role.'+r.toLowerCase()]||[])].map(x=>x.toUpperCase());
+    if(names.some(n=>n.startsWith(up)))return r;
+  }
+  return null;
+}
+function parseRosterText(txt,used){
+  const ok=[],bad=[],seen=new Set(used);
+  String(txt||'').split(/\r?\n/).forEach(raw=>{
+    const line=raw.replace(/[\t;,|()\[\]]+/g,' ').replace(/\s+/g,' ').trim();if(!line)return;
+    const m=/^#?(\d{1,3})[\s.\-–:]*(.*)$/.exec(line);
+    if(!m){bad.push(raw.trim());return;}
+    const num=+m[1];let rest=m[2].trim(),role=null;
+    const parts=rest?rest.split(' '):[];
+    if(parts.length){const r=parseRoleToken(parts[parts.length-1]);if(r){role=r;parts.pop();}}
+    rest=parts.join(' ').replace(/^[\-–.:\s]+|[\-–.:\s]+$/g,'');
+    if(seen.has(num)){bad.push(raw.trim()+' · '+t('roster.numUsed'));return;}
+    seen.add(num);
+    ok.push({number:num,name:rest||t('roster.noName',{n:num}),role:role||'Schiacciatore',noRole:!role});
+  });
+  return {ok,bad};
+}
+$('#bulkPlayerBtn').onclick=()=>{
+  if(!S.currentTeam)return toast(t('team.selectFirst'));
+  modal(`<h2 style="margin:0 0 6px;font-size:22px">📋 ${t('roster.bulkT')}</h2>
+    <p style="color:var(--mut);margin:0 0 10px;font-size:13px;line-height:1.4">${t('roster.bulkD')}</p>
+    <textarea class="inp" id="bulkTxt" rows="9" style="font-family:monospace;font-size:16px;line-height:1.5" placeholder="1 Rossi P&#10;7 Bianchi S&#10;9 Verdi C&#10;12 Neri O&#10;5 Gialli L&#10;3"></textarea>
+    <div id="bulkPrev" style="font-size:13px;color:var(--mut);margin-top:8px;min-height:18px"></div>
+    <button class="btn pri full" id="bulkOk" style="margin-top:10px">${t('roster.bulkAdd',{n:0})}</button>
+    <button class="btn gho full" id="bulkNo" style="margin-top:8px">${t('c.cancel')}</button>`);
+  const used=teamPlayers().map(p=>p.number);
+  const upd=()=>{
+    const r=parseRosterText($('#bulkTxt').value,used);
+    $('#bulkOk').textContent=t('roster.bulkAdd',{n:r.ok.length});$('#bulkOk').disabled=!r.ok.length;
+    $('#bulkPrev').innerHTML=r.ok.map(p=>`<b>#${p.number}</b> ${esc(p.name)} · ${p.noRole?`<span style="color:var(--acc2)">${esc(roleLabel(p.role))}?</span>`:esc(roleLabel(p.role))}`).join('<br>')
+      +(r.bad.length?`<div style="color:var(--bad);margin-top:6px">${t('roster.bulkBad')}: ${r.bad.map(esc).join(' · ')}</div>`:'')
+      +(r.ok.some(p=>p.noRole)?`<div style="margin-top:6px">${t('roster.bulkNoRole')}</div>`:'');
+  };
+  $('#bulkTxt').oninput=upd;upd();
+  $('#bulkNo').onclick=()=>closeModal();
+  $('#bulkOk').onclick=async()=>{
+    const r=parseRosterText($('#bulkTxt').value,teamPlayers().map(p=>p.number));if(!r.ok.length)return;
+    for(const x of r.ok){const p={id:uid(),teamId:S.currentTeam.id,number:x.number,name:x.name,role:x.role};await put('players',p);S.players.push(p);}
+    closeModal();renderRoster();toast(t('roster.bulkDone',{n:r.ok.length}));gcCount('rosa-incollata',true);
+  };
 };
 
 // =========================================================
@@ -4594,6 +4763,7 @@ td.l{text-align:left}td.n{font-weight:800;width:30px}td.pts{font-weight:800;back
 @media screen{.top{padding-right:170px}}
 .noprint{position:fixed;top:14px;right:14px;background:#ff6a2b;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer}
 @media print{.noprint{display:none}body{padding:0}}
+.foot{margin-top:22px;padding-top:8px;border-top:1px solid #ddd;color:#888;font-size:10.5px;text-align:center}.foot a{color:#ff6a2b;font-weight:700;text-decoration:none}
 </style></head><body>
 <button class="noprint" onclick="window.print()">🖨 ${t('rep.print')}</button>
 <div class="top"><div>${head}</div><div class="brand">VBSCOUT<small>${t('rep.title')} · ${fmtDate(new Date())}</small></div></div>
@@ -4610,7 +4780,8 @@ ${setDetail?`<h2>${t('rep.setDetail')}</h2><div class="setgrid">${setDetail}</di
 <h2>${t('rep.rotations')}</h2>${rot.length?`<table><thead><tr><th>Rot.</th><th>${colLbl('Punti')}</th><th>${t('rot.lost')}</th><th>${colLbl('Saldo')}</th><th>Side-out</th><th>Break</th></tr></thead><tbody>${rot.join('')}</tbody></table>`:`<p>${t('rep.noLineup')}</p>`}
 <h2>${t('rep.legend')}</h2><div class="legend">${t('rep.legend1')}
 ${ATK_CLOSING?t('rep.legendLive'):''} ${t('rep.legend2')}${HAS_DIFESA?' · '+t('rep.legendDig'):''} · ${t('rep.legend3')}
-</div></body></html>`;
+</div>
+<div class="foot">${t('rep.foot')} <a href="${APP_URL}">${APP_URL.replace(/^https:\/\//,'')}</a></div></body></html>`;
 }
 
 // =========================================================
@@ -4804,7 +4975,7 @@ async function buildReportPdf(matchId){
   try{
     await new Promise(r=>{fr.onload=r;fr.srcdoc=html;});
     const d=fr.contentDocument;
-    d.querySelectorAll('.noprint').forEach(x=>x.remove());
+    d.querySelectorAll('.noprint,.foot').forEach(x=>x.remove()); // nel PDF il piede con il link lo scrive jsPDF su ogni pagina
     d.body.style.padding='16px';
     fr.style.height=d.documentElement.scrollHeight+'px';
     await new Promise(r=>setTimeout(r,60));
@@ -4833,6 +5004,14 @@ async function buildReportPdf(matchId){
       pdf.addImage(pc.toDataURL('image/jpeg',0.92),'JPEG',M,M,pw,(end-y)*pw/cssW);
       y=end;
     }
+    // piede su ogni pagina: chi riceve il PDF (staff, dirigenti, genitori) trova il link per provare l'app
+    const n=pdf.getNumberOfPages(),url=APP_URL.replace(/^https:\/\//,''),lead=t('rep.foot')+' ';
+    for(let i=1;i<=n;i++){
+      pdf.setPage(i);pdf.setFont('helvetica','normal');pdf.setFontSize(7.5);pdf.setTextColor(130,130,130);
+      pdf.text(lead,M,206);
+      pdf.setTextColor(255,106,43);pdf.textWithLink(url,M+pdf.getTextWidth(lead),206,{url:APP_URL});
+      pdf.setTextColor(130,130,130);pdf.text(i+' / '+n,297-M,206,{align:'right'});
+    }
     return pdf.output('blob');
   }finally{fr.remove();}
 }
@@ -4852,7 +5031,7 @@ async function sharePdf(id){
     const name='vbscout-report-'+[S.currentTeam.name,m?('vs '+m.opponent):t('rep.summary').toLowerCase(),m?.date||localISODate()].join('_').replace(/[\\/:*?"<>|]+/g,'_').replace(/\s+/g,'-')+'.pdf';
     const file=new File([blob],name,{type:'application/pdf'});
     const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
-    const kb=Math.round(blob.size/1024);
+    const kb=Math.round(blob.size/1024);gcCount('pdf',true);
     // la condivisione richiede un nuovo tocco (il browser non la permette dopo un'attesa)
     modal(`<h2 style="margin:0 0 6px;font-size:22px">📄 ${t('pdf.ready')}</h2>
       <p style="color:var(--mut);margin:0 0 14px;font-size:13px">${esc(name)} · ${kb} KB</p>
@@ -4862,6 +5041,93 @@ async function sharePdf(id){
     $('#pdfSave').onclick=()=>{download(blob,name,'application/pdf');closeModal();toast(t('pdf.downloaded'));};
   }catch(err){console.error(err);toast(t('pdf.error'));}
   finally{_pdfBusy=false;}
+}
+
+// =========================================================
+//  CARD DEL RISULTATO PER LE STORIE (1080×1920, Instagram/WhatsApp/TikTok)
+//  Disegnata direttamente su canvas (niente librerie): funziona anche offline.
+// =========================================================
+let _cardBusy=false;
+async function buildStoryCard(matchId){
+  const m=S.matches.find(x=>x.id===matchId);if(!m)throw new Error('partita non trovata');
+  const team=S.currentTeam||{};
+  const {acts}=await loadStatData(matchId);
+  const sets=playedSets(m),nSets=countPlayedSets([m],acts);
+  const skill=acts.filter(a=>!a.generic);
+  const FMc=k=>fundMetrics(k,skill.filter(a=>a.fund===k),nSets);
+  const rec=FMc('ricezione'),atk=FMc('attacco'),srv=FMc('battuta'),blk=FMc('muro');
+  const st=matchState(m),w=setsWon(m,(m.sets||[]).length-1);
+  // migliori realizzatori (punti diretti: attacco, ace, muro)
+  const pts={};for(const a of acts)if(a.playerId&&actionPoint(a)==='us')pts[a.playerId]=(pts[a.playerId]||0)+1;
+  const top=Object.entries(pts).map(([id,n])=>({p:S.players.find(x=>x.id===id),n})).filter(x=>x.p).sort((a,b)=>b.n-a.n).slice(0,3);
+  try{await Promise.all(["800 60px Manrope","600 60px 'Saira Condensed'"].map(f=>document.fonts.load(f)));}catch(_){}
+  const logo=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='logo.png';});
+  const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const ACC='#ff6a2b',TXT='#ffffff',MUT='#9aa3b2',GOOD='#3ddc84',BAD='#ff5a5a';
+  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0c0e12');bg.addColorStop(1,'#1b2130');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  g.fillStyle=ACC;g.fillRect(0,0,W,14);
+  const font=(w,px,fam)=>`${w} ${px}px ${fam==='s'?"'Saira Condensed'":'Manrope'},system-ui,sans-serif`;
+  // testo che si restringe per stare nella larghezza
+  const fit=(txt,x,y,maxW,w,px,fam,col,align='center')=>{let sz=px;g.font=font(w,sz,fam);while(g.measureText(txt).width>maxW&&sz>24){sz-=2;g.font=font(w,sz,fam);}
+    g.fillStyle=col;g.textAlign=align;g.fillText(txt,x,y);return sz;};
+  g.textBaseline='alphabetic';
+  // intestazione
+  if(logo)g.drawImage(logo,W/2-205,110,90,90);
+  g.font=font(600,72,'s');g.fillStyle=TXT;g.textAlign='left';g.fillText('VBSCOUT',W/2-95,182);
+  const sub=[team.cat,fmtMatchDate(m.date),m.homeAway==='home'?t('match.home'):t('match.away')].filter(Boolean).join(' · ').toUpperCase();
+  fit(sub,W/2,300,960,700,34,'m',MUT);
+  // squadre
+  fit(team.name||t('c.us'),W/2,420,960,800,86,'m',TXT);
+  g.font=font(600,44,'s');g.fillStyle=MUT;g.textAlign='center';g.fillText('VS',W/2,490);
+  fit(m.opponent||'',W/2,580,960,800,70,'m',TXT);
+  // risultato
+  const resCol=st==='won'?GOOD:st==='lost'?BAD:ACC;
+  const resLbl=st==='won'?t('card.won'):st==='lost'?t('card.lost'):t('card.final');
+  g.font=font(600,52,'s');g.fillStyle=resCol;g.fillText(resLbl,W/2,700);
+  g.font=font(600,300,'s');g.fillStyle=TXT;g.fillText(matchFormat(m).type==='fixed'?`${sets.filter(x=>x.us>x.them).length} - ${sets.filter(x=>x.them>x.us).length}`:`${w.us} - ${w.opp}`,W/2,960);
+  fit(sets.map(x=>`${x.us}-${x.them}`).join('   '),W/2,1050,980,700,46,'m',MUT);
+  // 4 numeri chiave
+  const tiles=[
+    [rec.n?fmtPct(rec.posPct):'–',t('card.rec')],
+    atk.n?(atk.closingOnly?[String(atk.c['#']),t('card.atkPts')]:[fmtPct(atk.killPct),t('card.atk')]):['–',t('card.atk')],
+    [srv.n?String(srv.c['#']):'–',t('card.ace')],
+    [blk.n?String(blk.c['#']):'–',t('card.blk')]];
+  const tw=480,th=190,tx=[45,555],ty=[1110,1320];
+  tiles.forEach(([v,l],i)=>{const x=tx[i%2],y=ty[i>>1];
+    g.fillStyle='rgba(255,255,255,.06)';g.strokeStyle='rgba(255,255,255,.14)';g.lineWidth=2;
+    g.beginPath();g.roundRect?g.roundRect(x,y,tw,th,28):g.rect(x,y,tw,th);g.fill();g.stroke();
+    g.font=font(600,104,'s');g.fillStyle=ACC;g.textAlign='center';g.fillText(v,x+tw/2,y+112);
+    fit(l.toUpperCase(),x+tw/2,y+160,tw-30,700,28,'m',MUT);});
+  // migliori realizzatori
+  if(top.length){
+    g.font=font(700,30,'m');g.fillStyle=MUT;g.textAlign='center';g.fillText(t('card.top').toUpperCase(),W/2,1572);
+    top.forEach((x,i)=>fit(`#${x.p.number} ${x.p.name} · ${x.n} ${t('card.pts')}`,W/2,1628+i*54,960,800,42,'m',i===0?TXT:'#d5dae3'));
+  }
+  // piede con il link
+  g.fillStyle=ACC;g.fillRect(0,H-150,W,150);
+  fit(t('card.foot'),W/2,H-92,1000,700,32,'m','#141414');
+  fit(APP_URL.replace(/^https:\/\//,'').replace(/\/$/,''),W/2,H-42,1000,800,38,'m','#141414');
+  return await new Promise((r,j)=>c.toBlob(b=>b?r(b):j(new Error('toBlob')),'image/png'));
+}
+async function shareStoryCard(matchId){
+  if(_cardBusy)return;_cardBusy=true;
+  try{
+    const m=S.matches.find(x=>x.id===matchId);
+    const blob=await buildStoryCard(matchId);gcCount('card-storia',true);
+    const name=('vbscout-'+[S.currentTeam?.name,'vs '+(m?.opponent||''),m?.date].filter(Boolean).join('_')).replace(/[\\/:*?"<>|]+/g,'_').replace(/\s+/g,'-')+'.png';
+    const file=new File([blob],name,{type:'image/png'});
+    const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+    const url=URL.createObjectURL(blob);
+    // la condivisione richiede un nuovo tocco (il browser non la permette dopo un'attesa)
+    modal(`<h2 style="margin:0 0 10px;font-size:22px">📸 ${t('card.ready')}</h2>
+      <img src="${url}" alt="" style="display:block;width:46%;max-width:220px;margin:0 auto 12px;border-radius:12px;border:1px solid var(--line2)">
+      <p style="color:var(--mut);margin:0 0 12px;font-size:13px;line-height:1.4;text-align:center">${t('card.hint')}</p>
+      ${canShare?`<button class="btn pri full" id="cardShare">📤 ${t('card.share')}</button>`:''}
+      <button class="btn ${canShare?'gho':'pri'} full" id="cardSave" style="margin-top:8px">⬇ ${t('card.save')}</button>`,()=>URL.revokeObjectURL(url));
+    if(canShare)$('#cardShare').onclick=async()=>{try{await navigator.share({files:[file]});closeModal();}catch(err){if(err&&err.name!=='AbortError')toast(t('pdf.shareFail'));}};
+    $('#cardSave').onclick=()=>{download(blob,name,'image/png');closeModal();toast(t('pdf.downloaded'));};
+  }catch(err){console.error(err);toast(t('card.err'));}
+  finally{_cardBusy=false;}
 }
 // Azione da backup esterno: i campi a valori fissi devono essere validi, altrimenti vengono azzerati
 // (oppure l'azione viene scartata). Così un file modificato non può inserire HTML/script nell'app.
@@ -4974,25 +5240,26 @@ if('serviceWorker' in navigator){
 // =========================================================
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
-<ul><li><b>🧪 Partita di prova:</b> nella schermata Partita tocca <b>Guarda una partita di prova</b> per vedere subito statistiche, mappe e report PDF con dati inventati. È segnalata in giallo, non conta nei limiti della demo e si elimina con un tocco.</li>
+<ul><li><b>📸 Card per le storie:</b> a partita finita, nella schermata Partita tocca <b>Card storia</b>: un'immagine verticale con risultato, parziali, 4 numeri chiave e migliori realizzatori, pronta per le storie di Instagram o WhatsApp.</li>
+<li><b>📋 Rosa veloce:</b> in Rosa tocca <b>Incolla la lista dei giocatori</b> e scrivi una riga per giocatore (es. <i>7 Rossi P</i>). Il nome ora è facoltativo, e toccando un giocatore ne cambi nome e ruolo.</li>
+<li><b>Demo più comoda:</b> 2 partite salvate <b>alla volta</b>. Se ne elimini una (dopo aver salvato PDF o backup) puoi crearne un'altra.</li>
+<li><b>⚠️ Aperta da Instagram o TikTok?</b> Un avviso giallo ti dice di aprirla in Chrome o Safari, così i dati non restano chiusi nel social. Nel browser normale compare l'invito a <b>📲 installarla</b>.</li>
+<li><b>Report PDF:</b> in fondo a ogni pagina c'è il numero di pagina e il link a VBScout.</li>
+<li><b>Privacy:</b> in Impostazioni puoi spegnere il <b>conteggio visite anonimo</b> (nessun dato delle partite esce dal telefono).</li>
+<li><b>🧪 Partita di prova:</b> nella schermata Partita tocca <b>Guarda una partita di prova</b> per vedere subito statistiche, mappe e report PDF con dati inventati.</li>
 <li><b>LIVE: attacco «difeso»</b> (palla rimasta in gioco) e ✓ Standard anche per l'attacco; segnando i difesi in Stat compaiono Kill% ed Efficienza.</li>
-<li><b>Mappa delle difese</b> (Stat → Mappa): dove difendete e con che esito, zona per zona.</li>
-<li><b>⇄ Cambia lato</b> sul campo delle traiettorie: la tua squadra a sinistra o a destra come nel video; si inverte da solo a ogni set e a 8 punti nel tie-break.</li>
-<li><b>Punto rapido dal punteggio:</b> tocca il numero di <b>NOI</b> o dell'<b>AVVERSARIO</b> nella barra in alto e scegli come è arrivato il punto, senza scorrere.</li>
-<li><b>LIVE più veloce:</b> dopo ogni azione il fondamentale successivo è già proposto (battuta → difesa, ricezione/difesa → attacco) e il giocatore si deseleziona, così non registri per sbaglio sul giocatore di prima.</li>
-<li><b>🔄 Cambio in 3 tocchi:</b> accanto alla panchina; scelti chi esce e chi entra, si conferma da solo (si annulla con ↶).</li>
-<li><b>VIDEO: il video resta fisso in alto</b> mentre scouti; i comandi stanno su una riga e le opzioni (sorgente, velocità, auto-pausa…) dietro <b>⚙</b>.</li>
 </ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
-<p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati restano solo sul tuo telefono: niente viene caricato su server.</p>
+<p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati di squadre, giocatori e partite restano solo sul tuo telefono: non vengono mai caricati su un server.</p>
 <h4>Installa l'app sul telefono</h4>
-<ul><li><b>Android (Chrome):</b> menu ⋮ → <b>Installa app</b> (o "Aggiungi a schermata Home").</li>
-<li><b>iPhone (Safari):</b> pulsante Condividi → <b>Aggiungi alla schermata Home</b>.</li></ul>
+<ul><li><b>Android (Chrome):</b> tocca <b>📲 Installa</b> nel riquadro della schermata Partita, oppure menu ⋮ → <b>Installa app</b> (o "Aggiungi a schermata Home").</li>
+<li><b>iPhone (Safari):</b> pulsante Condividi → <b>Aggiungi alla schermata Home</b>.</li>
+<li><b>L'hai aperta da Instagram, TikTok o Facebook?</b> Sei nel browser interno del social: lì i dati restano chiusi dentro l'app del social e l'installazione non funziona. Tocca <b>Apri in Chrome</b> (Android) oppure ⋯ in alto a destra → <b>Apri nel browser esterno</b> (iPhone).</li></ul>
 <h4>Vuoi prima vedere come funziona?</h4>
 <p>Nella schermata <b>Partita</b> tocca <b>🧪 Guarda una partita di prova</b>: si crea una squadra con una partita già scoutata (dati inventati). Puoi aprire <b>Stat</b>, la <b>Mappa</b> e il <b>report PDF</b> come in una partita vera. Finché la guardi resta in alto il riquadro giallo <b>PARTITA DI PROVA</b>. Non conta nei limiti della demo e non si può rinominare. Quando hai finito tocca <b>🗑 Elimina la prova</b>, oppure <b>+ Crea la tua squadra</b> per iniziare con la tua.</p>
 <h4>Le 3 cose da fare la prima volta</h4>
 <ol><li><b>Crea la squadra</b> (Partita → + Nuova squadra): nome e categoria.</li>
-<li><b>Aggiungi i giocatori</b> (Rosa): numero, cognome e <b>ruolo</b>. Ne servono almeno 6 più il libero: i ruoli servono per formazione, libero e rotazioni.</li>
+<li><b>Aggiungi i giocatori</b> (Rosa): numero, cognome (facoltativo) e <b>ruolo</b>. Ne servono almeno 6 più il libero: i ruoli servono per formazione, libero e rotazioni. Per fare prima tocca <b>📋 Incolla la lista dei giocatori</b>: una riga per giocatore con numero, nome e sigla del ruolo (P palleggiatore, O opposto, S schiacciatore, C centrale, L libero, U universale), per esempio <i>7 Rossi P</i>. Puoi incollare la lista copiata dal gruppo WhatsApp. Toccando un giocatore ne cambi nome e ruolo.</li>
 <li><b>Crea la partita</b> (Partita → + Nuova partita): avversario, data, casa/trasferta e formato (meglio dei 5, meglio dei 3 o set fissi).</li></ol>
 <p>Poi tocca <b>▶ Inizia lo scouting</b>.</p>
 <div class="tip">In basso ci sono le 4 sezioni: <b>PARTITA</b> (squadre e partite), <b>ROSA</b>, <b>SCOUT</b> e <b>STAT</b>.</div>`},
@@ -5094,7 +5361,8 @@ const GUIDE=[
 <li>Usa i <b>filtri</b> (giocatore, fondamentale, partita) per vedere, per esempio, dove attacca il tuo opposto.</li>
 <li>I punti con il <b>bordo bianco</b> hanno il video: toccali per rivedere l'azione.</li></ul>`},
 {id:'report',ic:'📄',t:'Report PDF e condivisione',h:`
-<ul><li><b>Report PDF</b>: da Partita (pulsante Report PDF) oppure da Stat → Dati. Funziona anche offline e si condivide su WhatsApp o email.</li>
+<ul><li><b>Report PDF</b>: da Partita (pulsante Report PDF) oppure da Stat → Dati. Funziona anche offline e si condivide su WhatsApp o email. In fondo a ogni pagina ci sono il numero di pagina e il link a VBScout.</li>
+<li><b>📸 Card storia</b> (Partita, a partita finita): immagine verticale 9:16 con risultato, parziali, ricezione positiva, attacco, ace, muri e i 3 migliori realizzatori. Tocca <b>Condividi</b> e scegli Instagram o WhatsApp, oppure <b>Salva immagine</b>. Funziona anche offline.</li>
 <li><b>📤 Esporta questa partita</b> (Partita → Modifica partita): crea un file con la sola partita, da mandare a un altro allenatore. Lui la apre da Stat → Dati → <b>Ripristina da backup</b>.</li>
 <li>Stat → Dati offre anche il report <b>HTML</b> stampabile e l'export <b>CSV</b> (per Excel).</li></ul>`},
 {id:'backup',ic:'💾',t:'Backup e cambio telefono',h:`
@@ -5104,7 +5372,7 @@ const GUIDE=[
 <li>L'app ti ricorda il backup se non lo fai da più di 7 giorni.</li></ul>
 <div class="tip">Fai un backup dopo ogni partita: ci vogliono 5 secondi.</div>`},
 {id:'lic',ic:'🔑',t:'Versione demo, account e licenza',h:`
-<ul><li>La <b>demo</b> è gratuita: 1 squadra e 2 partite, con tutte le funzioni.</li>
+<ul><li>La <b>demo</b> è gratuita: 1 squadra e 2 partite salvate alla volta, con tutte le funzioni: se ne elimini una (dopo aver salvato PDF o backup) puoi crearne un'altra.</li>
 <li>La <b>versione completa</b> (pass stagione) si acquista dall'app: crei l'account (email e password) e paghi con carta, Apple Pay o Google Pay.</li>
 <li>La licenza vale su <b>un dispositivo</b>. Per spostarla: account → <b>Usa la licenza su questo dispositivo</b> (al massimo una volta ogni 7 giorni). Squadre e partite si spostano con Backup e Ripristina.</li>
 <li><b>Offline</b> la licenza resta valida 14 giorni: poi basta collegarsi a internet un attimo.</li></ul>`},
@@ -5123,6 +5391,9 @@ const GUIDE=[
 <li><b>Il video locale è sparito</b>: è normale dopo aver chiuso l'app, ricaricalo da "Carica video dal dispositivo". Le azioni restano.</li>
 <li><b>La rotazione non torna</b>: controlla BAT/RIC e la formazione, poi correggi con le frecce della rotazione.</li>
 <li><b>Il libero non entra</b>: in Formazione controlla "Il libero entra al posto di".</li>
+<li><b>Ho aperto VBScout da Instagram e il giorno dopo da Chrome non trovo più la squadra</b>: i dati sono rimasti nel browser interno di Instagram. Riaprila dal link in Instagram, fai <b>⬇ Backup</b>, poi in Chrome usa <b>⬆ Ripristina da backup</b> e da lì in poi usa solo Chrome (o l'app installata).</li>
+<li><b>Nella demo non posso creare una nuova partita</b>: la demo tiene 2 partite alla volta. Salva PDF o backup, poi elimina una partita (Partita → ✎ → Elimina partita) e potrai crearne un'altra.</li>
+<li><b>Il pulsante Card storia non c'è</b>: compare quando la partita è finita (dopo l'ultimo set).</li>
 <li>Per qualsiasi dubbio scrivimi: <a href="mailto:vbscout.coach@gmail.com?subject=VBScout">vbscout.coach@gmail.com</a></li></ul>`}
 ];
 // apre la guida; se openId è indicato apre quel capitolo e ci scorre
@@ -5153,8 +5424,14 @@ function settingsSheet(again){
     <div class="setgrp"><label class="fld">${t('acc.title')}</label>
       <button class="btn gho full" id="setAcc">${ACCT?'👤 '+esc(ACCT.email):t('acc.loginBtn')}</button>
       ${ACCT?`<p style="color:var(--mut2);font-size:12px;margin:6px 2px 0">${esc(acctStatusText())}</p>`:''}</div>
+    <div class="setgrp"><label class="fld">${t('set.priv')}</label>
+      <button class="btn gho full" id="setStats" aria-pressed="${!gcOff()}">📈 ${gcOff()?t('set.statsOff'):t('set.statsOn')}</button>
+      <p style="color:var(--mut2);font-size:12px;margin:6px 2px 8px">${t('set.statsNote')}</p>
+      <button class="btn gho full" id="setPriv">${t('acc.privacyLink')}</button></div>
     <button class="btn pri full" id="setClose">${t('c.done')}</button>`);
   $('#setAcc').onclick=()=>accountSheet();
+  $('#setStats').onclick=()=>{try{gcOff()?localStorage.removeItem('vbscout.noStats'):localStorage.setItem('vbscout.noStats','1');}catch(_){}settingsSheet(true);};
+  $('#setPriv').onclick=()=>{modal(`<h2 style="margin:0 0 10px;font-size:20px">${t('acc.privacyLink')}</h2><p style="color:var(--mut);font-size:13px;line-height:1.5;margin:0 0 16px">${t('acc.privacyText')}</p><button class="btn pri full" id="privBack">${t('c.close')}</button>`);$('#privBack').onclick=()=>settingsSheet();};
   if(again){const sh=$('#modalRoot .sheet');if(sh)sh.style.animation='none';} // ridisegno dopo una scelta: niente animazione
   $$('#themeSeg [data-theme-mode]').forEach(b=>b.onclick=()=>{setTheme(b.dataset.themeMode);settingsSheet(true);});
   $$('#langGrid [data-lang]').forEach(b=>b.onclick=()=>{setLang(b.dataset.lang);settingsSheet(true);});
@@ -5162,6 +5439,79 @@ function settingsSheet(again){
 }
 $('#settingsBtn').onclick=settingsSheet;
 window.setLang=setLang;window.setTheme=setTheme;window.t=t; // utili anche da console / script (es. video promozionali)
+
+// =========================================================
+//  CONTEGGIO VISITE ANONIMO (GoatCounter, gratuito, senza cookie)
+//  Manda solo: pagina o nome dell'evento (es. "pdf"), titolo, sito di provenienza e misura dello schermo.
+//  Mai dati di squadre, giocatori, partite o email. Disattivabile da Impostazioni → Privacy.
+//  Funziona solo sul sito pubblicato (github.io) e solo con la rete: in locale e offline non parte nulla.
+// =========================================================
+const GC_CODE='vbscout'; // account su goatcounter.com (cruscotto: https://vbscout.goatcounter.com)
+const gcOff=()=>{try{return localStorage.getItem('vbscout.noStats')==='1';}catch(_){return false;}};
+function gcCount(path,isEvent){
+  try{
+    if(!GC_CODE||gcOff()||navigator.onLine===false||!/\.github\.io$/.test(location.hostname))return;
+    const q=new URLSearchParams({p:path,rnd:Math.random().toString(36).slice(2)});
+    if(isEvent)q.set('e','true');
+    else{q.set('t','VBScout');if(document.referrer)q.set('r',document.referrer);q.set('s',[screen.width,screen.height,window.devicePixelRatio||1].join(','));}
+    new Image().src=`https://${GC_CODE}.goatcounter.com/count?${q}`;
+  }catch(_){}
+}
+
+// =========================================================
+//  BROWSER INTERNO DEI SOCIAL E INSTALLAZIONE
+//  Chi arriva dal link in bio di Instagram/TikTok apre l'app nel browser interno del social:
+//  lì i dati restano chiusi (e possono sparire) e l'app non si installa → avviso giallo con
+//  "Apri in Chrome" (Android) o le istruzioni (iPhone). Fuori dai social: invito a installare.
+// =========================================================
+const UA=navigator.userAgent||'';
+const IS_IOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const IS_ANDROID=/Android/i.test(UA);
+const IN_APP=(()=>{
+  const m=/(Instagram)|(FBAN|FBAV|FB_IAB|FBIOS)|(musical_ly|BytedanceWebview|TikTok|trill_)|(Snapchat)|(LinkedInApp)/i.exec(UA);
+  return !m?'':m[1]?'Instagram':m[2]?'Facebook':m[3]?'TikTok':m[4]?'Snapchat':'LinkedIn';
+})();
+const isStandalone=()=>!!((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true);
+let installEvt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(curView==='match')renderInstallCard();});
+addEventListener('appinstalled',()=>{installEvt=null;renderInstallCard();toast(t('inst.done'));});
+async function copyAppLink(){
+  try{await navigator.clipboard.writeText(location.origin+location.pathname);toast(t('iab.copied'));}
+  catch(_){toast(location.origin+location.pathname);}
+}
+function renderIabBanner(){
+  const b=$('#iabBanner');if(!b)return;
+  let hide=false;try{hide=sessionStorage.getItem('vbscout.iabHide')==='1';}catch(_){}
+  if(!IN_APP||hide){b.innerHTML='';return;}
+  b.innerHTML=`<div class="iabbox"><div class="smpt">⚠️ ${t('iab.title',{app:IN_APP})}</div>
+    <div class="smpd">${t('iab.msg',{app:IN_APP})}</div>
+    <div class="smpd" style="margin-top:6px"><b>${IS_ANDROID?t('iab.howAndroid'):t('iab.howIos')}</b></div>
+    ${IS_ANDROID?`<button class="btn pri full" id="iabOpen" style="margin-top:10px">🌐 ${t('iab.chrome')}</button>`:''}
+    <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">
+      <button class="btn gho grow" id="iabCopy">🔗 ${t('iab.copy')}</button>
+      <button class="btn gho grow" id="iabHide">${t('iab.later')}</button></div></div>`;
+  const o=$('#iabOpen');
+  if(o)o.onclick=()=>{gcCount('apri-in-chrome',true);location.href=`intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(location.href)};end`;};
+  $('#iabCopy').onclick=copyAppLink;
+  $('#iabHide').onclick=()=>{try{sessionStorage.setItem('vbscout.iabHide','1');}catch(_){}renderIabBanner();};
+}
+function renderInstallCard(){
+  const c=$('#installCard');if(!c)return;
+  let hide=false;try{hide=localStorage.getItem('vbscout.instHide')==='1';}catch(_){}
+  const iosSafari=IS_IOS&&!/CriOS|FxiOS|EdgiOS/.test(UA);
+  // solo dopo aver creato qualcosa (al primo avvio la schermata resta pulita), mai dentro ai social
+  if(hide||IN_APP||isStandalone()||!S.teams.length||(!installEvt&&!iosSafari)){c.innerHTML='';return;}
+  c.innerHTML=`<div class="card" style="margin:0 0 14px;border-color:var(--acc)">
+    <b style="font-size:15px">📲 ${t('inst.title')}</b>
+    <div style="font-size:13px;color:var(--mut);margin-top:4px;line-height:1.4">${t('inst.msg')}</div>
+    ${installEvt?'':`<div style="font-size:13px;margin-top:6px;line-height:1.4"><b>${t('inst.ios')}</b></div>`}
+    <div class="row" style="gap:8px;margin-top:10px">
+      ${installEvt?`<button class="btn pri grow" id="instGo">${t('inst.btn')}</button>`:''}
+      <button class="btn gho grow" id="instNo">${installEvt?t('inst.no'):t('inst.ok')}</button></div></div>`;
+  const g=$('#instGo');
+  if(g)g.onclick=async()=>{const e=installEvt;if(!e)return;installEvt=null;try{await e.prompt();const ch=await e.userChoice;if(ch&&ch.outcome==='accepted')gcCount('installata',true);}catch(_){}renderInstallCard();};
+  $('#instNo').onclick=()=>{try{localStorage.setItem('vbscout.instHide','1');}catch(_){}renderInstallCard();};
+}
 
 // =========================================================
 //  BOOT
@@ -5178,8 +5528,10 @@ applyI18n(document);
   await loadLic();
   try{S.lastBackup=((await getOne('meta','bk'))||{}).at||0;}catch(_){S.lastBackup=0;}
   renderCtx();
+  renderIabBanner();
   renderMatchView();
   fixNavPad();
+  gcCount('/');gcCount('apertura-'+(IN_APP?IN_APP.toLowerCase():isStandalone()?'app-installata':'browser'),true);
   if(navigator.onLine!==false)refreshAcctLicense(false); // verifica licenza in background (mai bloccante)
   // ritorno da Stripe dopo il pagamento (Payment Link → reindirizza a …/?pagato=1)
   try{
