@@ -464,6 +464,7 @@ video{width:100%;border-radius:14px;background:#000;display:block}
       </select>
     </div>
     <button class="btn pri full" id="addPlayerBtn" style="margin-top:12px" data-i18n="roster.add">Aggiungi alla rosa</button>
+    <button class="btn gho full" id="bulkPlayerBtn" style="margin-top:8px" data-i18n="roster.bulk">📋 Incolla la lista dei giocatori</button>
   </div>
 </section>
 
@@ -960,7 +961,7 @@ const I18N={
 'home.step1':["1 · Crea la tua squadra","1 · Create your team","1 · Erstelle deine Mannschaft","1 · Crea tu equipo","1 · Crée ton équipe"],
 'home.step1d':["Inizia dal nome della squadra che vuoi scoutare.","Start with the name of the team you want to scout.","Beginne mit dem Namen der Mannschaft, die du scouten willst.","Empieza por el nombre del equipo que quieres analizar.","Commence par le nom de l'équipe que tu veux scouter."],
 'home.step2':["2 · Aggiungi i giocatori","2 · Add the players","2 · Spieler hinzufügen","2 · Añade los jugadores","2 · Ajoute les joueurs"],
-'home.step2d':["Almeno 6 giocatori più il libero, con numero e ruolo: servono per formazione e rotazioni.","At least 6 players plus the libero, with number and role: needed for lineup and rotations.","Mindestens 6 Spieler plus Libero, mit Nummer und Position: nötig für Aufstellung und Rotationen.","Al menos 6 jugadores más el líbero, con número y rol: necesarios para alineación y rotaciones.","Au moins 6 joueurs plus le libéro, avec numéro et poste : nécessaires pour la composition et les rotations."],
+'home.step2d':["Almeno 6 giocatori più il libero, con numero e ruolo: servono per formazione e rotazioni. Il nome è facoltativo e puoi incollare tutta la lista in una volta.","At least 6 players plus the libero, with number and role: needed for lineup and rotations. The name is optional and you can paste the whole list at once.","Mindestens 6 Spieler plus Libero, mit Nummer und Position: nötig für Aufstellung und Rotationen. Der Name ist optional, du kannst die ganze Liste auf einmal einfügen.","Al menos 6 jugadores más el líbero, con número y rol: sirven para la formación y las rotaciones. El nombre es opcional y puedes pegar toda la lista de una vez.","Au moins 6 joueurs plus le libéro, avec numéro et poste : nécessaires pour la formation et les rotations. Le nom est facultatif et tu peux coller toute la liste d'un coup."],
 'home.goRoster':["Vai alla Rosa","Go to Roster","Zum Kader","Ir a la plantilla","Aller à l'effectif"],
 'home.step3':["3 · Crea la prima partita","3 · Create the first match","3 · Erstes Spiel anlegen","3 · Crea el primer partido","3 · Crée le premier match"],
 'home.step3d':["Avversario, data e formato: poi si parte con lo scout.","Opponent, date and format: then scouting starts.","Gegner, Datum und Format: dann geht das Scouting los.","Rival, fecha y formato: y empieza el scouting.","Adversaire, date et format : puis le scouting commence."],
@@ -996,7 +997,7 @@ const I18N={
 'roster.empty':["Nessun giocatore.<br>Aggiungine uno qui sotto.","No players yet.<br>Add one below.","Noch keine Spieler.<br>Unten hinzufügen.","Ningún jugador.<br>Añade uno abajo.","Aucun joueur.<br>Ajoutes-en un ci-dessous."],
 'roster.num':["N°","No.","Nr.","N.º","N°"],
 'roster.name':["Nome","Name","Name","Nombre","Nom"],
-'roster.namePh':["Cognome","Surname","Nachname","Apellido","Nom de famille"],
+'roster.namePh':["Cognome (facoltativo)","Surname (optional)","Nachname (optional)","Apellido (opcional)","Nom (facultatif)"],
 'roster.role':["Ruolo","Position","Position","Posición","Poste"],
 'roster.add':["Aggiungi alla rosa","Add to roster","Zum Kader hinzufügen","Añadir a la plantilla","Ajouter à l'effectif"],
 'roster.remove':["Rimuovi dalla rosa","Remove from roster","Aus dem Kader entfernen","Quitar de la plantilla","Retirer de l'effectif"],
@@ -1006,6 +1007,16 @@ const I18N={
 'roster.enterNum':["Inserisci il numero","Enter the number","Nummer eingeben","Introduce el número","Saisis le numéro"],
 'roster.enterName':["Inserisci il nome","Enter the name","Namen eingeben","Introduce el nombre","Saisis le nom"],
 'roster.numUsed':["Numero già usato","Number already used","Nummer bereits vergeben","Número ya usado","Numéro déjà utilisé"],
+'roster.noName':["Giocatore {n}","Player {n}","Spieler {n}","Jugador {n}","Joueur {n}"],
+'roster.bulk':["📋 Incolla la lista dei giocatori","📋 Paste the player list","📋 Spielerliste einfügen","📋 Pegar la lista de jugadores","📋 Coller la liste des joueurs"],
+'roster.bulkT':["Più giocatori insieme","Several players at once","Mehrere Spieler auf einmal","Varios jugadores a la vez","Plusieurs joueurs d'un coup"],
+'roster.bulkD':["Una riga per giocatore: numero, nome (facoltativo) e ruolo in sigla: P palleggiatore, O opposto, S schiacciatore, C centrale, L libero, U universale. Puoi incollare la lista dal gruppo WhatsApp.","One line per player: number, name (optional) and role: S setter, OPP opposite, OH outside hitter, MB middle, L libero, U universal. You can paste the list from your team chat.","Eine Zeile pro Spieler: Nummer, Name (optional) und Position ausgeschrieben, z. B. Zuspieler, Diagonal, Außen, Mittel, Libero.","Una línea por jugador: número, nombre (opcional) y rol escrito, p. ej. Colocador, Opuesto, Receptor, Central, Líbero.","Une ligne par joueur : numéro, nom (facultatif) et poste en toutes lettres, ex. Passeur, Pointu, Réceptionneur, Central, Libéro."],
+'roster.bulkAdd':["Aggiungi {n} giocatori","Add {n} players","{n} Spieler hinzufügen","Añadir {n} jugadores","Ajouter {n} joueurs"],
+'roster.bulkBad':["Righe saltate","Skipped lines","Übersprungene Zeilen","Líneas omitidas","Lignes ignorées"],
+'roster.bulkNoRole':["Ruolo con «?»: non indicato, metto Schiacciatore (lo cambi toccando il giocatore).","Role with “?”: not given, set to Outside hitter (tap the player to change it).","Position mit „?“: fehlt, gesetzt auf Außenangreifer (zum Ändern Spieler antippen).","Rol con «?»: no indicado, pongo Receptor (tócalo para cambiarlo).","Poste avec « ? » : non indiqué, mis Réceptionneur (touche le joueur pour le changer)."],
+'roster.bulkDone':["✓ {n} giocatori aggiunti","✓ {n} players added","✓ {n} Spieler hinzugefügt","✓ {n} jugadores añadidos","✓ {n} joueurs ajoutés"],
+'roster.save':["Salva modifiche","Save changes","Änderungen speichern","Guardar cambios","Enregistrer"],
+'roster.saved':["✓ Giocatore aggiornato","✓ Player updated","✓ Spieler aktualisiert","✓ Jugador actualizado","✓ Joueur mis à jour"],
 'roster.added':["Aggiunto #{n}","Added #{n}","#{n} hinzugefügt","Añadido #{n}","#{n} ajouté"],
 'role.palleggiatore':["Palleggiatore","Setter","Zuspieler","Colocador","Passeur"],
 'role.opposto':["Opposto","Opposite","Diagonal","Opuesto","Pointu"],
@@ -2517,8 +2528,16 @@ function renderRoster(){
   g.innerHTML=pls.map(p=>`<div class="pcell" data-del="${p.id}">${isLibero(p)?'<span class="zb">L</span>':''}<div class="num">${p.number}</div><div class="nm">${esc(p.name)}</div><div class="rl">${esc(roleLabel(p.role).slice(0,4))}</div></div>`).join('');
   $$('#rosterGrid .pcell').forEach(c=>c.onclick=()=>{
     const p=S.players.find(x=>x.id===c.dataset.del);
-    modal(`<h2 style="margin:0 0 6px;font-size:22px">#${p.number} ${esc(p.name)}</h2><p style="color:var(--mut);margin:0 0 16px">${esc(roleLabel(p.role))}</p>
-      <button class="btn danger gho full" id="delP">${t('roster.remove')}</button>`);
+    // modifica nome e ruolo (il numero resta: identifica il giocatore nello scout)
+    modal(`<h2 style="margin:0 0 12px;font-size:22px">#${p.number} ${esc(p.name)}</h2>
+      <label class="fld">${t('roster.name')}</label><input class="inp" id="edPName" value="${esc(p.name)}">
+      <label class="fld" style="margin-top:10px">${t('roster.role')}</label>
+      <select class="inp" id="edPRole">${ROLE_KEYS.map(r=>`<option value="${r}"${r===p.role?' selected':''}>${esc(roleLabel(r))}</option>`).join('')}</select>
+      <button class="btn pri full" id="saveP" style="margin-top:14px">${t('roster.save')}</button>
+      <button class="btn danger gho full" id="delP" style="margin-top:8px">${t('roster.remove')}</button>`);
+    $('#saveP').onclick=async()=>{
+      p.name=$('#edPName').value.trim()||t('roster.noName',{n:p.number});p.role=$('#edPRole').value;
+      await put('players',p);closeModal();renderRoster();toast(t('roster.saved'));};
     $('#delP').onclick=async()=>{
       if(!await confirmSheet(t('roster.removeQ',{n:p.number,name:p.name}),t('roster.removeMsg'),t('roster.removeBtn')))return;
       await del('players',p.id);S.players=S.players.filter(x=>x.id!==p.id);closeModal();renderRoster();};
@@ -2528,11 +2547,68 @@ $('#addPlayerBtn').onclick=async()=>{
   if(!S.currentTeam)return toast(t('team.selectFirst'));
   const num=parseInt($('#pNum').value),name=$('#pName').value.trim();
   if(isNaN(num))return toast(t('roster.enterNum'));
-  if(!name)return toast(t('roster.enterName'));
   if(teamPlayers().some(p=>p.number===num))return toast(t('roster.numUsed'));
-  const p={id:uid(),teamId:S.currentTeam.id,number:num,name,role:$('#pRole').value};
+  // nome facoltativo: basta il numero (si può aggiungere dopo toccando il giocatore)
+  const p={id:uid(),teamId:S.currentTeam.id,number:num,name:name||t('roster.noName',{n:num}),role:$('#pRole').value};
   await put('players',p);S.players.push(p);
   $('#pNum').value='';$('#pName').value='';renderRoster();toast(t('roster.added',{n:num}));
+};
+
+// ---- rosa veloce: una riga per giocatore, es. "7 Rossi P" · "10 Bianchi Mario S" · "3" (solo numero) ----
+// ruolo in fondo alla riga (facoltativo): sigla o nome per esteso, in qualsiasi lingua dell'app
+const ROLE_KEYS=['Palleggiatore','Opposto','Schiacciatore','Centrale','Libero','Universale'];
+const ROLE_ABBR={
+  it:{P:'Palleggiatore',PAL:'Palleggiatore',PALL:'Palleggiatore',O:'Opposto',OPP:'Opposto',S:'Schiacciatore',SC:'Schiacciatore',SCH:'Schiacciatore',B:'Schiacciatore',BANDA:'Schiacciatore',C:'Centrale',CEN:'Centrale',L:'Libero',LIB:'Libero',U:'Universale',UNI:'Universale'},
+  en:{S:'Palleggiatore',SET:'Palleggiatore',O:'Opposto',OP:'Opposto',OPP:'Opposto',OH:'Schiacciatore',H:'Schiacciatore',MB:'Centrale',M:'Centrale',L:'Libero',LIB:'Libero',U:'Universale'}
+};
+function parseRoleToken(tok){
+  const up=tok.toUpperCase().replace(/[^A-ZÀ-Ÿ]/g,'');if(!up)return null;
+  const ab=(ROLE_ABBR[LANG]||ROLE_ABBR.it)[up];if(ab)return ab;
+  if(up.length>=3)for(const r of ROLE_KEYS){
+    const names=[r,...(I18N['role.'+r.toLowerCase()]||[])].map(x=>x.toUpperCase());
+    if(names.some(n=>n.startsWith(up)))return r;
+  }
+  return null;
+}
+function parseRosterText(txt,used){
+  const ok=[],bad=[],seen=new Set(used);
+  String(txt||'').split(/\r?\n/).forEach(raw=>{
+    const line=raw.replace(/[\t;,|()\[\]]+/g,' ').replace(/\s+/g,' ').trim();if(!line)return;
+    const m=/^#?(\d{1,3})[\s.\-–:]*(.*)$/.exec(line);
+    if(!m){bad.push(raw.trim());return;}
+    const num=+m[1];let rest=m[2].trim(),role=null;
+    const parts=rest?rest.split(' '):[];
+    if(parts.length){const r=parseRoleToken(parts[parts.length-1]);if(r){role=r;parts.pop();}}
+    rest=parts.join(' ').replace(/^[\-–.:\s]+|[\-–.:\s]+$/g,'');
+    if(seen.has(num)){bad.push(raw.trim()+' · '+t('roster.numUsed'));return;}
+    seen.add(num);
+    ok.push({number:num,name:rest||t('roster.noName',{n:num}),role:role||'Schiacciatore',noRole:!role});
+  });
+  return {ok,bad};
+}
+$('#bulkPlayerBtn').onclick=()=>{
+  if(!S.currentTeam)return toast(t('team.selectFirst'));
+  modal(`<h2 style="margin:0 0 6px;font-size:22px">📋 ${t('roster.bulkT')}</h2>
+    <p style="color:var(--mut);margin:0 0 10px;font-size:13px;line-height:1.4">${t('roster.bulkD')}</p>
+    <textarea class="inp" id="bulkTxt" rows="9" style="font-family:monospace;font-size:16px;line-height:1.5" placeholder="1 Rossi P&#10;7 Bianchi S&#10;9 Verdi C&#10;12 Neri O&#10;5 Gialli L&#10;3"></textarea>
+    <div id="bulkPrev" style="font-size:13px;color:var(--mut);margin-top:8px;min-height:18px"></div>
+    <button class="btn pri full" id="bulkOk" style="margin-top:10px">${t('roster.bulkAdd',{n:0})}</button>
+    <button class="btn gho full" id="bulkNo" style="margin-top:8px">${t('c.cancel')}</button>`);
+  const used=teamPlayers().map(p=>p.number);
+  const upd=()=>{
+    const r=parseRosterText($('#bulkTxt').value,used);
+    $('#bulkOk').textContent=t('roster.bulkAdd',{n:r.ok.length});$('#bulkOk').disabled=!r.ok.length;
+    $('#bulkPrev').innerHTML=r.ok.map(p=>`<b>#${p.number}</b> ${esc(p.name)} · ${p.noRole?`<span style="color:var(--acc2)">${esc(roleLabel(p.role))}?</span>`:esc(roleLabel(p.role))}`).join('<br>')
+      +(r.bad.length?`<div style="color:var(--bad);margin-top:6px">${t('roster.bulkBad')}: ${r.bad.map(esc).join(' · ')}</div>`:'')
+      +(r.ok.some(p=>p.noRole)?`<div style="margin-top:6px">${t('roster.bulkNoRole')}</div>`:'');
+  };
+  $('#bulkTxt').oninput=upd;upd();
+  $('#bulkNo').onclick=()=>closeModal();
+  $('#bulkOk').onclick=async()=>{
+    const r=parseRosterText($('#bulkTxt').value,teamPlayers().map(p=>p.number));if(!r.ok.length)return;
+    for(const x of r.ok){const p={id:uid(),teamId:S.currentTeam.id,number:x.number,name:x.name,role:x.role};await put('players',p);S.players.push(p);}
+    closeModal();renderRoster();toast(t('roster.bulkDone',{n:r.ok.length}));
+  };
 };
 
 // =========================================================
