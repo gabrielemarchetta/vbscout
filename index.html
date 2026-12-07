@@ -471,6 +471,7 @@ video{width:100%;border-radius:14px;background:#000;display:block}
 
   <div class="sec-title" data-i18n="match.archive">Archivio partite</div>
   <div id="matchArchive"></div>
+  <button class="btn gho full" id="importMatchBtn" style="margin-top:8px" data-i18n="imp.btn">📥 Apri una partita ricevuta (file .json)</button>
   <div id="licBox"></div>
 </section>
 
@@ -763,7 +764,7 @@ video{width:100%;border-radius:14px;background:#000;display:block}
       <button class="btn gho grow" id="exportCsv" data-i18n="st.csv">⬇ Export CSV</button>
     </div>
     <button class="btn gho full" id="importBtn" style="margin-top:10px" data-i18n="st.import">⬆ Ripristina da backup</button>
-    <input type="file" id="importFile" accept="application/json" class="hidden">
+    <input type="file" id="importFile" accept=".json,application/json,application/octet-stream,text/plain" class="hidden">
   </div>
   </div><!-- /statTabNum -->
 </section>
@@ -1547,9 +1548,11 @@ const I18N={
 'imp.q':["Ripristinare il backup?","Restore the backup?","Backup wiederherstellen?","¿Restaurar la copia?","Restaurer la sauvegarde ?"],
 'imp.msg':["I dati del file verranno uniti a quelli attuali (i record con lo stesso ID vengono sovrascritti).","The file data will be merged with the current data (records with the same ID are overwritten).","Die Daten der Datei werden mit den aktuellen zusammengeführt (Einträge mit gleicher ID werden überschrieben).","Los datos del archivo se unirán a los actuales (los registros con el mismo ID se sobrescriben).","Les données du fichier seront fusionnées avec les données actuelles (les enregistrements de même ID sont écrasés)."],
 'imp.ok':["Ripristina","Restore","Wiederherstellen","Restaurar","Restaurer"],
+'exp.send':["📤 Invia partita","📤 Send match","📤 Spiel senden","📤 Enviar partido","📤 Envoyer le match"],
+'imp.btn':["📥 Apri una partita ricevuta (file .json)","📥 Open a received match (.json file)","📥 Empfangenes Spiel öffnen (.json-Datei)","📥 Abrir un partido recibido (archivo .json)","📥 Ouvrir un match reçu (fichier .json)"],
 'exp.btn':["📤 Esporta questa partita","📤 Export this match","📤 Dieses Spiel exportieren","📤 Exportar este partido","📤 Exporter ce match"],
 'exp.ready':["File della partita pronto","Match file ready","Spieldatei bereit","Archivo del partido listo","Fichier du match prêt"],
-'exp.hint':["Contiene solo questa partita, con squadra, giocatori e azioni. Chi lo riceve lo apre da Stat → Dati → «Ripristina da backup».","Contains only this match, with team, players and actions. The recipient opens it from Stats → Data → “Restore from backup”.","Enthält nur dieses Spiel mit Mannschaft, Spielern und Aktionen. Der Empfänger öffnet es unter Statistik → Daten → „Aus Backup wiederherstellen“.","Contiene solo este partido, con equipo, jugadores y acciones. Quien lo recibe lo abre en Estadísticas → Datos → «Restaurar copia».","Contient seulement ce match, avec équipe, joueurs et actions. Le destinataire l'ouvre dans Stats → Données → « Restaurer une sauvegarde »."],
+'exp.hint':["Contiene solo questa partita, con squadra, giocatori e azioni. Sull'altro dispositivo (telefono, tablet, portatile) apri VBScout → Partita → «📥 Apri una partita ricevuta» e scegli il file: le altre partite non vengono toccate.","Contains only this match, with team, players and actions. On the other device (phone, tablet, laptop) open VBScout → Match → “📥 Open a received match” and pick the file: other matches are not touched.","Enthält nur dieses Spiel mit Team, Spielern und Aktionen. Auf dem anderen Gerät VBScout → Spiel → „📥 Empfangenes Spiel öffnen“ und die Datei wählen: andere Spiele bleiben unverändert.","Contiene solo este partido, con equipo, jugadores y acciones. En el otro dispositivo abre VBScout → Partido → «📥 Abrir un partido recibido» y elige el archivo: los demás partidos no se tocan.","Contient seulement ce match, avec équipe, joueurs et actions. Sur l'autre appareil, ouvre VBScout → Match → « 📥 Ouvrir un match reçu » et choisis le fichier : les autres matchs ne sont pas touchés."],
 'exp.share':["📤 Condividi (WhatsApp, email…)","📤 Share (WhatsApp, email…)","📤 Teilen (WhatsApp, E-Mail…)","📤 Compartir (WhatsApp, email…)","📤 Partager (WhatsApp, e-mail…)"],
 'exp.download':["⬇ Scarica file","⬇ Download file","⬇ Datei herunterladen","⬇ Descargar archivo","⬇ Télécharger le fichier"],
 'imp.matchQ':["Importare la partita?","Import the match?","Spiel importieren?","¿Importar el partido?","Importer le match ?"],
@@ -2442,7 +2445,7 @@ function renderMatchView(){
       ?`<div class="row" style="margin-top:14px;gap:8px;flex-wrap:wrap">
           <button class="btn pri grow" id="homePdf">📄 ${t('rep.pdfShort')}</button>
           <button class="btn pri grow" id="homeCard">📸 ${t('card.btn')}</button></div>
-        <div class="row" style="margin-top:8px;gap:8px"><button class="btn gho grow" id="homeBk">⬇ Backup</button></div>
+        <div class="row" style="margin-top:8px;gap:8px"><button class="btn gho grow" id="homeSend">${t('exp.send')}</button><button class="btn gho grow" id="homeBk">⬇ Backup</button></div>
         <div class="row" style="margin-top:8px;gap:8px"><button class="btn gho grow" id="newMatch">${t('match.new')}</button>
           <button class="btn gho" id="editMatch" aria-label="${t('match.edit')}">✎</button></div>`
       :`<div class="row" style="margin-top:14px">
@@ -2458,6 +2461,7 @@ function renderMatchView(){
     const hp=$('#homePdf');if(hp)hp.onclick=()=>sharePdf(m.id);
     const hc=$('#homeCard');if(hc)hc.onclick=()=>shareStoryCard(m.id);
     const hb=$('#homeBk');if(hb)hb.onclick=()=>$('#exportJson').click();
+    const hs=$('#homeSend');if(hs)hs.onclick=()=>exportMatch(m);
     const nm=$('#newMatch');if(nm)nm.onclick=()=>matchSheet();
   }else if(!S.currentTeam){
     // primo avvio guidato: 1 squadra → 2 giocatori → 3 partita
@@ -5150,16 +5154,21 @@ function cleanImportedAction(a){
   return a;
 }
 $('#importBtn').onclick=()=>$('#importFile').click();
+$('#importMatchBtn').onclick=()=>$('#importFile').click();
 $('#importFile').onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   const rd=new FileReader();
-  rd.onload=async()=>{
+  rd.onload=()=>{e.target.value='';importBackupText(rd.result);};
+  rd.readAsText(f);
+};
+// importa un backup o una partita singola (da file scelto, dal menu Condividi di Android o aperto dal computer)
+async function importBackupText(text){
     try{
-      const d=JSON.parse(rd.result);if(d.app!=='vbscout')throw 0;
+      const d=JSON.parse(text);if(d.app!=='vbscout')throw 0;
       if(!LIC.unlocked){
         const ids=new Set([...S.teams.filter(t=>!t.sample).map(t=>t.id),...(d.teams||[]).filter(t=>t&&!t.sample).map(t=>t.id)]);
         const mids=new Set([...S.matches.filter(m=>!m.sourceMatch&&!m.sample).map(m=>m.id),...(d.matches||[]).filter(m=>m&&!m.sourceMatch&&!m.sample).map(m=>m.id)]);
-        if(ids.size>DEMO_MAX_TEAMS||mids.size>DEMO_MAX_MATCHES){e.target.value='';return limitSheet(t('lic.backupLimit'));}
+        if(ids.size>DEMO_MAX_TEAMS||mids.size>DEMO_MAX_MATCHES)return limitSheet(t('lic.backupLimit'));
       }
       const one=d.kind==='match'&&Array.isArray(d.matches)&&d.matches.length===1?d.matches[0]:null;
       const oneTeam=one&&(d.teams||[]).find(x=>x&&x.id===one.teamId);
@@ -5175,9 +5184,19 @@ $('#importFile').onchange=e=>{
         await saveState();show('match');toast(t('imp.matchDone',{opp:one.opponent||''}));
       }else{renderMatchView();renderCtx();toast(t('imp.done'));}
     }catch(_){toast(t('imp.invalid'));}
-  };
-  rd.readAsText(f);
-};
+}
+// file arrivato dal menu Condividi (Android, app installata): il service worker lo ha messo da parte
+async function importSharedFile(){
+  try{
+    const c=await caches.open('vbscout-share');const r=await c.match('shared-file');if(!r)return toast(t('imp.invalid'));
+    await c.delete('shared-file');await importBackupText(await r.text());
+  }catch(_){toast(t('imp.invalid'));}
+}
+// file .json aperto con doppio clic sul computer (app installata con Chrome/Edge)
+if('launchQueue' in window)window.launchQueue.setConsumer(async lp=>{
+  if(!lp.files||!lp.files.length)return;
+  try{const f=await lp.files[0].getFile();await bootReady;await importBackupText(await f.text());}catch(_){toast(t('imp.invalid'));}
+});
 async function exportMatch(m){
   const team=S.teams.find(x=>x.id===m.teamId);
   const data={app:'vbscout',version:1,kind:'match',exportedAt:new Date().toISOString(),
@@ -5240,14 +5259,14 @@ if('serviceWorker' in navigator){
 // =========================================================
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
-<ul><li><b>📸 Card per le storie:</b> a partita finita, nella schermata Partita tocca <b>Card storia</b>: un'immagine verticale con risultato, parziali, 4 numeri chiave e migliori realizzatori, pronta per le storie di Instagram o WhatsApp.</li>
+<ul><li><b>📤 Invia partita / 📥 Apri una partita ricevuta:</b> fai lo scout dal tablet e analizzi dal telefono o dal portatile. A partita finita tocca <b>Invia partita</b> e mandala su WhatsApp; sull'altro dispositivo, in Partita, tocca <b>Apri una partita ricevuta</b>. Su Android con l'app installata basta Condividi → <b>VBScout</b> direttamente da WhatsApp.</li>
+<li><b>📸 Card per le storie:</b> a partita finita, nella schermata Partita tocca <b>Card storia</b>: un'immagine verticale con risultato, parziali, 4 numeri chiave e migliori realizzatori, pronta per le storie di Instagram o WhatsApp.</li>
 <li><b>📋 Rosa veloce:</b> in Rosa tocca <b>Incolla la lista dei giocatori</b> e scrivi una riga per giocatore (es. <i>7 Rossi P</i>). Il nome ora è facoltativo, e toccando un giocatore ne cambi nome e ruolo.</li>
 <li><b>Demo più comoda:</b> 2 partite salvate <b>alla volta</b>. Se ne elimini una (dopo aver salvato PDF o backup) puoi crearne un'altra.</li>
 <li><b>⚠️ Aperta da Instagram o TikTok?</b> Un avviso giallo ti dice di aprirla in Chrome o Safari, così i dati non restano chiusi nel social. Nel browser normale compare l'invito a <b>📲 installarla</b>.</li>
 <li><b>Report PDF:</b> in fondo a ogni pagina c'è il numero di pagina e il link a VBScout.</li>
 <li><b>Privacy:</b> in Impostazioni puoi spegnere il <b>conteggio visite anonimo</b> (nessun dato delle partite esce dal telefono).</li>
 <li><b>🧪 Partita di prova:</b> nella schermata Partita tocca <b>Guarda una partita di prova</b> per vedere subito statistiche, mappe e report PDF con dati inventati.</li>
-<li><b>LIVE: attacco «difeso»</b> (palla rimasta in gioco) e ✓ Standard anche per l'attacco; segnando i difesi in Stat compaiono Kill% ed Efficienza.</li>
 </ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
 <p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati di squadre, giocatori e partite restano solo sul tuo telefono: non vengono mai caricati su un server.</p>
@@ -5363,7 +5382,10 @@ const GUIDE=[
 {id:'report',ic:'📄',t:'Report PDF e condivisione',h:`
 <ul><li><b>Report PDF</b>: da Partita (pulsante Report PDF) oppure da Stat → Dati. Funziona anche offline e si condivide su WhatsApp o email. In fondo a ogni pagina ci sono il numero di pagina e il link a VBScout.</li>
 <li><b>📸 Card storia</b> (Partita, a partita finita): immagine verticale 9:16 con risultato, parziali, ricezione positiva, attacco, ace, muri e i 3 migliori realizzatori. Tocca <b>Condividi</b> e scegli Instagram o WhatsApp, oppure <b>Salva immagine</b>. Funziona anche offline.</li>
-<li><b>📤 Esporta questa partita</b> (Partita → Modifica partita): crea un file con la sola partita, da mandare a un altro allenatore. Lui la apre da Stat → Dati → <b>Ripristina da backup</b>.</li>
+<li><b>📤 Invia partita</b> (Partita, a partita finita; oppure Partita → ✎ → Esporta questa partita): crea un file con la sola partita, con squadra, giocatori e azioni. Serve per passarla <b>da un tuo dispositivo all'altro</b> (scout dal tablet, analisi dal telefono o dal portatile) o per mandarla a un altro allenatore. Condividila su WhatsApp (anche a te stesso), email o Drive.</li>
+<li><b>📥 Apri una partita ricevuta</b> (Partita, sotto l'archivio): scegli il file .json ricevuto e la partita si aggiunge e si apre subito; le altre partite restano come sono. Se la stessa partita c'è già, viene aggiornata con la versione del file.</li>
+<li><b>Ancora più veloce, Android con l'app installata:</b> in WhatsApp tieni premuto il file della partita → <b>Condividi</b> (↗) → <b>VBScout</b>. L'app si apre e ti chiede solo di confermare.</li>
+<li><b>Sul computer con l'app installata</b> (Chrome o Edge): doppio clic sul file .json e scegli VBScout.</li>
 <li>Stat → Dati offre anche il report <b>HTML</b> stampabile e l'export <b>CSV</b> (per Excel).</li></ul>`},
 {id:'backup',ic:'💾',t:'Backup e cambio telefono',h:`
 <p>I dati sono <b>solo su questo dispositivo</b>. Se perdi o cambi telefono, senza backup li perdi.</p>
@@ -5393,6 +5415,8 @@ const GUIDE=[
 <li><b>Il libero non entra</b>: in Formazione controlla "Il libero entra al posto di".</li>
 <li><b>Ho aperto VBScout da Instagram e il giorno dopo da Chrome non trovo più la squadra</b>: i dati sono rimasti nel browser interno di Instagram. Riaprila dal link in Instagram, fai <b>⬇ Backup</b>, poi in Chrome usa <b>⬆ Ripristina da backup</b> e da lì in poi usa solo Chrome (o l'app installata).</li>
 <li><b>Nella demo non posso creare una nuova partita</b>: la demo tiene 2 partite alla volta. Salva PDF o backup, poi elimina una partita (Partita → ✎ → Elimina partita) e potrai crearne un'altra.</li>
+<li><b>Il file della partita ricevuto su WhatsApp risulta grigio o non si apre</b>: salvalo prima nei file del telefono (in WhatsApp apri il file e scegli Salva o Condividi → File), poi in VBScout tocca <b>📥 Apri una partita ricevuta</b> e cercalo in Download. Nella demo puoi tenere 2 partite alla volta: se sono già 2, eliminane una prima di aprirla.</li>
+<li><b>VBScout non compare nel menu Condividi</b>: funziona solo su Android, con l'app installata da Chrome. Dopo un aggiornamento il telefono può metterci fino a un giorno a mostrarla. Intanto usa <b>📥 Apri una partita ricevuta</b>.</li>
 <li><b>Il pulsante Card storia non c'è</b>: compare quando la partita è finita (dopo l'ultimo set).</li>
 <li>Per qualsiasi dubbio scrivimi: <a href="mailto:vbscout.coach@gmail.com?subject=VBScout">vbscout.coach@gmail.com</a></li></ul>`}
 ];
@@ -5518,6 +5542,7 @@ function renderInstallCard(){
 // =========================================================
 document.title=t('app.title');
 applyI18n(document);
+let bootDone;const bootReady=new Promise(r=>bootDone=r);
 (async function(){
   // chiede al browser di non cancellare i dati (IndexedDB) quando serve spazio o dopo inattività (Safari)
   try{if(navigator.storage&&navigator.storage.persist&&!(await navigator.storage.persisted()))await navigator.storage.persist();}catch(_){}
@@ -5531,6 +5556,9 @@ applyI18n(document);
   renderIabBanner();
   renderMatchView();
   fixNavPad();
+  bootDone();
+  try{const qs=new URLSearchParams(location.search);
+    if(qs.get('condiviso')==='1'){history.replaceState(null,'',location.pathname+location.hash);gcCount('partita-condivisa',true);importSharedFile();}}catch(_){}
   gcCount('/');gcCount('apertura-'+(IN_APP?IN_APP.toLowerCase():isStandalone()?'app-installata':'browser'),true);
   if(navigator.onLine!==false)refreshAcctLicense(false); // verifica licenza in background (mai bloccante)
   // ritorno da Stripe dopo il pagamento (Payment Link → reindirizza a …/?pagato=1)
