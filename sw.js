@@ -10,6 +10,7 @@
 */
 
 const CACHE_VERSION = 'vbscout-v48';     // <-- incrementa (v2, v3...) ad ogni aggiornamento
+const SHARE_CACHE = 'vbscout-share';     // file ricevuto dal menu Condividi (non va cancellato agli aggiornamenti)
 const APP_SHELL = [
   './',
   './index.html',
@@ -42,7 +43,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_VERSION).map(k => caches.delete(k)))
+      Promise.all(keys.filter(k => k !== CACHE_VERSION && k !== SHARE_CACHE).map(k => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });
@@ -50,6 +51,22 @@ self.addEventListener('activate', event => {
 // --- fetch ---
 self.addEventListener('fetch', event => {
   const req = event.request;
+  // file condiviso dal menu Condividi di Android (es. partita .json da WhatsApp):
+  // lo mette da parte e apre l'app, che lo importa (vedi share_target in manifest.json)
+  if (req.method === 'POST' && new URL(req.url).pathname.endsWith('/condividi')) {
+    event.respondWith((async () => {
+      try {
+        const form = await req.formData();
+        const f = form.get('file');
+        if (f && typeof f !== 'string') {
+          const c = await caches.open(SHARE_CACHE);
+          await c.put('shared-file', new Response(f));
+        }
+      } catch (e) {}
+      return Response.redirect('./?condiviso=1', 303);
+    })());
+    return;
+  }
   if (req.method !== 'GET') return;
   // solo file della nostra app: YouTube ecc. vanno direttamente in rete
   // (cache-first su script esterni rischia di tenere versioni vecchie, es. YouTube IFrame API)

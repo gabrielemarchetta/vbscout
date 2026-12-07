@@ -5158,13 +5158,17 @@ $('#importMatchBtn').onclick=()=>$('#importFile').click();
 $('#importFile').onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   const rd=new FileReader();
-  rd.onload=async()=>{
+  rd.onload=()=>{e.target.value='';importBackupText(rd.result);};
+  rd.readAsText(f);
+};
+// importa un backup o una partita singola (da file scelto, dal menu Condividi di Android o aperto dal computer)
+async function importBackupText(text){
     try{
-      const d=JSON.parse(rd.result);if(d.app!=='vbscout')throw 0;
+      const d=JSON.parse(text);if(d.app!=='vbscout')throw 0;
       if(!LIC.unlocked){
         const ids=new Set([...S.teams.filter(t=>!t.sample).map(t=>t.id),...(d.teams||[]).filter(t=>t&&!t.sample).map(t=>t.id)]);
         const mids=new Set([...S.matches.filter(m=>!m.sourceMatch&&!m.sample).map(m=>m.id),...(d.matches||[]).filter(m=>m&&!m.sourceMatch&&!m.sample).map(m=>m.id)]);
-        if(ids.size>DEMO_MAX_TEAMS||mids.size>DEMO_MAX_MATCHES){e.target.value='';return limitSheet(t('lic.backupLimit'));}
+        if(ids.size>DEMO_MAX_TEAMS||mids.size>DEMO_MAX_MATCHES)return limitSheet(t('lic.backupLimit'));
       }
       const one=d.kind==='match'&&Array.isArray(d.matches)&&d.matches.length===1?d.matches[0]:null;
       const oneTeam=one&&(d.teams||[]).find(x=>x&&x.id===one.teamId);
@@ -5180,9 +5184,19 @@ $('#importFile').onchange=e=>{
         await saveState();show('match');toast(t('imp.matchDone',{opp:one.opponent||''}));
       }else{renderMatchView();renderCtx();toast(t('imp.done'));}
     }catch(_){toast(t('imp.invalid'));}
-  };
-  rd.readAsText(f);
-};
+}
+// file arrivato dal menu Condividi (Android, app installata): il service worker lo ha messo da parte
+async function importSharedFile(){
+  try{
+    const c=await caches.open('vbscout-share');const r=await c.match('shared-file');if(!r)return toast(t('imp.invalid'));
+    await c.delete('shared-file');await importBackupText(await r.text());
+  }catch(_){toast(t('imp.invalid'));}
+}
+// file .json aperto con doppio clic sul computer (app installata con Chrome/Edge)
+if('launchQueue' in window)window.launchQueue.setConsumer(async lp=>{
+  if(!lp.files||!lp.files.length)return;
+  try{const f=await lp.files[0].getFile();await bootReady;await importBackupText(await f.text());}catch(_){toast(t('imp.invalid'));}
+});
 async function exportMatch(m){
   const team=S.teams.find(x=>x.id===m.teamId);
   const data={app:'vbscout',version:1,kind:'match',exportedAt:new Date().toISOString(),
@@ -5245,7 +5259,7 @@ if('serviceWorker' in navigator){
 // =========================================================
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
-<ul><li><b>📤 Invia partita / 📥 Apri una partita ricevuta:</b> fai lo scout dal tablet e analizzi dal telefono o dal portatile. A partita finita tocca <b>Invia partita</b> e mandala su WhatsApp; sull'altro dispositivo, in Partita, tocca <b>Apri una partita ricevuta</b>.</li>
+<ul><li><b>📤 Invia partita / 📥 Apri una partita ricevuta:</b> fai lo scout dal tablet e analizzi dal telefono o dal portatile. A partita finita tocca <b>Invia partita</b> e mandala su WhatsApp; sull'altro dispositivo, in Partita, tocca <b>Apri una partita ricevuta</b>. Su Android con l'app installata basta Condividi → <b>VBScout</b> direttamente da WhatsApp.</li>
 <li><b>📸 Card per le storie:</b> a partita finita, nella schermata Partita tocca <b>Card storia</b>: un'immagine verticale con risultato, parziali, 4 numeri chiave e migliori realizzatori, pronta per le storie di Instagram o WhatsApp.</li>
 <li><b>📋 Rosa veloce:</b> in Rosa tocca <b>Incolla la lista dei giocatori</b> e scrivi una riga per giocatore (es. <i>7 Rossi P</i>). Il nome ora è facoltativo, e toccando un giocatore ne cambi nome e ruolo.</li>
 <li><b>Demo più comoda:</b> 2 partite salvate <b>alla volta</b>. Se ne elimini una (dopo aver salvato PDF o backup) puoi crearne un'altra.</li>
@@ -5370,6 +5384,8 @@ const GUIDE=[
 <li><b>📸 Card storia</b> (Partita, a partita finita): immagine verticale 9:16 con risultato, parziali, ricezione positiva, attacco, ace, muri e i 3 migliori realizzatori. Tocca <b>Condividi</b> e scegli Instagram o WhatsApp, oppure <b>Salva immagine</b>. Funziona anche offline.</li>
 <li><b>📤 Invia partita</b> (Partita, a partita finita; oppure Partita → ✎ → Esporta questa partita): crea un file con la sola partita, con squadra, giocatori e azioni. Serve per passarla <b>da un tuo dispositivo all'altro</b> (scout dal tablet, analisi dal telefono o dal portatile) o per mandarla a un altro allenatore. Condividila su WhatsApp (anche a te stesso), email o Drive.</li>
 <li><b>📥 Apri una partita ricevuta</b> (Partita, sotto l'archivio): scegli il file .json ricevuto e la partita si aggiunge e si apre subito; le altre partite restano come sono. Se la stessa partita c'è già, viene aggiornata con la versione del file.</li>
+<li><b>Ancora più veloce, Android con l'app installata:</b> in WhatsApp tieni premuto il file della partita → <b>Condividi</b> (↗) → <b>VBScout</b>. L'app si apre e ti chiede solo di confermare.</li>
+<li><b>Sul computer con l'app installata</b> (Chrome o Edge): doppio clic sul file .json e scegli VBScout.</li>
 <li>Stat → Dati offre anche il report <b>HTML</b> stampabile e l'export <b>CSV</b> (per Excel).</li></ul>`},
 {id:'backup',ic:'💾',t:'Backup e cambio telefono',h:`
 <p>I dati sono <b>solo su questo dispositivo</b>. Se perdi o cambi telefono, senza backup li perdi.</p>
@@ -5400,6 +5416,7 @@ const GUIDE=[
 <li><b>Ho aperto VBScout da Instagram e il giorno dopo da Chrome non trovo più la squadra</b>: i dati sono rimasti nel browser interno di Instagram. Riaprila dal link in Instagram, fai <b>⬇ Backup</b>, poi in Chrome usa <b>⬆ Ripristina da backup</b> e da lì in poi usa solo Chrome (o l'app installata).</li>
 <li><b>Nella demo non posso creare una nuova partita</b>: la demo tiene 2 partite alla volta. Salva PDF o backup, poi elimina una partita (Partita → ✎ → Elimina partita) e potrai crearne un'altra.</li>
 <li><b>Il file della partita ricevuto su WhatsApp risulta grigio o non si apre</b>: salvalo prima nei file del telefono (in WhatsApp apri il file e scegli Salva o Condividi → File), poi in VBScout tocca <b>📥 Apri una partita ricevuta</b> e cercalo in Download. Nella demo puoi tenere 2 partite alla volta: se sono già 2, eliminane una prima di aprirla.</li>
+<li><b>VBScout non compare nel menu Condividi</b>: funziona solo su Android, con l'app installata da Chrome. Dopo un aggiornamento il telefono può metterci fino a un giorno a mostrarla. Intanto usa <b>📥 Apri una partita ricevuta</b>.</li>
 <li><b>Il pulsante Card storia non c'è</b>: compare quando la partita è finita (dopo l'ultimo set).</li>
 <li>Per qualsiasi dubbio scrivimi: <a href="mailto:vbscout.coach@gmail.com?subject=VBScout">vbscout.coach@gmail.com</a></li></ul>`}
 ];
@@ -5525,6 +5542,7 @@ function renderInstallCard(){
 // =========================================================
 document.title=t('app.title');
 applyI18n(document);
+let bootDone;const bootReady=new Promise(r=>bootDone=r);
 (async function(){
   // chiede al browser di non cancellare i dati (IndexedDB) quando serve spazio o dopo inattività (Safari)
   try{if(navigator.storage&&navigator.storage.persist&&!(await navigator.storage.persisted()))await navigator.storage.persist();}catch(_){}
@@ -5538,6 +5556,9 @@ applyI18n(document);
   renderIabBanner();
   renderMatchView();
   fixNavPad();
+  bootDone();
+  try{const qs=new URLSearchParams(location.search);
+    if(qs.get('condiviso')==='1'){history.replaceState(null,'',location.pathname+location.hash);gcCount('partita-condivisa',true);importSharedFile();}}catch(_){}
   gcCount('/');gcCount('apertura-'+(IN_APP?IN_APP.toLowerCase():isStandalone()?'app-installata':'browser'),true);
   if(navigator.onLine!==false)refreshAcctLicense(false); // verifica licenza in background (mai bloccante)
   // ritorno da Stripe dopo il pagamento (Payment Link → reindirizza a …/?pagato=1)
