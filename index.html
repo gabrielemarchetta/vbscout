@@ -867,7 +867,7 @@ const I18N={
 'buy.note':["La tua email è già inserita nel pagamento: così riconosco subito il tuo account.","Your email is already filled in at checkout, so I can recognise your account right away.","Deine E-Mail ist beim Bezahlen schon eingetragen, so erkenne ich dein Konto sofort.","Tu email ya está en el pago: así reconozco tu cuenta enseguida.","Ton e-mail est déjà rempli au paiement : je reconnais ainsi ton compte tout de suite."],
 'buy.opened':["Pagamento aperto in una nuova finestra","Checkout opened in a new window","Bezahlseite in neuem Fenster geöffnet","Pago abierto en una ventana nueva","Paiement ouvert dans une nouvelle fenêtre"],
 'lic.demo':["Versione demo","Demo version","Demoversion","Versión demo","Version démo"],
-'lic.left':["1 squadra · partite rimaste: {n} su {max}","1 team · matches left: {n} of {max}","1 Mannschaft · verbleibende Spiele: {n} von {max}","1 equipo · partidos restantes: {n} de {max}","1 équipe · matchs restants : {n} sur {max}"],
+'lic.left':["1 squadra · partite libere: {n} su {max} (se ne elimini una, la ritrovi libera)","1 team · free match slots: {n} of {max} (delete one to free a slot)","1 Mannschaft · freie Spielplätze: {n} von {max} (löschst du eins, wird ein Platz frei)","1 equipo · huecos libres: {n} de {max} (si borras uno, queda libre)","1 équipe · places libres : {n} sur {max} (supprime un match pour libérer une place)"],
 'lic.unlockFull':["🔓 Sblocca versione completa","🔓 Unlock full version","🔓 Vollversion freischalten","🔓 Desbloquear versión completa","🔓 Débloquer la version complète"],
 'lic.contactTxt':["Per la versione completa contattami, oppure inserisci il tuo codice di sblocco.","For the full version contact me, or enter your unlock code.","Für die Vollversion kontaktiere mich oder gib deinen Freischaltcode ein.","Para la versión completa contáctame o introduce tu código de desbloqueo.","Pour la version complète, contacte-moi ou saisis ton code de déblocage."],
 'lic.code':["Codice di sblocco","Unlock code","Freischaltcode","Código de desbloqueo","Code de déblocage"],
@@ -879,7 +879,7 @@ const I18N={
 'lic.activated':["✓ Versione completa attivata","✓ Full version activated","✓ Vollversion aktiviert","✓ Versión completa activada","✓ Version complète activée"],
 'lic.oneTeam':["Nella demo puoi creare una sola squadra.","In the demo you can create only one team.","In der Demo kannst du nur eine Mannschaft anlegen.","En la demo solo puedes crear un equipo.","Dans la démo, tu ne peux créer qu'une seule équipe."],
 'lic.using':["Stai usando la versione demo.","You are using the demo version.","Du nutzt die Demoversion.","Estás usando la versión demo.","Tu utilises la version démo."],
-'lic.maxMatches':["Nella demo puoi creare al massimo {n} partite.","In the demo you can create at most {n} matches.","In der Demo kannst du höchstens {n} Spiele anlegen.","En la demo puedes crear como máximo {n} partidos.","Dans la démo, tu peux créer au maximum {n} matchs."],
+'lic.maxMatches':["Nella demo puoi tenere {n} partite salvate alla volta. Per crearne un'altra, prima salva il PDF o il backup ed elimina una partita dall'archivio.","In the demo you can keep {n} saved matches at a time. To create another, save the PDF or backup first and delete a match from the archive.","In der Demo kannst du {n} Spiele gleichzeitig speichern. Für ein weiteres sichere zuerst PDF oder Backup und lösche ein Spiel im Archiv.","En la demo puedes guardar {n} partidos a la vez. Para crear otro, guarda antes el PDF o la copia y borra un partido del archivo.","Dans la démo, tu peux garder {n} matchs à la fois. Pour en créer un autre, enregistre d'abord le PDF ou la sauvegarde et supprime un match de l'archive."],
 'lic.noRename':["Nella demo non puoi rinominare una copia video","In the demo you can't rename a video copy","In der Demo kann eine Videokopie nicht umbenannt werden","En la demo no puedes renombrar una copia de vídeo","Dans la démo, impossible de renommer une copie vidéo"],
 'lic.oneCopy':["Nella demo puoi creare una sola copia per scout da video per ogni partita.","In the demo you can create only one video-scouting copy per match.","In der Demo ist pro Spiel nur eine Kopie fürs Video-Scouting möglich.","En la demo solo puedes crear una copia para scouting de vídeo por partido.","Dans la démo, une seule copie pour le scouting vidéo par match."],
 'lic.backupLimit':["Questo backup supera i limiti della demo (1 squadra, 2 partite).","This backup exceeds the demo limits (1 team, 2 matches).","Dieses Backup überschreitet die Demo-Grenzen (1 Mannschaft, 2 Spiele).","Esta copia supera los límites de la demo (1 equipo, 2 partidos).","Cette sauvegarde dépasse les limites de la démo (1 équipe, 2 matchs)."],
@@ -1753,7 +1753,7 @@ async function saveState(){await put('meta',{k:'state',currentTeam:S.currentTeam
 
 // =========================================================
 //  DEMO / SBLOCCO (senza login)
-//  Demo: 1 squadra e 2 partite (le copie "per scout da video" non contano).
+//  Demo: 1 squadra e 2 partite salvate alla volta (le copie "per scout da video" e la partita di prova non contano).
 //  Sblocco con codice. Nel codice ci sono solo le impronte (SHA-256), non i codici in chiaro.
 //  - UNLOCK_HASHES: codici validi su qualsiasi dispositivo  → SHA-256('vbscout:'+CODICE)
 //  - DEVICE_HASHES: codici validi su UN solo dispositivo    → SHA-256('vbscout-dev:'+IDDISPOSITIVO+':'+CODICE)
@@ -2023,7 +2023,7 @@ function accountInfoSheet(){
   };
 }
 const canNewTeam=()=>LIC.unlocked||S.teams.filter(x=>!x.sample).length<DEMO_MAX_TEAMS; // la squadra di prova non conta
-const canNewMatch=()=>LIC.unlocked||LIC.made<DEMO_MAX_MATCHES;
+const canNewMatch=()=>LIC.unlocked||realMatches()<DEMO_MAX_MATCHES; // 2 partite salvate alla volta: eliminandone una se ne può creare un'altra
 // link di pagamento con email e UID dell'account: nel pannello Stripe il pagamento mostra chi attivare
 function buyUrl(){
   const q=new URLSearchParams();
@@ -2057,7 +2057,7 @@ function buySheet(){
 function licBadgeHtml(){
   const accBtn=`<button class="btn gho full" id="accBtn" style="margin-top:8px">${ACCT?'👤 '+esc(ACCT.email):t('acc.loginBtn')}</button>`;
   if(LIC.unlocked)return `<div style="text-align:center;color:var(--mut2);font-size:12px;margin:18px 0 4px">${acctLicValid()?esc(acctStatusText()):t('lic.full')}</div>${ACCT?accBtn:''}`;
-  const left=Math.max(0,DEMO_MAX_MATCHES-LIC.made);
+  const left=Math.max(0,DEMO_MAX_MATCHES-realMatches());
   return `<div class="card" style="margin-top:18px;text-align:center">
     <div style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);font-weight:700">${t('lic.demo')}</div>
     <div style="margin:6px 0 12px;font-size:14px">${t('lic.left',{n:`<b>${left}</b>`,max:DEMO_MAX_MATCHES})}</div>
@@ -5104,7 +5104,7 @@ const GUIDE=[
 <li>L'app ti ricorda il backup se non lo fai da più di 7 giorni.</li></ul>
 <div class="tip">Fai un backup dopo ogni partita: ci vogliono 5 secondi.</div>`},
 {id:'lic',ic:'🔑',t:'Versione demo, account e licenza',h:`
-<ul><li>La <b>demo</b> è gratuita: 1 squadra e 2 partite, con tutte le funzioni.</li>
+<ul><li>La <b>demo</b> è gratuita: 1 squadra e 2 partite salvate alla volta, con tutte le funzioni: se ne elimini una (dopo aver salvato PDF o backup) puoi crearne un'altra.</li>
 <li>La <b>versione completa</b> (pass stagione) si acquista dall'app: crei l'account (email e password) e paghi con carta, Apple Pay o Google Pay.</li>
 <li>La licenza vale su <b>un dispositivo</b>. Per spostarla: account → <b>Usa la licenza su questo dispositivo</b> (al massimo una volta ogni 7 giorni). Squadre e partite si spostano con Backup e Ripristina.</li>
 <li><b>Offline</b> la licenza resta valida 14 giorni: poi basta collegarsi a internet un attimo.</li></ul>`},
