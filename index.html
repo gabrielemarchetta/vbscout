@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c0e12">
-<title>VBScout — Scouting Pallavolo</title>
+<title>VBScout — App di scouting pallavolo dal telefono, live e da video</title>
 <!-- anteprima del link (WhatsApp, Instagram, Facebook, Telegram): per queste l'indirizzo dell'immagine deve essere completo -->
 <meta name="description" content="Scouting pallavolo dal telefono, live e da video: statistiche, rotazioni e report PDF. Funziona offline in palestra. Demo gratis.">
 <meta property="og:type" content="website">
@@ -18,6 +18,16 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="VBScout: scouting pallavolo dal telefono, live e da video">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://gabrielemarchetta.github.io/vbscout/">
+<!-- dati strutturati per Google: che cos'è l'app, a chi serve, che costa (demo gratis) -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"VBScout",
+"applicationCategory":"SportsApplication","operatingSystem":"Android, iOS, Windows, macOS (browser, installabile come app)",
+"inLanguage":["it","en","de","es","fr"],"url":"https://gabrielemarchetta.github.io/vbscout/",
+"image":"https://gabrielemarchetta.github.io/vbscout/og-image.jpg",
+"description":"App di scouting pallavolo per allenatori: scout live a bordo campo e da video, statistiche per giocatore, rotazione e set, side-out e break-point, report PDF. Funziona offline in palestra e i dati restano sul telefono.",
+"offers":[{"@type":"Offer","name":"Demo","price":"0","priceCurrency":"EUR"},{"@type":"Offer","name":"Versione completa (stagione)","price":"14.90","priceCurrency":"EUR"}]}
+</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -31,7 +41,8 @@
    Da codice: document.documentElement.dataset.theme='light' oppure setTheme('light'). */
 (function(){var m='auto';try{m=localStorage.getItem('vbscout.theme')||'auto';}catch(e){}
   var d=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');
-  document.documentElement.setAttribute('data-theme',d);})();
+  document.documentElement.setAttribute('data-theme',d);
+  try{if(localStorage.getItem('vbscout.introHide')==='1')document.documentElement.classList.add('nointro');}catch(e){}})();
 </script>
 <style>
 /* font locali (vendor/fonts, licenza SIL OFL): funzionano anche offline */
@@ -130,6 +141,12 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xm
 /* avviso browser interno dei social (Instagram, TikTok…) */
 .iabbox{background:#ffd23f;color:#141414;border:2px solid #141414;border-radius:var(--rad);padding:12px 14px;margin:0 0 14px}
 .iabbox .btn{min-height:44px}.iabbox .btn.gho{color:#141414;border-color:#141414}
+/* riquadro "cos'è VBScout": testo statico (lo legge anche Google), nascosto dopo il primo uso */
+.intro{margin:0 0 14px;border-color:var(--acc)}
+.intro h1{font-size:26px;font-weight:800;margin:0 0 4px;line-height:1.1}
+.intro p{color:var(--mut);font-size:14px;margin:0 0 10px;line-height:1.4}
+.intro ul{margin:0 0 12px;padding:0;list-style:none}.intro li{font-size:14px;line-height:1.4;padding:5px 0}
+html.nointro #introCard{display:none}
 .btn.sm{padding:9px 13px;font-size:13px;border-radius:9px}
 .btn.danger{color:var(--bad);border-color:rgba(255,77,94,.4)}
 .btn.full{width:100%}
@@ -427,6 +444,20 @@ video{width:100%;border-radius:14px;background:#000;display:block}
 
 <!-- ============ MATCH / SETUP VIEW ============ -->
 <section class="view" id="v-match">
+  <div class="card intro" id="introCard">
+    <h1 data-i18n="intro.h">Scouting pallavolo dal telefono</h1>
+    <p data-i18n="intro.p">Per allenatori di pallavolo, dalle giovanili alla serie C: registri la partita tocco per tocco e hai subito le statistiche.</p>
+    <ul>
+      <li data-i18n-html="intro.l1">📱 <b>Scout live</b> a bordo campo o <b>da video</b>, con traiettorie, zone ed esiti</li>
+      <li data-i18n-html="intro.l2">📊 Statistiche per <b>giocatore, rotazione e set</b>: ricezione, attacco, battuta, muro, side-out e break-point</li>
+      <li data-i18n-html="intro.l3">📄 <b>Report PDF</b> da mandare allo staff, anche <b>senza connessione</b> in palestra</li>
+      <li data-i18n-html="intro.l4">🔒 I dati restano <b>sul tuo telefono</b>. Demo gratis, senza registrazione</li>
+    </ul>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <button class="btn pri grow" id="introGo" type="button" data-i18n="intro.go">Crea la tua squadra</button>
+      <button class="btn smpbtn grow" id="introTry" type="button" data-i18n="intro.try">🧪 Prova con dati finti</button></div>
+    <button class="btn gho full" id="introHide" type="button" style="margin-top:8px" data-i18n="intro.ok">Ho capito, nascondi</button>
+  </div>
   <div class="smpBanner"></div>
   <div id="bkBanner"></div>
   <div id="installCard"></div>
@@ -770,7 +801,7 @@ const LOCALES={it:'it-IT',en:'en-GB',de:'de-DE',es:'es-ES',fr:'fr-FR'};
 // DE / ES / FR: da far rivedere a un madrelingua che conosce la pallavolo.
 const I18N={
 // --- generali ---
-'app.title':["VBScout — Scouting Pallavolo","VBScout — Volleyball Scouting","VBScout — Volleyball-Scouting","VBScout — Scouting de Voleibol","VBScout — Scouting Volley-ball"],
+'app.title':["VBScout — App di scouting pallavolo dal telefono, live e da video","VBScout — Volleyball scouting app for your phone, live and from video","VBScout — Volleyball-Scouting-App fürs Handy, live und per Video","VBScout — App de scouting de voleibol en el móvil, en directo y desde vídeo","VBScout — App de scouting volley sur téléphone, en direct et en vidéo"],
 'c.undo':["Annulla","Undo","Rückgängig","Deshacer","Annuler"],
 'c.cancel':["Annulla","Cancel","Abbrechen","Cancelar","Annuler"],
 'c.delete':["Elimina","Delete","Löschen","Eliminar","Supprimer"],
@@ -942,6 +973,15 @@ const I18N={
 'inst.no':["Non ora","Not now","Nicht jetzt","Ahora no","Pas maintenant"],
 'inst.ok':["Ho capito","Got it","Verstanden","Entendido","Compris"],
 'inst.done':["✓ VBScout installato: aprilo dall'icona","✓ VBScout installed: open it from the icon","✓ VBScout installiert: über das Symbol öffnen","✓ VBScout instalado: ábrelo desde el icono","✓ VBScout installé : ouvre-le depuis l'icône"],
+'intro.h':["Scouting pallavolo dal telefono","Volleyball scouting from your phone","Volleyball-Scouting vom Handy","Scouting de voleibol desde el móvil","Le scouting volley sur ton téléphone"],
+'intro.p':["Per allenatori di pallavolo, dalle giovanili alla serie C: registri la partita tocco per tocco e hai subito le statistiche.","For volleyball coaches, from youth teams to regional leagues: record the match touch by touch and get the stats right away.","Für Volleyball-Trainer, von der Jugend bis zur Regionalliga: Spiel Ballkontakt für Ballkontakt erfassen und sofort Statistiken haben.","Para entrenadores de voleibol, de cantera a categoría regional: registras el partido toque a toque y tienes las estadísticas al momento.","Pour les entraîneurs de volley, des jeunes au niveau régional : tu enregistres le match touche par touche et tu as les stats tout de suite."],
+'intro.l1':["📱 <b>Scout live</b> a bordo campo o <b>da video</b>, con traiettorie, zone ed esiti","📱 <b>Live scouting</b> courtside or <b>from video</b>, with trajectories, zones and outcomes","📱 <b>Live-Scouting</b> am Spielfeld oder <b>per Video</b>, mit Flugbahnen, Zonen und Ergebnissen","📱 <b>Scouting en directo</b> a pie de pista o <b>desde vídeo</b>, con trayectorias, zonas y resultados","📱 <b>Scouting en direct</b> au bord du terrain ou <b>en vidéo</b>, avec trajectoires, zones et résultats"],
+'intro.l2':["📊 Statistiche per <b>giocatore, rotazione e set</b>: ricezione, attacco, battuta, muro, side-out e break-point","📊 Stats by <b>player, rotation and set</b>: reception, attack, serve, block, side-out and break-point","📊 Statistik nach <b>Spieler, Rotation und Satz</b>: Annahme, Angriff, Aufschlag, Block, Side-out und Break-point","📊 Estadísticas por <b>jugador, rotación y set</b>: recepción, ataque, saque, bloqueo, side-out y break-point","📊 Stats par <b>joueur, rotation et set</b> : réception, attaque, service, contre, side-out et break-point"],
+'intro.l3':["📄 <b>Report PDF</b> da mandare allo staff, anche <b>senza connessione</b> in palestra","📄 <b>PDF report</b> to send to your staff, even <b>offline</b> in the gym","📄 <b>PDF-Bericht</b> fürs Trainerteam, auch <b>offline</b> in der Halle","📄 <b>Informe PDF</b> para el cuerpo técnico, incluso <b>sin conexión</b> en el pabellón","📄 <b>Rapport PDF</b> à envoyer au staff, même <b>hors ligne</b> au gymnase"],
+'intro.l4':["🔒 I dati restano <b>sul tuo telefono</b>. Demo gratis, senza registrazione","🔒 Your data stays <b>on your phone</b>. Free demo, no sign-up","🔒 Die Daten bleiben <b>auf deinem Handy</b>. Kostenlose Demo, ohne Anmeldung","🔒 Los datos se quedan <b>en tu móvil</b>. Demo gratis, sin registro","🔒 Les données restent <b>sur ton téléphone</b>. Démo gratuite, sans inscription"],
+'intro.ok':["Ho capito, nascondi","Got it, hide this","Verstanden, ausblenden","Entendido, ocultar","Compris, masquer"],
+'intro.go':["Crea la tua squadra","Create your team","Team anlegen","Crea tu equipo","Crée ton équipe"],
+'intro.try':["🧪 Prova con dati finti","🧪 Try with sample data","🧪 Mit Beispieldaten testen","🧪 Prueba con datos de ejemplo","🧪 Essaie avec des données fictives"],
 'smp.try':["🧪 Guarda una partita di prova","🧪 See a sample match","🧪 Beispielspiel ansehen","🧪 Ver un partido de prueba","🧪 Voir un match d'essai"],
 'smp.tryD':["Dati inventati, già pronti: statistiche, mappe e report PDF senza inserire niente.","Made-up data, ready to go: stats, maps and PDF report without entering anything.","Erfundene Daten, sofort bereit: Statistiken, Karten und PDF-Bericht ohne Eingaben.","Datos inventados, listos: estadísticas, mapas e informe PDF sin introducir nada.","Données inventées, prêtes : statistiques, cartes et rapport PDF sans rien saisir."],
 'smp.team':["🧪 Squadra di prova","🧪 Sample team","🧪 Beispielteam","🧪 Equipo de prueba","🧪 Équipe d'essai"],
@@ -2375,12 +2415,19 @@ function renderBackupBanner(){
     <button class="btn sm pri" id="bkNow">${t('bk.btn')}</button></div>`;
   $('#bkNow').onclick=()=>$('#exportJson').click();
 }
+function hideIntro(){document.documentElement.classList.add('nointro');try{localStorage.setItem('vbscout.introHide','1');}catch(_){}}
+$('#introHide').onclick=hideIntro;
+$('#introGo').onclick=()=>$('#addTeamBtn').click();
+$('#introTry').onclick=()=>openSample();
 function renderMatchView(){
   renderCtx();
   // current match card
   const mc=$('#matchCard');
   renderBackupBanner();
   renderInstallCard();
+  // riquadro introduttivo: sparisce da solo quando c'è una squadra vera (o se l'hai chiuso)
+  if(S.teams.some(x=>!x.sample))hideIntro();
+  else document.documentElement.classList.toggle('nointro',S.teams.length>0||(()=>{try{return localStorage.getItem('vbscout.introHide')==='1';}catch(_){return false;}})());
   if(S.currentMatch){
     const m=S.currentMatch,st=matchState(m);
     const sets=playedSets(m).map(s=>`<b style="color:var(--acc2)">${s.us}</b>-${s.them}`).join(' · ')||'—';
