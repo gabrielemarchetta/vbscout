@@ -1435,6 +1435,7 @@ const I18N={
 'rep.subFor':["#{in} per #{out}","#{in} for #{out}","#{in} für #{out}","#{in} por #{out}","#{in} pour #{out}"],
 'rep.balance':["Bilancio punti","Point balance","Punktebilanz","Balance de puntos","Bilan des points"],
 'rep.rotations':["Rotazioni (P = zona del palleggiatore)","Rotations (P = setter zone)","Rotationen (P = Zone des Zuspielers)","Rotaciones (P = zona del colocador)","Rotations (P = zone du passeur)"],
+'rep.foot':["Report creato con VBScout, lo scout di pallavolo dal telefono (anche offline) · Provalo gratis:","Report made with VBScout, volleyball scouting from your phone (offline too) · Try it free:","Bericht erstellt mit VBScout, Volleyball-Scouting vom Handy (auch offline) · Kostenlos testen:","Informe creado con VBScout, el scouting de voleibol desde el móvil (también sin conexión) · Pruébalo gratis:","Rapport créé avec VBScout, le scouting de volley sur téléphone (même hors ligne) · Essaie-le gratuitement :"],
 'rep.noLineup':["Formazione non impostata.","Lineup not set.","Aufstellung nicht festgelegt.","Alineación no configurada.","Composition non définie."],
 'rep.legend':["Legenda","Legend","Legende","Leyenda","Légende"],
 'rep.legend1':["<b>Side-out</b> = % di scambi vinti quando riceviamo · <b>Break-point</b> = % di scambi vinti quando battiamo (numeri piccoli = vinti/giocati) · <b>Battuta</b>: Eff% = (ace − errori) / tot · <b>Ricezione</b>: Pos% = (# + +) / tot, Prf% = # / tot, Eff% = (2·# + 1·+ − 1·/ − 2·=) / (2·tot) · <b>Attacco</b>:","<b>Side-out</b> = % of rallies won when receiving · <b>Break-point</b> = % of rallies won when serving (small numbers = won/played) · <b>Serve</b>: Eff% = (aces − errors) / tot · <b>Reception</b>: Pos% = (# + +) / tot, Prf% = # / tot, Eff% = (2·# + 1·+ − 1·/ − 2·=) / (2·tot) · <b>Attack</b>:","<b>Side-out</b> = % gewonnener Ballwechsel bei eigener Annahme · <b>Break-Point</b> = % gewonnener Ballwechsel bei eigenem Aufschlag (kleine Zahlen = gewonnen/gespielt) · <b>Aufschlag</b>: Eff% = (Asse − Fehler) / ges · <b>Annahme</b>: Pos% = (# + +) / ges, Perf% = # / ges, Eff% = (2·# + 1·+ − 1·/ − 2·=) / (2·ges) · <b>Angriff</b>:","<b>Side-out</b> = % de jugadas ganadas al recibir · <b>Break-point</b> = % de jugadas ganadas al sacar (números pequeños = ganadas/jugadas) · <b>Saque</b>: Ef% = (aces − errores) / tot · <b>Recepción</b>: Pos% = (# + +) / tot, Perf% = # / tot, Ef% = (2·# + 1·+ − 1·/ − 2·=) / (2·tot) · <b>Ataque</b>:","<b>Side-out</b> = % d'échanges gagnés en réception · <b>Break-point</b> = % d'échanges gagnés au service (petits nombres = gagnés/joués) · <b>Service</b> : Eff% = (aces − fautes) / tot · <b>Réception</b> : Pos% = (# + +) / tot, Parf% = # / tot, Eff% = (2·# + 1·+ − 1·/ − 2·=) / (2·tot) · <b>Attaque</b> :"],
@@ -1783,6 +1784,7 @@ let DEVICE_ID=null;
 const DEV_ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // senza O/0 e I/1, facili da confondere
 async function loadDeviceId(){
   const r=await getOne('meta','dev');
+const APP_URL='https://gabrielemarchetta.github.io/vbscout/'; // indirizzo pubblico: solo per link condivisi (PDF, card), non per caricare file
   if(r&&/^[A-Z0-9]{8}$/.test(r.id)){DEVICE_ID=r.id;return;}
   const b=crypto.getRandomValues(new Uint8Array(8));
   DEVICE_ID=[...b].map(x=>DEV_ALPHA[x%DEV_ALPHA.length]).join('');
@@ -4610,11 +4612,13 @@ ${setDetail?`<h2>${t('rep.setDetail')}</h2><div class="setgrid">${setDetail}</di
 <h2>${t('rep.rotations')}</h2>${rot.length?`<table><thead><tr><th>Rot.</th><th>${colLbl('Punti')}</th><th>${t('rot.lost')}</th><th>${colLbl('Saldo')}</th><th>Side-out</th><th>Break</th></tr></thead><tbody>${rot.join('')}</tbody></table>`:`<p>${t('rep.noLineup')}</p>`}
 <h2>${t('rep.legend')}</h2><div class="legend">${t('rep.legend1')}
 ${ATK_CLOSING?t('rep.legendLive'):''} ${t('rep.legend2')}${HAS_DIFESA?' · '+t('rep.legendDig'):''} · ${t('rep.legend3')}
-</div></body></html>`;
+</div>
+<div class="foot">${t('rep.foot')} <a href="${APP_URL}">${APP_URL.replace(/^https:\/\//,'')}</a></div></body></html>`;
 }
 
 // =========================================================
 //  MAPPA (O6) — densità ricezioni + traiettorie per fondamentale
+.foot{margin-top:22px;padding-top:8px;border-top:1px solid #ddd;color:#888;font-size:10.5px;text-align:center}.foot a{color:#ff6a2b;font-weight:700;text-decoration:none}
 // =========================================================
 let statTab='num', mapFund='attacco';
 const mapHits={mapRec:[],mapTraj:[],mapDig:[]};   // punti cliccabili (coordinate normalizzate) → id azione
@@ -4804,7 +4808,7 @@ async function buildReportPdf(matchId){
   try{
     await new Promise(r=>{fr.onload=r;fr.srcdoc=html;});
     const d=fr.contentDocument;
-    d.querySelectorAll('.noprint').forEach(x=>x.remove());
+    d.querySelectorAll('.noprint,.foot').forEach(x=>x.remove()); // nel PDF il piede con il link lo scrive jsPDF su ogni pagina
     d.body.style.padding='16px';
     fr.style.height=d.documentElement.scrollHeight+'px';
     await new Promise(r=>setTimeout(r,60));
@@ -4854,6 +4858,14 @@ async function sharePdf(id){
     const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
     const kb=Math.round(blob.size/1024);
     // la condivisione richiede un nuovo tocco (il browser non la permette dopo un'attesa)
+    // piede su ogni pagina: chi riceve il PDF (staff, dirigenti, genitori) trova il link per provare l'app
+    const n=pdf.getNumberOfPages(),url=APP_URL.replace(/^https:\/\//,''),lead=t('rep.foot')+' ';
+    for(let i=1;i<=n;i++){
+      pdf.setPage(i);pdf.setFont('helvetica','normal');pdf.setFontSize(7.5);pdf.setTextColor(130,130,130);
+      pdf.text(lead,M,206);
+      pdf.setTextColor(255,106,43);pdf.textWithLink(url,M+pdf.getTextWidth(lead),206,{url:APP_URL});
+      pdf.setTextColor(130,130,130);pdf.text(i+' / '+n,297-M,206,{align:'right'});
+    }
     modal(`<h2 style="margin:0 0 6px;font-size:22px">📄 ${t('pdf.ready')}</h2>
       <p style="color:var(--mut);margin:0 0 14px;font-size:13px">${esc(name)} · ${kb} KB</p>
       ${canShare?`<button class="btn pri full" id="pdfShare">📤 ${t('pdf.share')}</button>`:''}
