@@ -1447,6 +1447,23 @@ const I18N={
 'map.noTraj':["Nessuna traiettoria per questo filtro","No trajectories for this filter","Keine Flugbahnen für diesen Filter","Ninguna trayectoria para este filtro","Aucune trajectoire pour ce filtre"],
 // --- report ---
 'rep.foot':["Report creato con VBScout, lo scout di pallavolo dal telefono (anche offline) · Provalo gratis:","Report made with VBScout, volleyball scouting from your phone (offline too) · Try it free:","Bericht erstellt mit VBScout, Volleyball-Scouting vom Handy (auch offline) · Kostenlos testen:","Informe creado con VBScout, el scouting de voleibol desde el móvil (también sin conexión) · Pruébalo gratis:","Rapport créé avec VBScout, le scouting de volley sur téléphone (même hors ligne) · Essaie-le gratuitement :"],
+'card.btn':["Card storia","Story card","Story-Karte","Tarjeta historia","Carte story"],
+'card.won':["VITTORIA","WIN","SIEG","VICTORIA","VICTOIRE"],
+'card.lost':["SCONFITTA","DEFEAT","NIEDERLAGE","DERROTA","DÉFAITE"],
+'card.final':["RISULTATO FINALE","FINAL SCORE","ENDSTAND","RESULTADO FINAL","SCORE FINAL"],
+'card.rec':["Ricezione positiva","Positive reception","Positive Annahme","Recepción positiva","Réception positive"],
+'card.atk':["Attacco vincente","Attack kill","Angriff Punkt","Ataque ganador","Attaque gagnante"],
+'card.atkPts':["Punti in attacco","Attack points","Angriffspunkte","Puntos de ataque","Points en attaque"],
+'card.ace':["Ace","Aces","Asse","Aces","Aces"],
+'card.blk':["Muri punto","Block points","Blockpunkte","Bloqueos punto","Contres gagnants"],
+'card.top':["Migliori realizzatori","Top scorers","Top-Scorer","Máximos anotadores","Meilleurs marqueurs"],
+'card.pts':["punti","pts","Pkt.","puntos","pts"],
+'card.foot':["Statistiche fatte con VBScout · provalo gratis","Stats made with VBScout · try it free","Statistik mit VBScout · kostenlos testen","Estadísticas hechas con VBScout · pruébalo gratis","Stats faites avec VBScout · essaie-le gratuitement"],
+'card.ready':["Card per le storie pronta","Story card ready","Story-Karte fertig","Tarjeta para historias lista","Carte story prête"],
+'card.hint':["Formato verticale 9:16: pubblicala nelle storie di Instagram o WhatsApp e tagga la squadra.","Vertical 9:16: post it to your Instagram or WhatsApp story and tag the team.","Hochformat 9:16: in der Instagram- oder WhatsApp-Story posten und das Team markieren.","Formato vertical 9:16: publícala en las historias de Instagram o WhatsApp y etiqueta al equipo.","Format vertical 9:16 : publie-la en story Instagram ou WhatsApp et identifie l'équipe."],
+'card.share':["Condividi","Share","Teilen","Compartir","Partager"],
+'card.save':["Salva immagine","Save image","Bild speichern","Guardar imagen","Enregistrer l'image"],
+'card.err':["Non è stato possibile creare la card","Could not create the card","Karte konnte nicht erstellt werden","No se pudo crear la tarjeta","Impossible de créer la carte"],
 'rep.title':["Referto tecnico","Technical report","Technischer Bericht","Informe técnico","Rapport technique"],
 'rep.summary':["Riepilogo","Summary","Zusammenfassung","Resumen","Récapitulatif"],
 'rep.nMatches':["{n} partite","{n} matches","{n} Spiele","{n} partidos","{n} matchs"],
@@ -2373,7 +2390,8 @@ function renderMatchView(){
     const btns=st==='won'||st==='lost'||st==='ended'
       ?`<div class="row" style="margin-top:14px;gap:8px;flex-wrap:wrap">
           <button class="btn pri grow" id="homePdf">📄 ${t('rep.pdfShort')}</button>
-          <button class="btn gho grow" id="homeBk">⬇ Backup</button></div>
+          <button class="btn pri grow" id="homeCard">📸 ${t('card.btn')}</button></div>
+        <div class="row" style="margin-top:8px;gap:8px"><button class="btn gho grow" id="homeBk">⬇ Backup</button></div>
         <div class="row" style="margin-top:8px;gap:8px"><button class="btn gho grow" id="newMatch">${t('match.new')}</button>
           <button class="btn gho" id="editMatch" aria-label="${t('match.edit')}">✎</button></div>`
       :`<div class="row" style="margin-top:14px">
@@ -2387,6 +2405,7 @@ function renderMatchView(){
     const go=$('#goScout');if(go)go.onclick=()=>show('scout');
     $('#editMatch').onclick=()=>matchSheet(m);
     const hp=$('#homePdf');if(hp)hp.onclick=()=>sharePdf(m.id);
+    const hc=$('#homeCard');if(hc)hc.onclick=()=>shareStoryCard(m.id);
     const hb=$('#homeBk');if(hb)hb.onclick=()=>$('#exportJson').click();
     const nm=$('#newMatch');if(nm)nm.onclick=()=>matchSheet();
   }else if(!S.currentTeam){
@@ -4971,6 +4990,93 @@ async function sharePdf(id){
     $('#pdfSave').onclick=()=>{download(blob,name,'application/pdf');closeModal();toast(t('pdf.downloaded'));};
   }catch(err){console.error(err);toast(t('pdf.error'));}
   finally{_pdfBusy=false;}
+}
+
+// =========================================================
+//  CARD DEL RISULTATO PER LE STORIE (1080×1920, Instagram/WhatsApp/TikTok)
+//  Disegnata direttamente su canvas (niente librerie): funziona anche offline.
+// =========================================================
+let _cardBusy=false;
+async function buildStoryCard(matchId){
+  const m=S.matches.find(x=>x.id===matchId);if(!m)throw new Error('partita non trovata');
+  const team=S.currentTeam||{};
+  const {acts}=await loadStatData(matchId);
+  const sets=playedSets(m),nSets=countPlayedSets([m],acts);
+  const skill=acts.filter(a=>!a.generic);
+  const FMc=k=>fundMetrics(k,skill.filter(a=>a.fund===k),nSets);
+  const rec=FMc('ricezione'),atk=FMc('attacco'),srv=FMc('battuta'),blk=FMc('muro');
+  const st=matchState(m),w=setsWon(m,(m.sets||[]).length-1);
+  // migliori realizzatori (punti diretti: attacco, ace, muro)
+  const pts={};for(const a of acts)if(a.playerId&&actionPoint(a)==='us')pts[a.playerId]=(pts[a.playerId]||0)+1;
+  const top=Object.entries(pts).map(([id,n])=>({p:S.players.find(x=>x.id===id),n})).filter(x=>x.p).sort((a,b)=>b.n-a.n).slice(0,3);
+  try{await Promise.all(["800 60px Manrope","600 60px 'Saira Condensed'"].map(f=>document.fonts.load(f)));}catch(_){}
+  const logo=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='logo.png';});
+  const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const ACC='#ff6a2b',TXT='#ffffff',MUT='#9aa3b2',GOOD='#3ddc84',BAD='#ff5a5a';
+  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0c0e12');bg.addColorStop(1,'#1b2130');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  g.fillStyle=ACC;g.fillRect(0,0,W,14);
+  const font=(w,px,fam)=>`${w} ${px}px ${fam==='s'?"'Saira Condensed'":'Manrope'},system-ui,sans-serif`;
+  // testo che si restringe per stare nella larghezza
+  const fit=(txt,x,y,maxW,w,px,fam,col,align='center')=>{let sz=px;g.font=font(w,sz,fam);while(g.measureText(txt).width>maxW&&sz>24){sz-=2;g.font=font(w,sz,fam);}
+    g.fillStyle=col;g.textAlign=align;g.fillText(txt,x,y);return sz;};
+  g.textBaseline='alphabetic';
+  // intestazione
+  if(logo)g.drawImage(logo,W/2-205,110,90,90);
+  g.font=font(600,72,'s');g.fillStyle=TXT;g.textAlign='left';g.fillText('VBSCOUT',W/2-95,182);
+  const sub=[team.cat,fmtMatchDate(m.date),m.homeAway==='home'?t('match.home'):t('match.away')].filter(Boolean).join(' · ').toUpperCase();
+  fit(sub,W/2,300,960,700,34,'m',MUT);
+  // squadre
+  fit(team.name||t('c.us'),W/2,420,960,800,86,'m',TXT);
+  g.font=font(600,44,'s');g.fillStyle=MUT;g.textAlign='center';g.fillText('VS',W/2,490);
+  fit(m.opponent||'',W/2,580,960,800,70,'m',TXT);
+  // risultato
+  const resCol=st==='won'?GOOD:st==='lost'?BAD:ACC;
+  const resLbl=st==='won'?t('card.won'):st==='lost'?t('card.lost'):t('card.final');
+  g.font=font(600,52,'s');g.fillStyle=resCol;g.fillText(resLbl,W/2,700);
+  g.font=font(600,300,'s');g.fillStyle=TXT;g.fillText(matchFormat(m).type==='fixed'?`${sets.filter(x=>x.us>x.them).length} - ${sets.filter(x=>x.them>x.us).length}`:`${w.us} - ${w.opp}`,W/2,960);
+  fit(sets.map(x=>`${x.us}-${x.them}`).join('   '),W/2,1050,980,700,46,'m',MUT);
+  // 4 numeri chiave
+  const tiles=[
+    [rec.n?fmtPct(rec.posPct):'–',t('card.rec')],
+    atk.n?(atk.closingOnly?[String(atk.c['#']),t('card.atkPts')]:[fmtPct(atk.killPct),t('card.atk')]):['–',t('card.atk')],
+    [srv.n?String(srv.c['#']):'–',t('card.ace')],
+    [blk.n?String(blk.c['#']):'–',t('card.blk')]];
+  const tw=480,th=190,tx=[45,555],ty=[1110,1320];
+  tiles.forEach(([v,l],i)=>{const x=tx[i%2],y=ty[i>>1];
+    g.fillStyle='rgba(255,255,255,.06)';g.strokeStyle='rgba(255,255,255,.14)';g.lineWidth=2;
+    g.beginPath();g.roundRect?g.roundRect(x,y,tw,th,28):g.rect(x,y,tw,th);g.fill();g.stroke();
+    g.font=font(600,104,'s');g.fillStyle=ACC;g.textAlign='center';g.fillText(v,x+tw/2,y+112);
+    fit(l.toUpperCase(),x+tw/2,y+160,tw-30,700,28,'m',MUT);});
+  // migliori realizzatori
+  if(top.length){
+    g.font=font(700,30,'m');g.fillStyle=MUT;g.textAlign='center';g.fillText(t('card.top').toUpperCase(),W/2,1572);
+    top.forEach((x,i)=>fit(`#${x.p.number} ${x.p.name} · ${x.n} ${t('card.pts')}`,W/2,1628+i*54,960,800,42,'m',i===0?TXT:'#d5dae3'));
+  }
+  // piede con il link
+  g.fillStyle=ACC;g.fillRect(0,H-150,W,150);
+  fit(t('card.foot'),W/2,H-92,1000,700,32,'m','#141414');
+  fit(APP_URL.replace(/^https:\/\//,'').replace(/\/$/,''),W/2,H-42,1000,800,38,'m','#141414');
+  return await new Promise((r,j)=>c.toBlob(b=>b?r(b):j(new Error('toBlob')),'image/png'));
+}
+async function shareStoryCard(matchId){
+  if(_cardBusy)return;_cardBusy=true;
+  try{
+    const m=S.matches.find(x=>x.id===matchId);
+    const blob=await buildStoryCard(matchId);
+    const name=('vbscout-'+[S.currentTeam?.name,'vs '+(m?.opponent||''),m?.date].filter(Boolean).join('_')).replace(/[\\/:*?"<>|]+/g,'_').replace(/\s+/g,'-')+'.png';
+    const file=new File([blob],name,{type:'image/png'});
+    const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+    const url=URL.createObjectURL(blob);
+    // la condivisione richiede un nuovo tocco (il browser non la permette dopo un'attesa)
+    modal(`<h2 style="margin:0 0 10px;font-size:22px">📸 ${t('card.ready')}</h2>
+      <img src="${url}" alt="" style="display:block;width:46%;max-width:220px;margin:0 auto 12px;border-radius:12px;border:1px solid var(--line2)">
+      <p style="color:var(--mut);margin:0 0 12px;font-size:13px;line-height:1.4;text-align:center">${t('card.hint')}</p>
+      ${canShare?`<button class="btn pri full" id="cardShare">📤 ${t('card.share')}</button>`:''}
+      <button class="btn ${canShare?'gho':'pri'} full" id="cardSave" style="margin-top:8px">⬇ ${t('card.save')}</button>`,()=>URL.revokeObjectURL(url));
+    if(canShare)$('#cardShare').onclick=async()=>{try{await navigator.share({files:[file]});closeModal();}catch(err){if(err&&err.name!=='AbortError')toast(t('pdf.shareFail'));}};
+    $('#cardSave').onclick=()=>{download(blob,name,'image/png');closeModal();toast(t('pdf.downloaded'));};
+  }catch(err){console.error(err);toast(t('card.err'));}
+  finally{_cardBusy=false;}
 }
 // Azione da backup esterno: i campi a valori fissi devono essere validi, altrimenti vengono azzerati
 // (oppure l'azione viene scartata). Così un file modificato non può inserire HTML/script nell'app.
