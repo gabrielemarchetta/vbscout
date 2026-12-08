@@ -2549,7 +2549,9 @@ function matchSheet(m){
     ${ed?`<button class="btn gho full" id="mDup" style="margin-top:8px">${t('match.dup')}</button>`:''}
     ${ed?`<button class="btn danger gho full" id="mDel" style="margin-top:8px">${t('match.del')}</button>`:''}`);
   let ha=m?.homeAway||'home';
-  const f0=matchFormat(m);let fmt=f0.type;
+  // nuova partita: propone il formato dell'ultima partita della squadra (es. set fissi nelle giovanili)
+  const lastM=m?null:S.matches.filter(x=>x.teamId===S.currentTeam.id&&!x.sample).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))[0];
+  const f0=matchFormat(m||lastM);let fmt=f0.type;
   $('#fmtN').value=String(f0.type==='fixed'?f0.n:3);
   const syncFmt=()=>{$$('#fmtSeg button').forEach(x=>x.classList.toggle('on',x.dataset.fmt===fmt));
     $('#fmtFixedRow').style.display=fmt==='fixed'?'flex':'none';
