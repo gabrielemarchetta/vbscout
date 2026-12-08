@@ -1797,6 +1797,7 @@ function show(v){
   if(v==='scout')setTimeout(()=>{applyVideoLayout();fixStickyTop();},0);
   updWakeLock();
   if(v==='stats')  renderStats();
+  if(v==='scout')askSetStart();
   applyVideoLayout();
   syncYtTimer();
   window.scrollTo(0,0);
@@ -2915,6 +2916,18 @@ function curSetObj(){const m=S.currentMatch;return m&&m.sets?m.sets[m.curSet]:nu
 // fase della prossima azione: K1 = stiamo ricevendo (side-out), K2 = stiamo battendo (break)
 function phaseNow(){const s=curSetObj();return s&&s.serve?(s.serve==='us'?'K2':'K1'):null;}
 // aggiorna chi batte dopo un punto; su side-out nostro avanza la rotazione. Salva sull'azione i dati per l'annullamento.
+// set appena iniziato (0-0, nessuna azione) senza formazione né battuta: le chiede subito,
+// altrimenti rotazioni, side-out e break-point del set restano vuoti. Una volta per set e partita.
+async function askSetStart(){
+  const m=S.currentMatch,s=curSetObj();
+  if(!m||!s||m.finished||m.sample||s.us+s.them>0||s.serve||curLU())return;
+  const key=m.id+'|'+m.curSet;if(S._askedStart===key)return;
+  const acts=await getByIndex('actions','match',m.id);
+  if(acts.some(a=>a.setNum===m.curSet+1))return;
+  if(curView!=='scout'||$('#modalRoot .modal'))return;
+  S._askedStart=key;
+  if(teamPlayers().length>=6)lineupSheet();else serveSheet(t('set.whoFirst',{n:m.curSet+1}));
+}
 function applyServeAfterPoint(a,winner){
   const m=S.currentMatch,s=curSetObj();
   if(!winner||!s||!s.serve||winner===s.serve)return '';
