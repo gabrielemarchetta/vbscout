@@ -907,8 +907,8 @@ const I18N={
 'buy.opened':["Pagamento aperto in una nuova finestra","Checkout opened in a new window","Bezahlseite in neuem Fenster geöffnet","Pago abierto en una ventana nueva","Paiement ouvert dans une nouvelle fenêtre"],
 'lic.demo':["Versione demo","Demo version","Demoversion","Versión demo","Version démo"],
 'lic.left':["1 squadra · partite libere: {n} su {max} (se ne elimini una, la ritrovi libera)","1 team · free match slots: {n} of {max} (delete one to free a slot)","1 Mannschaft · freie Spielplätze: {n} von {max} (löschst du eins, wird ein Platz frei)","1 equipo · huecos libres: {n} de {max} (si borras uno, queda libre)","1 équipe · places libres : {n} sur {max} (supprime un match pour libérer une place)"],
-'lic.unlockFull':["🔓 Sblocca versione completa","🔓 Unlock full version","🔓 Vollversion freischalten","🔓 Desbloquear versión completa","🔓 Débloquer la version complète"],
 'lic.have':["🔑 Hai già la licenza? Codice o account","🔑 Already have a licence? Code or account","🔑 Schon eine Lizenz? Code oder Konto","🔑 ¿Ya tienes licencia? Código o cuenta","🔑 Tu as déjà une licence ? Code ou compte"],
+'lic.unlockFull':["🔓 Sblocca versione completa","🔓 Unlock full version","🔓 Vollversion freischalten","🔓 Desbloquear versión completa","🔓 Débloquer la version complète"],
 'lic.contactTxt':["Per la versione completa contattami, oppure inserisci il tuo codice di sblocco.","For the full version contact me, or enter your unlock code.","Für die Vollversion kontaktiere mich oder gib deinen Freischaltcode ein.","Para la versión completa contáctame o introduce tu código de desbloqueo.","Pour la version complète, contacte-moi ou saisis ton code de déblocage."],
 'lic.code':["Codice di sblocco","Unlock code","Freischaltcode","Código de desbloqueo","Code de déblocage"],
 'lic.unlock':["Sblocca","Unlock","Freischalten","Desbloquear","Débloquer"],
@@ -1797,9 +1797,9 @@ function show(v){
   // prima apertura dello Scout per questa partita: riallinea la proposta (battitore / ricezione / prossimo fondamentale)
   if(v==='scout'&&S.currentMatch&&S._syncFor!==S.currentMatch.id){S._syncFor=S.currentMatch.id;resyncAuto().then(()=>{if(curView==='scout')renderScout();});}
   if(v==='scout')setTimeout(()=>{applyVideoLayout();fixStickyTop();},0);
+  if(v==='scout')askSetStart();
   updWakeLock();
   if(v==='stats')  renderStats();
-  if(v==='scout')askSetStart();
   applyVideoLayout();
   syncYtTimer();
   window.scrollTo(0,0);
@@ -2916,10 +2916,6 @@ function scrollToStep(el){
   window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-stickyOffset(),behavior:'smooth'});
 }
 // ----- O3: battuta / ricezione -----
-function curSetObj(){const m=S.currentMatch;return m&&m.sets?m.sets[m.curSet]:null;}
-// fase della prossima azione: K1 = stiamo ricevendo (side-out), K2 = stiamo battendo (break)
-function phaseNow(){const s=curSetObj();return s&&s.serve?(s.serve==='us'?'K2':'K1'):null;}
-// aggiorna chi batte dopo un punto; su side-out nostro avanza la rotazione. Salva sull'azione i dati per l'annullamento.
 // set appena iniziato (0-0, nessuna azione) senza formazione né battuta: le chiede subito,
 // altrimenti rotazioni, side-out e break-point del set restano vuoti. Una volta per set e partita.
 async function askSetStart(){
@@ -2932,6 +2928,10 @@ async function askSetStart(){
   S._askedStart=key;
   if(teamPlayers().length>=6)lineupSheet();else serveSheet(t('set.whoFirst',{n:m.curSet+1}));
 }
+function curSetObj(){const m=S.currentMatch;return m&&m.sets?m.sets[m.curSet]:null;}
+// fase della prossima azione: K1 = stiamo ricevendo (side-out), K2 = stiamo battendo (break)
+function phaseNow(){const s=curSetObj();return s&&s.serve?(s.serve==='us'?'K2':'K1'):null;}
+// aggiorna chi batte dopo un punto; su side-out nostro avanza la rotazione. Salva sull'azione i dati per l'annullamento.
 function applyServeAfterPoint(a,winner){
   const m=S.currentMatch,s=curSetObj();
   if(!winner||!s||!s.serve||winner===s.serve)return '';
@@ -5276,14 +5276,14 @@ if('serviceWorker' in navigator){
 // =========================================================
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
-<ul><li><b>📤 Invia partita / 📥 Apri una partita ricevuta:</b> fai lo scout dal tablet e analizzi dal telefono o dal portatile. A partita finita tocca <b>Invia partita</b> e mandala su WhatsApp; sull'altro dispositivo, in Partita, tocca <b>Apri una partita ricevuta</b>. Su Android con l'app installata basta Condividi → <b>VBScout</b> direttamente da WhatsApp.</li>
+<ul><li><b>🧩 Formazione dal primo set:</b> toccando <b>Inizia lo scouting</b> l'app chiede subito formazione e chi batte anche nel set 1, così rotazioni, side-out e break-point sono completi. Il formato della nuova partita riprende quello dell'ultima; pulsanti ✕ del registro e filtri di Stat più grandi.</li>
+<li><b>📤 Invia partita / 📥 Apri una partita ricevuta:</b> fai lo scout dal tablet e analizzi dal telefono o dal portatile. A partita finita tocca <b>Invia partita</b> e mandala su WhatsApp; sull'altro dispositivo, in Partita, tocca <b>Apri una partita ricevuta</b>. Su Android con l'app installata basta Condividi → <b>VBScout</b> direttamente da WhatsApp.</li>
 <li><b>📸 Card per le storie:</b> a partita finita, nella schermata Partita tocca <b>Card storia</b>: un'immagine verticale con risultato, parziali, 4 numeri chiave e migliori realizzatori, pronta per le storie di Instagram o WhatsApp.</li>
 <li><b>📋 Rosa veloce:</b> in Rosa tocca <b>Incolla la lista dei giocatori</b> e scrivi una riga per giocatore (es. <i>7 Rossi P</i>). Il nome ora è facoltativo, e toccando un giocatore ne cambi nome e ruolo.</li>
 <li><b>Demo più comoda:</b> 2 partite salvate <b>alla volta</b>. Se ne elimini una (dopo aver salvato PDF o backup) puoi crearne un'altra.</li>
 <li><b>⚠️ Aperta da Instagram o TikTok?</b> Un avviso giallo ti dice di aprirla in Chrome o Safari, così i dati non restano chiusi nel social. Nel browser normale compare l'invito a <b>📲 installarla</b>.</li>
 <li><b>Report PDF:</b> in fondo a ogni pagina c'è il numero di pagina e il link a VBScout.</li>
 <li><b>Privacy:</b> in Impostazioni puoi spegnere il <b>conteggio visite anonimo</b> (nessun dato delle partite esce dal telefono).</li>
-<li><b>🧪 Partita di prova:</b> nella schermata Partita tocca <b>Guarda una partita di prova</b> per vedere subito statistiche, mappe e report PDF con dati inventati.</li>
 </ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
 <p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati di squadre, giocatori e partite restano solo sul tuo telefono: non vengono mai caricati su un server.</p>
@@ -5296,8 +5296,8 @@ const GUIDE=[
 <h4>Le 3 cose da fare la prima volta</h4>
 <ol><li><b>Crea la squadra</b> (Partita → + Nuova squadra): nome e categoria.</li>
 <li><b>Aggiungi i giocatori</b> (Rosa): numero, cognome (facoltativo) e <b>ruolo</b>. Ne servono almeno 6 più il libero: i ruoli servono per formazione, libero e rotazioni. Per fare prima tocca <b>📋 Incolla la lista dei giocatori</b>: una riga per giocatore con numero, nome e sigla del ruolo (P palleggiatore, O opposto, S schiacciatore, C centrale, L libero, U universale), per esempio <i>7 Rossi P</i>. Puoi incollare la lista copiata dal gruppo WhatsApp. Toccando un giocatore ne cambi nome e ruolo.</li>
-<li><b>Crea la partita</b> (Partita → + Nuova partita): avversario, data, casa/trasferta e formato (meglio dei 5, meglio dei 3 o set fissi).</li></ol>
-<p>Poi tocca <b>▶ Inizia lo scouting</b>.</p>
+<li><b>Crea la partita</b> (Partita → + Nuova partita): avversario, data, casa/trasferta e formato (meglio dei 5, meglio dei 3 o set fissi). Dalla seconda partita l'app ti propone il formato dell'ultima.</li></ol>
+<p>Poi tocca <b>▶ Inizia lo scouting</b>: l'app ti chiede subito la <b>formazione del set 1</b> e <b>chi batte per primo</b> (con meno di 6 giocatori in rosa, solo chi batte).</p>
 <div class="tip">In basso ci sono le 4 sezioni: <b>PARTITA</b> (squadre e partite), <b>ROSA</b>, <b>SCOUT</b> e <b>STAT</b>.</div>`},
 {id:'lineup',ic:'🧩',t:'Formazione e libero',h:`
 <p>All'inizio di ogni set l'app ti chiede la <b>formazione</b>: imposti una volta chi parte in ciascuna zona e l'app <b>ruota da sola</b> a ogni cambio palla.</p>
@@ -5413,10 +5413,10 @@ const GUIDE=[
 {id:'lic',ic:'🔑',t:'Versione demo, account e licenza',h:`
 <ul><li>La <b>demo</b> è gratuita: 1 squadra e 2 partite salvate alla volta, con tutte le funzioni: se ne elimini una (dopo aver salvato PDF o backup) puoi crearne un'altra.</li>
 <li>La <b>versione completa</b> (pass stagione) si acquista dall'app: crei l'account (email e password) e paghi con carta, Apple Pay o Google Pay.</li>
+<li><b>Hai già la licenza?</b> Nel riquadro demo in fondo alla schermata Partita tocca <b>🔑 Hai già la licenza?</b>: lì inserisci il codice di sblocco oppure accedi con il tuo account.</li>
 <li>La licenza vale su <b>un dispositivo</b>. Per spostarla: account → <b>Usa la licenza su questo dispositivo</b> (al massimo una volta ogni 7 giorni). Squadre e partite si spostano con Backup e Ripristina.</li>
 <li><b>Offline</b> la licenza resta valida 14 giorni: poi basta collegarsi a internet un attimo.</li></ul>`},
 {id:'faq',ic:'❓',t:'Problemi frequenti',h:`
-<li><b>Hai già la licenza?</b> Nel riquadro demo in fondo alla schermata Partita tocca <b>🔑 Hai già la licenza?</b>: lì inserisci il codice di sblocco oppure accedi con il tuo account.</li>
 <ul><li><b>Non trovo più il pulsante «+ Nuova squadra» / dice che nella demo c'è una sola squadra</b>: la squadra di prova (🧪) non conta. Se vedi ancora il limite, hai già creato la tua squadra: la demo ne permette una.</li>
 <li><b>Nel LIVE non trovo Cambio o Formazione</b>: il cambio è <b>🔄</b> accanto alla panchina; tutto il resto con <b>⋯</b> nella barra in alto (con <b>▴</b> la richiudi).</li>
 <li><b>Dove sono i comandi del video (velocità, auto-pausa, YouTube…)?</b> Tocca <b>⚙</b> nella riga sotto al video.</li>
