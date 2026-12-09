@@ -71,7 +71,7 @@
   --bg:#eef1f6; --bg2:#ffffff; --card:#ffffff; --card2:#f2f4f8;
   --line:#d3d9e3; --line2:#b3bdcc;
   --txt:#0b1020; --mut:#404a5e; --mut2:#5a6579;
-  --acc:#d9480f; --acc-d:#b93a06; --acc2:#9a5800; --teal:#067a66; --blue:#1557bd;
+  --acc:#c4410c; --acc-d:#a83505; --acc2:#9a5800; --teal:#067a66; --blue:#1557bd;
   --good:#067a66; --pos:#2c7a1c; --neg:#9e5300; --bad:#c41a30;
   --on-acc:#ffffff; --on-acc2:#ffffff; --on-teal:#ffffff; --on-blue:#ffffff;
   --bar1:rgba(255,255,255,.97); --bar2:rgba(255,255,255,.88); --nav1:rgba(255,255,255,.99); --nav2:rgba(255,255,255,.94);
@@ -2447,7 +2447,7 @@ function renderMatchView(){
     const btns=st==='won'||st==='lost'||st==='ended'
       ?`<div class="row" style="margin-top:14px;gap:8px;flex-wrap:wrap">
           <button class="btn pri grow" id="homePdf">📄 ${t('rep.pdfShort')}</button>
-          <button class="btn pri grow" id="homeCard">📸 ${t('card.btn')}</button></div>
+          <button class="btn gho grow" id="homeCard">📸 ${t('card.btn')}</button></div>
         <div class="row" style="margin-top:8px;gap:8px"><button class="btn gho grow" id="homeSend">${t('exp.send')}</button><button class="btn gho grow" id="homeBk">⬇ Backup</button></div>
         <div class="row" style="margin-top:8px;gap:8px"><button class="btn gho grow" id="newMatch">${t('match.new')}</button>
           <button class="btn gho" id="editMatch" aria-label="${t('match.edit')}">✎</button></div>`
