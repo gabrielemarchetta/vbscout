@@ -332,6 +332,10 @@ body:not(.scout-split) #v-scout.video-on #vid,body:not(.scout-split) #v-scout.vi
 .logrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:9px 11px;border-radius:11px;background:var(--card2);border:1px solid var(--line);margin-bottom:7px;font-size:13px}
 .logrow .dot{width:9px;height:9px;border-radius:50%;flex:none}
 .logrow .meta{margin-left:auto;color:var(--mut2);font-size:12px;white-space:nowrap}
+/* registro azioni: testo a sinistra (va a capo), tempo e ✕ sempre a destra → righe più basse */
+.logrow.lg{flex-wrap:nowrap;padding:6px 6px 6px 11px;gap:10px;font-size:14px}
+.logrow.lg .lg-main{flex:1;min-width:0;line-height:1.35}
+.logrow.lg .meta{display:flex;align-items:center;flex:none}
 
 /* ---------- stats ---------- */
 .statbar{height:9px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:5px}
@@ -435,7 +439,7 @@ video{width:100%;border-radius:14px;background:#000;display:block}
 <body>
 
 <div class="top">
-  <div class="logo"><img class="ball" src="logo.png" alt="" width="34" height="34"><div>VBScout<small>SCOUTING PRO</small></div></div>
+  <div class="logo"><img class="ball" src="logo.png" alt="" width="34" height="34"><div>VBScout<small id="logoSub">SCOUTING PRO</small></div></div>
   <div class="ctx" id="ctxBox"><b id="ctxTeam">—</b><div id="ctxMatch" data-i18n="ctx.noMatch">nessuna partita</div></div>
   <button class="iconbtn setbtn" id="settingsBtn" type="button" data-i18n-aria="set.title" data-i18n-title="set.title" aria-label="Impostazioni" title="Impostazioni">⚙️</button>
 </div>
@@ -2013,7 +2017,8 @@ function acctLicValid(){
   if(!isGold(ACCT.lic)&&!(ACCT.dev&&ACCT.dev.ok))return false; // licenza legata a un altro dispositivo
   return Date.now()-(ACCT.checkedAt||0)<LIC_OFFLINE_DAYS*DAY;
 }
-function applyLicState(){LIC.unlocked=!!LIC.byCode||acctLicValid();}
+function applyLicState(){LIC.unlocked=!!LIC.byCode||acctLicValid();
+  const ls=document.getElementById('logoSub');if(ls)ls.textContent=LIC.unlocked?'SCOUTING PRO':'SCOUTING DEMO';} // sotto il logo: PRO solo con licenza
 // verifica in background (avvio, ritorno online): non blocca mai l'app
 let _licChecking=false;
 async function refreshAcctLicense(force){
@@ -3861,37 +3866,37 @@ async function renderLog(){
   const rowHtml=a=>{
     const tm=a.videoTime>0?vlinkHtml(a):t('set.n',{n:a.setNum}); // O7: timestamp cliccabile → seek
     const delBtn=`<button class="iconbtn sm" data-da="${a.id}" aria-label="${t('log.delAria')}" style="width:44px;height:44px;font-size:15px;margin-left:6px;display:inline-flex;align-items:center;justify-content:center">✕</button>`;
-    const ph=a.phase?` <span style="color:var(--mut2);font-size:11px">${a.phase}</span>`:'';
-    const rot=(a.rotation?` <span style="color:var(--blue);font-size:11px">P${a.rotation}</span>`:'')+ph;
+    const ph=a.phase?` <span style="color:var(--mut2);font-size:12px">${a.phase}</span>`:'';
+    const rot=(a.rotation?` <span style="color:var(--blue);font-size:12px">P${a.rotation}</span>`:'')+ph;
     if(a.generic){
       if(a.gtype==='sub'){
-        return `<div class="logrow"><span class="dot" style="background:var(--blue)"></span>
-          <b style="color:var(--blue)">🔄</b> ${esc(genericLabel(a))}${rot}
+        return `<div class="logrow lg"><span class="dot" style="background:var(--blue)"></span>
+          <div class="lg-main"><b style="color:var(--blue)">🔄</b> ${esc(genericLabel(a))}${rot}</div>
           <span class="meta">${tm}${delBtn}</span></div>`;
       }
       if(a.gtype==='correction'){
         const sc=(a.delta>0?'+1 ':'−1 ')+(a.side==='us'?t('c.US'):t('c.OPP'));
-        return `<div class="logrow"><span class="dot" style="background:var(--mut)"></span>
-          <b style="color:var(--mut)">${sc}</b> ${t('gen.corr')}${rot}
+        return `<div class="logrow lg"><span class="dot" style="background:var(--mut)"></span>
+          <div class="lg-main"><b style="color:var(--mut)">${sc}</b> ${t('gen.corr')}${rot}</div>
           <span class="meta">${tm}${delBtn}</span></div>`;
       }
       const usPoint=isUsGenericPoint(a);
       const col=usPoint?'var(--good)':'var(--bad)';
-      return `<div class="logrow"><span class="dot" style="background:${col}"></span>
-        <b style="color:${col}">${usPoint?'+1 '+t('c.US'):'+1 '+t('c.OPP')}</b> ${esc(genericLabel(a))}${rot}
+      return `<div class="logrow lg"><span class="dot" style="background:${col}"></span>
+        <div class="lg-main"><b style="color:${col}">${usPoint?'+1 '+t('c.US'):'+1 '+t('c.OPP')}</b> ${esc(genericLabel(a))}${rot}</div>
         <span class="meta">${tm}${delBtn}</span></div>`;
     }
     const p=S.players.find(x=>x.id===a.playerId);
     const fund=FUNDAMENTALS[a.fund];
     const o=fund?fund.outcomes.find(x=>x.k===a.outcome):null;
     const col=OUTCOME_VAR[o?.cls]||'var(--mut)';
-    const sc=a.setCall?` <span style="color:var(--teal);font-size:11px">${esc(setCallLabel(a.setCall))}</span>`:'';
+    const sc=a.setCall?` <span style="color:var(--teal);font-size:12px">${esc(setCallLabel(a.setCall))}</span>`:'';
     const zn=a.fund==='difesa'&&a.toZone?` <span style="color:var(--mut2);font-size:12px">${esc(zoneLabel(a.toZone))}</span>`
       :a.fromZone||a.toZone?` <span style="color:var(--mut2);font-size:12px">${esc(zoneLabel(a.fromZone))}→${esc(zoneLabel(a.toZone))}</span>`:'';
-    const pz=a.playerZone?` <span style="color:var(--teal);font-size:11px;font-weight:700" title="${t('log.zoneTitle')}">Z${a.playerZone}·${esc(shortName(p))}</span>`:'';
-    const stp=subtypeOf(a),stTxt=stp?` <span style="color:var(--mut);font-size:11px">(${stp.lbl})</span>`:'';
-    return `<div class="logrow"><span class="dot" style="background:${col}"></span>
-      <b>#${p?p.number:'?'}</b> ${fund?fund.label:''} <span style="color:${col};font-weight:800">${esc(a.outcome)}</span>${stTxt}${sc}${rot}${pz}${zn}
+    const pz=a.playerZone?` <span style="color:var(--teal);font-size:12px;font-weight:700" title="${t('log.zoneTitle')}">Z${a.playerZone}·${esc(shortName(p))}</span>`:'';
+    const stp=subtypeOf(a),stTxt=stp?` <span style="color:var(--mut);font-size:12px">(${stp.lbl})</span>`:'';
+    return `<div class="logrow lg"><span class="dot" style="background:${col}"></span>
+      <div class="lg-main"><b>#${p?p.number:'?'}</b> ${fund?fund.label:''} <span style="color:${col};font-weight:800">${esc(a.outcome)}</span>${stTxt}${sc}${rot}${pz}${zn}</div>
       <span class="meta">${tm}${delBtn}</span></div>`;
   };
   $('#logList').innerHTML=acts.slice(0,14).map(rowHtml).join('')||`<div class="empty" style="padding:20px">${t('log.empty')}</div>`;
