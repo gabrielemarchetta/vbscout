@@ -340,6 +340,15 @@ body:not(.scout-split) #v-scout.video-on #vid,body:not(.scout-split) #v-scout.vi
 /* ---------- stats ---------- */
 .statbar{height:9px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:5px}
 .statbar i{display:block;height:100%;border-radius:5px}
+.arot{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;padding:10px 2px;min-height:44px;cursor:pointer}
+.arot:last-child{border-bottom:0}.arot .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.arot .hd b{color:var(--blue);font-size:16px}.arot .hd small{color:var(--mut);font-size:12.5px}
+.arot .bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0 5px;background:var(--line)}
+.arot .bar i{display:block;height:100%}
+.arot .lg{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:13px}.arot .lg span{white-space:nowrap}
+.arot .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.arot .warn{background:var(--bad);color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;margin-left:6px;letter-spacing:.3px}
+.arot .det{display:none;margin-top:6px;font-size:13px;color:var(--mut)}.arot.open .det{display:block}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .kpi{background:var(--card2);border:1px solid var(--line2);border-radius:13px;padding:12px}
 .kpi .v{font-family:'Saira Condensed';font-size:28px;font-weight:800;line-height:1}
@@ -759,6 +768,9 @@ video{width:100%;border-radius:14px;background:#000;display:block}
 
   <div class="sec-title" data-i18n="st.byRot">Per rotazione (P = zona palleggiatore)</div>
   <div class="card" style="overflow-x:auto" id="rotStatsBox"></div>
+
+  <div class="sec-title" data-i18n="st.atkRot">Distribuzione attacco per rotazione</div>
+  <div class="card" id="atkRotBox"></div>
 
   <div class="sec-title" data-i18n="st.data">Dati</div>
   <div class="card">
@@ -1401,6 +1413,14 @@ const I18N={
 'st.pxf':["Giocatore × Fondamentale","Player × Skill","Spieler × Element","Jugador × Fundamento","Joueur × Geste"],
 'st.byPlayer':["Per giocatore","By player","Nach Spieler","Por jugador","Par joueur"],
 'st.callDist':["Distribuzione alzate","Set distribution","Zuspielverteilung","Distribución de colocaciones","Répartition des passes"],
+'st.atkRot':["Distribuzione attacco per rotazione","Attack distribution by rotation","Angriffsverteilung nach Rotation","Distribución del ataque por rotación","Répartition de l'attaque par rotation"],
+'arot.hint':["A chi va la palla in ogni rotazione (dal ruolo di chi attacca) · {v} = rendimento · tocca una riga per i giocatori","Who gets the ball in each rotation (by attacker's position) · {v} = performance · tap a row for players","Wer in jeder Rotation den Ball bekommt (nach Position des Angreifers) · {v} = Leistung · Zeile antippen für Spieler","A quién va el balón en cada rotación (según el rol de quien ataca) · {v} = rendimiento · toca una fila para ver jugadores","À qui va le ballon dans chaque rotation (selon le poste de l'attaquant) · {v} = rendement · touche une ligne pour les joueurs"],
+'arot.n':["{n} attacchi","{n} attacks","{n} Angriffe","{n} ataques","{n} attaques"],
+'arot.att':["Attacchi","Attacks","Angriffe","Ataques","Attaques"],
+'arot.pred':["PREVEDIBILE","PREDICTABLE","VORHERSEHBAR","PREVISIBLE","PRÉVISIBLE"],
+'arot.others':["Altri","Others","Andere","Otros","Autres"],
+'arot.empty':["Imposta la <b>Formazione</b> e segna qualche <b>attacco</b> per vedere a chi va la palla in ogni rotazione.","Set the <b>Lineup</b> and tag some <b>attacks</b> to see who gets the ball in each rotation.","Lege die <b>Aufstellung</b> fest und erfasse einige <b>Angriffe</b>, um zu sehen, wer in jeder Rotation den Ball bekommt.","Configura la <b>Alineación</b> y registra algunos <b>ataques</b> para ver a quién va el balón en cada rotación.","Définis la <b>Composition</b> et saisis quelques <b>attaques</b> pour voir à qui va le ballon dans chaque rotation."],
+'arot.legend':["Distribuzione attacco: % degli attacchi di ogni rotazione per ruolo di chi attacca. ⚠ = un solo ruolo prende il 70% o più delle palle (con almeno 6 attacchi).","Attack distribution: % of each rotation's attacks by attacker position. ⚠ = one position gets 70% or more of the balls (with at least 6 attacks).","Angriffsverteilung: % der Angriffe jeder Rotation nach Position des Angreifers. ⚠ = eine Position bekommt 70% oder mehr der Bälle (mindestens 6 Angriffe).","Distribución del ataque: % de los ataques de cada rotación según el rol de quien ataca. ⚠ = un solo rol recibe el 70% o más de los balones (con al menos 6 ataques).","Répartition de l'attaque : % des attaques de chaque rotation selon le poste de l'attaquant. ⚠ = un seul poste reçoit 70% ou plus des ballons (avec au moins 6 attaques)."],
 'st.byRot':["Per rotazione (P = zona palleggiatore)","By rotation (P = setter zone)","Nach Rotation (P = Zone des Zuspielers)","Por rotación (P = zona del colocador)","Par rotation (P = zone du passeur)"],
 'st.data':["Dati","Data","Daten","Datos","Données"],
 'st.pdf':["📄 Report PDF · condividi","📄 PDF report · share","📄 PDF-Bericht · teilen","📄 Informe PDF · compartir","📄 Rapport PDF · partager"],
@@ -4414,6 +4434,30 @@ const FUND_COLS={
 };
 // ---- side-out / break-point e bilancio punti (escluse le correzioni manuali) ----
 const isCorr=isMeta; // correzioni e cambi non sono scambi
+// ---- distribuzione attacco per rotazione: a chi va la palla in ogni rotazione (dal ruolo di chi attacca) ----
+// gruppi: schiacciatori (posto 4 / pipe), centrali, opposto, altri (palleggiatore, universale, ruolo mancante)
+const ATK_GROUPS=['schiacciatore','centrale','opposto','altri'];
+function atkGroupOf(p){const r=String(p?.role||'').toLowerCase();return ATK_GROUPS.includes(r)?r:'altri';}
+function atkGroupLabel(g){return g==='altri'?t('arot.others'):roleLabel(g.charAt(0).toUpperCase()+g.slice(1));}
+function atkGroupColor(g){return g==='altri'?'#a0a6b0':ROLE_COLOR[g];}
+// closing = scout LIVE con solo attacchi che chiudono lo scambio → si mostra il saldo, non l'Eff%
+function attackByRotation(acts,closing){
+  const at=acts.filter(a=>!a.generic&&a.fund==='attacco'&&a.rotation>=1&&a.rotation<=6);
+  const val=l=>{const c=countOutcomes(l),net=c['#']-c['=']-c['/'];return closing?net:pct(net,l.length);}; // stessa formula di fundMetrics, calcolata sul gruppo
+  const rows=[];
+  for(let z=1;z<=6;z++){
+    const ra=at.filter(a=>a.rotation===z);if(!ra.length)continue;
+    const pOf=a=>S.players.find(p=>p.id===a.playerId);
+    const groups=ATK_GROUPS.map(g=>{const l=ra.filter(a=>atkGroupOf(pOf(a))===g);return {g,n:l.length,share:pct(l.length,ra.length),v:l.length?val(l):null};}).filter(x=>x.n);
+    const byP={};for(const a of ra){(byP[a.playerId]=byP[a.playerId]||[]).push(a);}
+    const players=Object.entries(byP).map(([id,l])=>{const p=S.players.find(x=>x.id===id);return {p,n:l.length,share:pct(l.length,ra.length),v:val(l)};}).sort((a,b)=>b.n-a.n);
+    const top=groups.reduce((m,x)=>x.n>m.n?x:m,groups[0]);
+    // prevedibile: con almeno 6 attacchi, un solo gruppo prende il 70% o più delle palle
+    rows.push({z,n:ra.length,groups,players,predictable:ra.length>=6&&top.share>=70,top});
+  }
+  return rows;
+}
+const fmtAtkVal=(v,closing)=>v==null?'–':closing?(v>0?'+':'')+v:fmtPct(v,true);
 // K1 = scambi in cui riceviamo (side-out), K2 = scambi in cui battiamo (break-point)
 function phaseStats(acts){
   const r=acts.filter(a=>!isCorr(a)&&actionPoint(a));
@@ -4494,7 +4538,7 @@ async function loadStatData(matchId){
 function kpi(v,l,color){return `<div class="kpi"><div class="v" style="${color?'color:'+color:''}">${v}</div><div class="l">${l}</div></div>`;}
 
 async function computeStats(){
-  if(!S.currentTeam){$('#teamKpis').innerHTML='';$('#fundStatsBox').innerHTML='';$('#pxfBox').innerHTML='';$('#playerStatsBox').innerHTML=`<div class="empty">${t('ctx.noTeam')}</div>`;$('#rotStatsBox').innerHTML='';$('#callStatsBox').innerHTML='';$('#setStatsWrap').classList.add('hidden');$('#playerSetWrap').classList.add('hidden');return;}
+  if(!S.currentTeam){$('#teamKpis').innerHTML='';$('#fundStatsBox').innerHTML='';$('#pxfBox').innerHTML='';$('#playerStatsBox').innerHTML=`<div class="empty">${t('ctx.noTeam')}</div>`;$('#rotStatsBox').innerHTML='';$('#atkRotBox').innerHTML='';$('#callStatsBox').innerHTML='';$('#setStatsWrap').classList.add('hidden');$('#playerSetWrap').classList.add('hidden');return;}
   const seq=++statSeq; // B15: scarta i risultati di richieste superate
   const matchId=$('#statMatch').value;
   const {matches,acts}=await loadStatData(matchId);
@@ -4635,6 +4679,21 @@ async function computeStats(){
       <td style="font-weight:800;color:${r.diff>=0?'var(--good)':'var(--bad)'}">${r.diff>0?'+':''}${r.diff}</td>
       <td>${fmtPct(r.posP)}</td><td style="color:${effColor(r.atkEff)}">${fmtPct(r.atkEff,true)}</td><td>${fmtPct(r.so)}</td><td>${fmtPct(r.bp)}</td></tr>`).join('')}</tbody></table>`
     :`<div class="empty" style="padding:20px">${t('rot.empty')}</div>`;
+
+  // ---- distribuzione attacco per rotazione (squadra, indipendente dai filtri giocatore/fondamentale) ----
+  const atkAll=allSkill.filter(a=>a.fund==='attacco');
+  const aClosing=fundMetrics('attacco',atkAll,0).closingOnly;
+  const aRows=attackByRotation(acts,aClosing);
+  const vLbl=aClosing?colLbl('Saldo'):'Eff%';
+  $('#atkRotBox').innerHTML=aRows.length?
+    `<div style="font-size:12.5px;color:var(--mut);margin-bottom:4px">${t('arot.hint',{v:vLbl})}</div>`+aRows.map(r=>`<button type="button" class="arot" aria-expanded="false">
+      <div class="hd"><span><b>P${r.z}</b>${r.predictable?`<span class="warn">${t('arot.pred')}</span>`:''}</span><small>${t('arot.n',{n:r.n})}</small></div>
+      <div class="bar">${r.groups.map(x=>`<i style="width:${x.share}%;background:${atkGroupColor(x.g)}"></i>`).join('')}</div>
+      <div class="lg">${r.groups.map(x=>`<span><i style="background:${atkGroupColor(x.g)}"></i>${esc(atkGroupLabel(x.g))} <b>${x.share}%</b> <small style="color:${effColor(x.v)}">${vLbl} ${fmtAtkVal(x.v,aClosing)}</small></span>`).join('')}</div>
+      <div class="det">${r.players.map(x=>`#${x.p?x.p.number:'?'} ${esc(x.p?shortName(x.p):'?')} · ${x.n} (${x.share}%) · ${vLbl} ${fmtAtkVal(x.v,aClosing)}`).join('<br>')}</div>
+    </button>`).join('')
+    :`<div class="empty" style="padding:20px">${t('arot.empty')}</div>`;
+  $('#atkRotBox').querySelectorAll('.arot').forEach(b=>b.onclick=()=>{const o=b.classList.toggle('open');b.setAttribute('aria-expanded',o);});
 
   // ---- distribuzione alzate (solo se filtro = alzata) ----
   const showCall=statFund==='alzata';
@@ -4789,6 +4848,9 @@ async function buildReportHtml(matchId){
   const rot=[];for(let z=1;z<=6;z++){const ra=acts.filter(a=>a.rotation===z);if(!ra.length)continue;
     const w=ra.filter(a=>actionPoint(a)==='us').length,l=ra.filter(a=>actionPoint(a)==='opp').length,ph=phaseStats(ra);
     rot.push(`<tr><td>P${z}</td><td>${w}</td><td>${l}</td><td><b>${w-l>0?'+':''}${w-l}</b></td><td>${fmtSBn(ph.so)}</td><td>${fmtSBn(ph.bp)}</td></tr>`);}
+  // distribuzione attacco per rotazione
+  const aRot=attackByRotation(acts,ATK_CLOSING),aV=ATK_CLOSING?colLbl('Saldo'):'Eff%';
+  const aRotHtml=aRot.length?`<h2>${t('st.atkRot')}</h2><table><thead><tr><th>Rot.</th><th>${t('arot.att')}</th>${ATK_GROUPS.map(g=>`<th>${e(atkGroupLabel(g))}</th>`).join('')}</tr></thead><tbody>${aRot.map(r=>`<tr><td>P${r.z}${r.predictable?' ⚠':''}</td><td>${r.n}</td>${ATK_GROUPS.map(g=>{const x=r.groups.find(y=>y.g===g);return `<td>${x?`<b>${x.share}%</b> <small>${aV} ${fmtAtkVal(x.v,ATK_CLOSING)}</small>`:''}</td>`;}).join('')}</tr>`).join('')}</tbody></table><div class="legend">${t('arot.legend')}</div>`:'';
   // bilancio punti
   const balList=(l,tot)=>l.filter(x=>x[1]).map(([lbl,n])=>`<tr><td class="l">${lbl}</td><td><b>${n}</b></td><td>${pct(n,tot)}%</td></tr>`).join('')||'<tr><td colspan="3">—</td></tr>';
   const balHtml=(BAL.W||BAL.L)?`<h2>${t('rep.balance')}</h2><div class="two">
@@ -4825,6 +4887,7 @@ ${fundTable?`<table><thead><tr><th>${t('st.fund')}</th><th>Tot</th><th>#</th><th
 ${setRows.length?`<table><thead><tr>${single?'':`<th>${t('st.match')}</th>`}<th>Set</th><th>${t('ss.score')}</th><th>Side-out</th><th>Break</th><th>Ace</th><th>${t('ss.srvErr')}</th><th>${t('rep.atkPoint')}</th><th>Kill%</th><th>${t('ss.recPos')}</th><th>${t('rep.blkPt')}</th>${HAS_DIFESA?`<th>${t('ss.dig')}</th>`:''}<th>${t('rep.oppErr')}</th><th>${t('ss.ourErr')}</th></tr></thead><tbody>${setRows.join('')}</tbody></table>`:'<p>—</p>'}
 ${setDetail?`<h2>${t('rep.setDetail')}</h2><div class="setgrid">${setDetail}</div>`:''}
 <h2>${t('rep.rotations')}</h2>${rot.length?`<table><thead><tr><th>Rot.</th><th>${colLbl('Punti')}</th><th>${t('rot.lost')}</th><th>${colLbl('Saldo')}</th><th>Side-out</th><th>Break</th></tr></thead><tbody>${rot.join('')}</tbody></table>`:`<p>${t('rep.noLineup')}</p>`}
+${aRotHtml}
 <h2>${t('rep.legend')}</h2><div class="legend">${t('rep.legend1')}
 ${ATK_CLOSING?t('rep.legendLive'):''} ${t('rep.legend2')}${HAS_DIFESA?' · '+t('rep.legendDig'):''} · ${t('rep.legend3')}
 </div>
@@ -5302,14 +5365,14 @@ if('serviceWorker' in navigator){
 // =========================================================
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
-<ul><li><b>↶ più chiaro:</b> annullando l'ultima azione il punteggio scende subito; con <b>Annulla</b> torna com'era.</li>
+<ul><li><b>🏐 Distribuzione attacco per rotazione:</b> in Stat, sotto «Per rotazione», vedi per P1–P6 a chi va la palla (schiacciatori, centrali, opposto) e con che rendimento. Se un solo ruolo prende il 70% o più delle palle compare <b>PREVEDIBILE</b>. Tocca una riga per vedere i singoli giocatori. È anche nel report PDF.</li>
+<li><b>↶ più chiaro:</b> annullando l'ultima azione il punteggio scende subito; con <b>Annulla</b> torna com'era.</li>
 <li><b>Fine partita:</b> nel riquadro «Partita finita» ci sono anche <b>📸 Card storia</b> e <b>📤 Invia partita</b>, senza tornare alla schermata Partita.</li>
 <li><b>🗑 Elimina la prova</b> ora si trova anche quando stai usando la tua squadra: sotto «Le tue squadre», accanto ad «Apri la partita di prova».</li>
 <li><b>👓 Più leggibile in palestra:</b> scritte piccole più grandi, grigi più chiari e, nel tema chiaro, arancione più scuro. Il registro azioni dello Scout ha righe più basse (ne vedi di più senza scorrere), con tempo e ✕ sempre a destra. Sotto il logo compare <b>SCOUTING DEMO</b> finché non attivi la licenza.</li>
 <li><b>🧩 Formazione dal primo set:</b> toccando <b>Inizia lo scouting</b> l'app chiede subito formazione e chi batte anche nel set 1, così rotazioni, side-out e break-point sono completi. Il formato della nuova partita riprende quello dell'ultima; pulsanti ✕ del registro e filtri di Stat più grandi.</li>
 <li><b>📤 Invia partita / 📥 Apri una partita ricevuta:</b> fai lo scout dal tablet e analizzi dal telefono o dal portatile. A partita finita tocca <b>Invia partita</b> e mandala su WhatsApp; sull'altro dispositivo, in Partita, tocca <b>Apri una partita ricevuta</b>. Su Android con l'app installata basta Condividi → <b>VBScout</b> direttamente da WhatsApp.</li>
 <li><b>📸 Card per le storie:</b> a partita finita, nella schermata Partita tocca <b>Card storia</b>: un'immagine verticale con risultato, parziali, 4 numeri chiave e migliori realizzatori, pronta per le storie di Instagram o WhatsApp.</li>
-<li><b>📋 Rosa veloce:</b> in Rosa tocca <b>Incolla la lista dei giocatori</b> e scrivi una riga per giocatore (es. <i>7 Rossi P</i>). Il nome ora è facoltativo, e toccando un giocatore ne cambi nome e ruolo.</li>
 </ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
 <p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati di squadre, giocatori e partite restano solo sul tuo telefono: non vengono mai caricati su un server.</p>
@@ -5415,6 +5478,7 @@ const GUIDE=[
 <li><b>Kill%</b>: attacchi punto sul totale (solo scout da video).</li>
 <li><b>Bilancio punti</b>: da dove arrivano i punti fatti e persi (ace, attacco, muro, errori…).</li>
 <li><b>Per rotazione</b> (P1–P6 = zona del palleggiatore): in quale rotazione fate o perdete punti.</li>
+<li><b>Distribuzione attacco per rotazione</b>: per ogni rotazione, quanta parte degli attacchi va a schiacciatori, centrali, opposto e altri, con il rendimento di ciascuno (Eff%, oppure il saldo punti − errori − murati se nello scout live segni solo gli attacchi che chiudono lo scambio). Si calcola dal <b>ruolo</b> di chi attacca, quindi i ruoli in Rosa devono essere giusti. Esempio: se in P5 vedi «Schiacciatore 75% · PREVEDIBILE» con saldo negativo, nel set dopo prova a cercare di più centrale e opposto.</li>
 <li><b>Giocatore × Fondamentale</b>: tocca una cella per filtrare su quel giocatore e fondamentale.</li></ul>`},
 {id:'map',ic:'🗺️',t:'Mappe',h:`
 <ul><li><b>Ricezione</b>: dove cade la battuta avversaria, con la densità per zona.</li>
