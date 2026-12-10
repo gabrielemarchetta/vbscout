@@ -493,7 +493,7 @@ video{width:100%;border-radius:14px;background:#000;display:block}
 
   <div class="sec-title" data-i18n="match.archive">Archivio partite</div>
   <div id="matchArchive"></div>
-  <button class="btn gho full" id="importMatchBtn" style="margin-top:8px" data-i18n="imp.btn">📥 Apri una partita ricevuta (file .json)</button>
+  <button class="btn gho full" id="importMatchBtn" style="margin-top:8px" data-i18n="imp.btn">📥 Apri una partita ricevuta (.json o .txt)</button>
   <div id="licBox"></div>
 </section>
 
@@ -1584,6 +1584,7 @@ const I18N={
 'pdf.ready':["PDF pronto","PDF ready","PDF fertig","PDF listo","PDF prêt"],
 'pdf.share':["Condividi (WhatsApp, mail…)","Share (WhatsApp, email…)","Teilen (WhatsApp, E-Mail…)","Compartir (WhatsApp, correo…)","Partager (WhatsApp, e-mail…)"],
 'pdf.download':["Scarica PDF","Download PDF","PDF herunterladen","Descargar PDF","Télécharger le PDF"],
+'share.fallback':["Questo telefono non ha permesso la condivisione diretta: ho salvato il file nei Download. Per mandarlo: WhatsApp → 📎 → Documento → scegli il file.","This phone did not allow direct sharing: the file has been saved to Downloads. To send it: WhatsApp → 📎 → Document → pick the file.","Dieses Telefon erlaubt das direkte Teilen nicht: Die Datei wurde unter Downloads gespeichert. Zum Senden: WhatsApp → 📎 → Dokument → Datei wählen.","Este teléfono no permitió compartir directamente: el archivo se guardó en Descargas. Para enviarlo: WhatsApp → 📎 → Documento → elige el archivo.","Ce téléphone n'a pas permis le partage direct : le fichier a été enregistré dans Téléchargements. Pour l'envoyer : WhatsApp → 📎 → Document → choisis le fichier."],
 'pdf.shareFail':["Condivisione non riuscita: usa Scarica","Sharing failed: use Download","Teilen fehlgeschlagen: Herunterladen nutzen","No se pudo compartir: usa Descargar","Partage impossible : utilise Télécharger"],
 'pdf.downloaded':["PDF scaricato","PDF downloaded","PDF heruntergeladen","PDF descargado","PDF téléchargé"],
 'pdf.error':["Errore nella creazione del PDF","Error creating the PDF","Fehler beim Erstellen des PDF","Error al crear el PDF","Erreur lors de la création du PDF"],
@@ -1592,7 +1593,7 @@ const I18N={
 'imp.msg':["I dati del file verranno uniti a quelli attuali (i record con lo stesso ID vengono sovrascritti).","The file data will be merged with the current data (records with the same ID are overwritten).","Die Daten der Datei werden mit den aktuellen zusammengeführt (Einträge mit gleicher ID werden überschrieben).","Los datos del archivo se unirán a los actuales (los registros con el mismo ID se sobrescriben).","Les données du fichier seront fusionnées avec les données actuelles (les enregistrements de même ID sont écrasés)."],
 'imp.ok':["Ripristina","Restore","Wiederherstellen","Restaurar","Restaurer"],
 'exp.send':["📤 Invia partita","📤 Send match","📤 Spiel senden","📤 Enviar partido","📤 Envoyer le match"],
-'imp.btn':["📥 Apri una partita ricevuta (file .json)","📥 Open a received match (.json file)","📥 Empfangenes Spiel öffnen (.json-Datei)","📥 Abrir un partido recibido (archivo .json)","📥 Ouvrir un match reçu (fichier .json)"],
+'imp.btn':["📥 Apri una partita ricevuta (.json o .txt)","📥 Open a received match (.json or .txt)","📥 Empfangenes Spiel öffnen (.json oder .txt)","📥 Abrir un partido recibido (.json o .txt)","📥 Ouvrir un match reçu (.json ou .txt)"],
 'exp.btn':["📤 Esporta questa partita","📤 Export this match","📤 Dieses Spiel exportieren","📤 Exportar este partido","📤 Exporter ce match"],
 'exp.ready':["File della partita pronto","Match file ready","Spieldatei bereit","Archivo del partido listo","Fichier du match prêt"],
 'exp.hint':["Contiene solo questa partita, con squadra, giocatori e azioni. Sull'altro dispositivo (telefono, tablet, portatile) apri VBScout → Partita → «📥 Apri una partita ricevuta» e scegli il file: le altre partite non vengono toccate.","Contains only this match, with team, players and actions. On the other device (phone, tablet, laptop) open VBScout → Match → “📥 Open a received match” and pick the file: other matches are not touched.","Enthält nur dieses Spiel mit Team, Spielern und Aktionen. Auf dem anderen Gerät VBScout → Spiel → „📥 Empfangenes Spiel öffnen“ und die Datei wählen: andere Spiele bleiben unverändert.","Contiene solo este partido, con equipo, jugadores y acciones. En el otro dispositivo abre VBScout → Partido → «📥 Abrir un partido recibido» y elige el archivo: los demás partidos no se tocan.","Contient seulement ce match, avec équipe, joueurs et actions. Sur l'autre appareil, ouvre VBScout → Match → « 📥 Ouvrir un match reçu » et choisis le fichier : les autres matchs ne sont pas touchés."],
@@ -4374,9 +4375,9 @@ async function exportClips(){
   const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
   modal(`<h2 style="margin:0 0 6px;font-size:22px">🎬 ${t('clip.ready')}</h2>
     <p style="color:var(--mut);margin:0 0 14px;font-size:13px;word-break:break-all">${esc(name)} · ${Math.max(1,Math.round(blob.size/1048576))} MB</p>
-    ${canShare?`<button class="btn pri full" id="crShare">${t('exp.share')}</button>`:''}
+    ${SHARE_FAIL_BOX}${canShare?`<button class="btn pri full" id="crShare">${t('exp.share')}</button>`:''}
     <button class="btn ${canShare?'gho':'pri'} full" id="crSave" style="margin-top:8px">${t('exp.download')}</button>`);
-  if(canShare)$('#crShare').onclick=async()=>{try{await navigator.share({files:[file],title:name});closeModal();}catch(err){if(err&&err.name!=='AbortError')toast(t('pdf.shareFail'));}};
+  if(canShare)$('#crShare').onclick=e=>shareSafe(e.currentTarget,{files:[file],title:name},()=>download(blob,name,type));
   $('#crSave').onclick=()=>{const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);closeModal();};
 }
 $('#clipExport').onclick=()=>exportClips();
@@ -5207,9 +5208,9 @@ async function sharePdf(id){
     // la condivisione richiede un nuovo tocco (il browser non la permette dopo un'attesa)
     modal(`<h2 style="margin:0 0 6px;font-size:22px">📄 ${t('pdf.ready')}</h2>
       <p style="color:var(--mut);margin:0 0 14px;font-size:13px">${esc(name)} · ${kb} KB</p>
-      ${canShare?`<button class="btn pri full" id="pdfShare">📤 ${t('pdf.share')}</button>`:''}
+      ${SHARE_FAIL_BOX}${canShare?`<button class="btn pri full" id="pdfShare">📤 ${t('pdf.share')}</button>`:''}
       <button class="btn ${canShare?'gho':'pri'} full" id="pdfSave" style="margin-top:8px">⬇ ${t('pdf.download')}</button>`);
-    if(canShare)$('#pdfShare').onclick=async()=>{try{await navigator.share({files:[file],title:name.replace(/\.pdf$/,'')});closeModal();}catch(err){if(err&&err.name!=='AbortError')toast(t('pdf.shareFail'));}};
+    if(canShare)$('#pdfShare').onclick=e=>shareSafe(e.currentTarget,{files:[file],title:name.replace(/\.pdf$/,'')},()=>download(blob,name,'application/pdf'));
     $('#pdfSave').onclick=()=>{download(blob,name,'application/pdf');closeModal();toast(t('pdf.downloaded'));};
   }catch(err){console.error(err);toast(t('pdf.error'));}
   finally{_pdfBusy=false;}
@@ -5294,9 +5295,9 @@ async function shareStoryCard(matchId){
     modal(`<h2 style="margin:0 0 10px;font-size:22px">📸 ${t('card.ready')}</h2>
       <img src="${url}" alt="" style="display:block;width:46%;max-width:220px;margin:0 auto 12px;border-radius:12px;border:1px solid var(--line2)">
       <p style="color:var(--mut);margin:0 0 12px;font-size:13px;line-height:1.4;text-align:center">${t('card.hint')}</p>
-      ${canShare?`<button class="btn pri full" id="cardShare">📤 ${t('card.share')}</button>`:''}
+      ${SHARE_FAIL_BOX}${canShare?`<button class="btn pri full" id="cardShare">📤 ${t('card.share')}</button>`:''}
       <button class="btn ${canShare?'gho':'pri'} full" id="cardSave" style="margin-top:8px">⬇ ${t('card.save')}</button>`,()=>URL.revokeObjectURL(url));
-    if(canShare)$('#cardShare').onclick=async()=>{try{await navigator.share({files:[file]});closeModal();}catch(err){if(err&&err.name!=='AbortError')toast(t('pdf.shareFail'));}};
+    if(canShare)$('#cardShare').onclick=e=>shareSafe(e.currentTarget,{files:[file]},()=>download(blob,name,'image/png'));
     $('#cardSave').onclick=()=>{download(blob,name,'image/png');closeModal();toast(t('pdf.downloaded'));};
   }catch(err){console.error(err);toast(t('card.err'));}
   finally{_cardBusy=false;}
@@ -5374,17 +5375,36 @@ async function exportMatch(m){
     actions:await getByIndex('actions','match',m.id)};
   const name=('vbscout-partita-'+[team?.name||'',('vs '+m.opponent),m.date||''].join('_')).replace(/[\\/:*?"<>|]+/g,'_').replace(/\s+/g,'-')+'.json';
   const json=JSON.stringify(data,null,2);
-  const file=new File([json],name,{type:'application/json'});
+  // per condividere usa .txt: Chrome su Android rifiuta i .json (il pulsante c'era ma non partiva niente).
+  // L'import accetta anche i .txt; il pulsante Scarica continua a salvare il .json.
+  const file=new File([json],name.replace(/\.json$/,'.txt'),{type:'text/plain'});
   const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
   // la condivisione richiede un tocco diretto: per questo un riquadro con i pulsanti
   modal(`<h2 style="margin:0 0 6px;font-size:22px">📤 ${t('exp.ready')}</h2>
     <p style="color:var(--mut);margin:0 0 6px;font-size:13px;word-break:break-all">${esc(name)} · ${Math.max(1,Math.round(json.length/1024))} KB</p>
     <p style="color:var(--mut2);margin:0 0 14px;font-size:12px;line-height:1.4">${t('exp.hint')}</p>
-    ${canShare?`<button class="btn pri full" id="expShare">${t('exp.share')}</button>`:''}
+    ${SHARE_FAIL_BOX}${canShare?`<button class="btn pri full" id="expShare">${t('exp.share')}</button>`:''}
     <button class="btn ${canShare?'gho':'pri'} full" id="expSave" style="margin-top:8px">${t('exp.download')}</button>`);
-  if(canShare)$('#expShare').onclick=async()=>{try{await navigator.share({files:[file],title:name.replace(/\.json$/,'')});closeModal();}catch(err){if(err&&err.name!=='AbortError')toast(t('pdf.shareFail'));}};
+  if(canShare)$('#expShare').onclick=e=>shareSafe(e.currentTarget,{files:[file],title:name.replace(/\.json$/,'')},()=>download(json,name,'application/json'));
   $('#expSave').onclick=()=>{download(json,name,'application/json');closeModal();};
 }
+// Condividi con rete di sicurezza: alcuni telefoni mostrano Condividi ma poi rifiutano il file
+// (es. Chrome Android con i .json). In quel caso salva il file e lo spiega nel riquadro, senza chiuderlo.
+async function shareSafe(btn,data,save){
+  if(btn._busy)return;btn._busy=true;btn.disabled=true;
+  const unlock=setTimeout(()=>{btn._busy=false;btn.disabled=false;},4000); // se il foglio di condivisione non risponde
+  try{await navigator.share(data);clearTimeout(unlock);closeModal();}
+  catch(err){
+    clearTimeout(unlock);btn._busy=false;btn.disabled=false;
+    if(err&&err.name==='AbortError')return; // annullato dall'utente: resta tutto com'è
+    console.warn('Condivisione non riuscita:',err&&err.name);
+    try{save();}catch(_){}
+    const box=btn.parentNode&&btn.parentNode.querySelector('.shareFail');
+    if(box){box.textContent=t('share.fallback');box.classList.remove('hidden');}else toast(t('pdf.shareFail'));
+    btn.remove();
+  }
+}
+const SHARE_FAIL_BOX='<p class="shareFail hidden" role="status" style="margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#fff3c4;color:#3a2a00;font-size:14px;line-height:1.4;font-weight:600"></p>';
 function download(content,name,type){
   const b=new Blob([content],{type});const u=URL.createObjectURL(b);
   const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
@@ -5429,14 +5449,14 @@ if('serviceWorker' in navigator){
 // =========================================================
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
-<ul><li><b>🔢 Numero e ruolo modificabili:</b> in Rosa tocca un giocatore per cambiare anche il <b>numero di maglia</b>; le azioni già segnate restano sue. E se un giocatore oggi fa l'opposto invece dello schiacciatore, nella <b>Formazione</b> apri <b>👕 Ruoli in questa partita</b>: cambia solo per quella partita, la Rosa e le statistiche delle altre partite restano giuste.</li>
+<ul><li><b>📤 Condividi più sicuro:</b> «Invia partita» ora manda il file come <b>.txt</b>, che anche Chrome su Android accetta (prima il pulsante Condividi non faceva niente). Se un telefono rifiuta comunque la condivisione, l'app <b>salva il file nei Download</b> e ti dice come mandarlo da WhatsApp (📎 → Documento). Vale anche per PDF, card e clip.</li>
+<li><b>🔢 Numero e ruolo modificabili:</b> in Rosa tocca un giocatore per cambiare anche il <b>numero di maglia</b>; le azioni già segnate restano sue. E se un giocatore oggi fa l'opposto invece dello schiacciatore, nella <b>Formazione</b> apri <b>👕 Ruoli in questa partita</b>: cambia solo per quella partita, la Rosa e le statistiche delle altre partite restano giuste.</li>
 <li><b>🏐 Distribuzione attacco per rotazione:</b> in Stat, sotto «Per rotazione», vedi per P1–P6 a chi va la palla (schiacciatori, centrali, opposto) e con che rendimento. Se un solo ruolo prende il 70% o più delle palle compare <b>PREVEDIBILE</b>. Tocca una riga per vedere i singoli giocatori. È anche nel report PDF.</li>
 <li><b>↶ più chiaro:</b> annullando l'ultima azione il punteggio scende subito; con <b>Annulla</b> torna com'era.</li>
 <li><b>Fine partita:</b> nel riquadro «Partita finita» ci sono anche <b>📸 Card storia</b> e <b>📤 Invia partita</b>, senza tornare alla schermata Partita.</li>
 <li><b>🗑 Elimina la prova</b> ora si trova anche quando stai usando la tua squadra: sotto «Le tue squadre», accanto ad «Apri la partita di prova».</li>
 <li><b>👓 Più leggibile in palestra:</b> scritte piccole più grandi, grigi più chiari e, nel tema chiaro, arancione più scuro. Il registro azioni dello Scout ha righe più basse (ne vedi di più senza scorrere), con tempo e ✕ sempre a destra. Sotto il logo compare <b>SCOUTING DEMO</b> finché non attivi la licenza.</li>
 <li><b>🧩 Formazione dal primo set:</b> toccando <b>Inizia lo scouting</b> l'app chiede subito formazione e chi batte anche nel set 1, così rotazioni, side-out e break-point sono completi. Il formato della nuova partita riprende quello dell'ultima; pulsanti ✕ del registro e filtri di Stat più grandi.</li>
-<li><b>📤 Invia partita / 📥 Apri una partita ricevuta:</b> fai lo scout dal tablet e analizzi dal telefono o dal portatile. A partita finita tocca <b>Invia partita</b> e mandala su WhatsApp; sull'altro dispositivo, in Partita, tocca <b>Apri una partita ricevuta</b>. Su Android con l'app installata basta Condividi → <b>VBScout</b> direttamente da WhatsApp.</li>
 </ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
 <p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati di squadre, giocatori e partite restano solo sul tuo telefono: non vengono mai caricati su un server.</p>
@@ -5555,7 +5575,7 @@ const GUIDE=[
 <ul><li><b>Report PDF</b>: da Partita (pulsante Report PDF) oppure da Stat → Dati. Funziona anche offline e si condivide su WhatsApp o email. In fondo a ogni pagina ci sono il numero di pagina e il link a VBScout.</li>
 <li><b>📸 Card storia</b> (Partita, a partita finita): immagine verticale 9:16 con risultato, parziali, ricezione positiva, attacco, ace, muri e i 3 migliori realizzatori. Tocca <b>Condividi</b> e scegli Instagram o WhatsApp, oppure <b>Salva immagine</b>. Funziona anche offline.</li>
 <li><b>📤 Invia partita</b> (Partita, a partita finita; oppure Partita → ✎ → Esporta questa partita): crea un file con la sola partita, con squadra, giocatori e azioni. Serve per passarla <b>da un tuo dispositivo all'altro</b> (scout dal tablet, analisi dal telefono o dal portatile) o per mandarla a un altro allenatore. Condividila su WhatsApp (anche a te stesso), email o Drive.</li>
-<li><b>📥 Apri una partita ricevuta</b> (Partita, sotto l'archivio): scegli il file .json ricevuto e la partita si aggiunge e si apre subito; le altre partite restano come sono. Se la stessa partita c'è già, viene aggiornata con la versione del file.</li>
+<li><b>📥 Apri una partita ricevuta</b> (Partita, sotto l'archivio): scegli il file ricevuto (.json o .txt) e la partita si aggiunge e si apre subito; le altre partite restano come sono. Se la stessa partita c'è già, viene aggiornata con la versione del file.</li>
 <li><b>Ancora più veloce, Android con l'app installata:</b> in WhatsApp tieni premuto il file della partita → <b>Condividi</b> (↗) → <b>VBScout</b>. L'app si apre e ti chiede solo di confermare.</li>
 <li><b>Sul computer con l'app installata</b> (Chrome o Edge): doppio clic sul file .json e scegli VBScout.</li>
 <li>Stat → Dati offre anche il report <b>HTML</b> stampabile e l'export <b>CSV</b> (per Excel).</li></ul>`},
@@ -5572,7 +5592,8 @@ const GUIDE=[
 <li>La licenza vale su <b>un dispositivo</b>. Per spostarla: account → <b>Usa la licenza su questo dispositivo</b> (al massimo una volta ogni 7 giorni). Squadre e partite si spostano con Backup e Ripristina.</li>
 <li><b>Offline</b> la licenza resta valida 14 giorni: poi basta collegarsi a internet un attimo.</li></ul>`},
 {id:'faq',ic:'❓',t:'Problemi frequenti',h:`
-<ul><li><b>Ho cambiato il ruolo in Rosa ma una partita già giocata mostra ancora quello vecchio</b>: è voluto, così le statistiche passate non cambiano. Se in quella partita il ruolo era sbagliato, aprila, vai in Formazione (⋯ → Formazione) e cambialo in <b>👕 Ruoli in questa partita</b>.</li>
+<ul><li><b>Tocco «Condividi» e non succede niente / compare il riquadro giallo</b>: il telefono non ha permesso la condivisione diretta. Il file è già nei <b>Download</b>: in WhatsApp tocca 📎 → <b>Documento</b> e sceglilo. Sull'altro dispositivo aprilo con «📥 Apri una partita ricevuta» (va bene sia .json sia .txt).</li>
+<li><b>Ho cambiato il ruolo in Rosa ma una partita già giocata mostra ancora quello vecchio</b>: è voluto, così le statistiche passate non cambiano. Se in quella partita il ruolo era sbagliato, aprila, vai in Formazione (⋯ → Formazione) e cambialo in <b>👕 Ruoli in questa partita</b>.</li>
 <li><b>Non trovo più il pulsante «+ Nuova squadra» / dice che nella demo c'è una sola squadra</b>: la squadra di prova (🧪) non conta. Se vedi ancora il limite, hai già creato la tua squadra: la demo ne permette una.</li>
 <li><b>Nel LIVE non trovo Cambio o Formazione</b>: il cambio è <b>🔄</b> accanto alla panchina; tutto il resto con <b>⋯</b> nella barra in alto (con <b>▴</b> la richiudi).</li>
 <li><b>Dove sono i comandi del video (velocità, auto-pausa, YouTube…)?</b> Tocca <b>⚙</b> nella riga sotto al video.</li>
