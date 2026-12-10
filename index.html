@@ -340,10 +340,10 @@ body:not(.scout-split) #v-scout.video-on #vid,body:not(.scout-split) #v-scout.vi
 /* ---------- stats ---------- */
 .statbar{height:9px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:5px}
 .statbar i{display:block;height:100%;border-radius:5px}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .kpi{background:var(--card2);border:1px solid var(--line2);border-radius:13px;padding:12px}
 .kpi .v{font-family:'Saira Condensed';font-size:28px;font-weight:800;line-height:1}
-.kpi .l{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);font-weight:700;margin-top:2px}
+.kpi .l{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);font-weight:700;margin-top:2px;overflow-wrap:break-word;hyphens:auto}
 .fundrow{margin-bottom:12px}.fundrow:last-child{margin-bottom:0}
 .fundhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.fundhead span{font-size:12px;color:var(--mut)}
 .pxftab td.pxf{cursor:pointer;text-align:center}
@@ -3174,9 +3174,13 @@ function showMatchEnd(m){
     <p style="color:var(--mut);margin:0 0 6px;font-size:14px">vs ${esc(m.opponent)} · ${esc(sets)}</p>
     <p style="color:var(--mut);margin:0 0 16px;font-size:13px;line-height:1.4">${t('end.matchMsg')}</p>
     <button class="btn pri full" id="endPdf">${t('st.pdf')}</button>
+    <div class="row" style="gap:8px;margin-top:8px"><button class="btn gho grow" id="endCard">📸 ${t('card.btn')}</button>
+      <button class="btn gho grow" id="endSend">${t('exp.send')}</button></div>
     <button class="btn gho full" id="endBackup" style="margin-top:8px">${t('end.backup')}</button>
     <button class="btn gho full" id="endClose" style="margin-top:8px">${t('c.close')}</button>`);
   $('#endClose').onclick=()=>closeModal();
+  $('#endCard').onclick=()=>{closeModal();shareStoryCard(m.id);};
+  $('#endSend').onclick=()=>{closeModal();exportMatch(m);};
   $('#endBackup').onclick=()=>{closeModal();$('#exportJson').click();};
   $('#endPdf').onclick=()=>{closeModal();sharePdf(m.id);};
 }
@@ -5286,14 +5290,14 @@ if('serviceWorker' in navigator){
 // =========================================================
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
-<ul><li><b>🗑 Elimina la prova</b> ora si trova anche quando stai usando la tua squadra: sotto «Le tue squadre», accanto ad «Apri la partita di prova».</li>
+<ul><li><b>Fine partita:</b> nel riquadro «Partita finita» ci sono anche <b>📸 Card storia</b> e <b>📤 Invia partita</b>, senza tornare alla schermata Partita.</li>
+<li><b>🗑 Elimina la prova</b> ora si trova anche quando stai usando la tua squadra: sotto «Le tue squadre», accanto ad «Apri la partita di prova».</li>
 <li><b>👓 Più leggibile in palestra:</b> scritte piccole più grandi, grigi più chiari e, nel tema chiaro, arancione più scuro. Il registro azioni dello Scout ha righe più basse (ne vedi di più senza scorrere), con tempo e ✕ sempre a destra. Sotto il logo compare <b>SCOUTING DEMO</b> finché non attivi la licenza.</li>
 <li><b>🧩 Formazione dal primo set:</b> toccando <b>Inizia lo scouting</b> l'app chiede subito formazione e chi batte anche nel set 1, così rotazioni, side-out e break-point sono completi. Il formato della nuova partita riprende quello dell'ultima; pulsanti ✕ del registro e filtri di Stat più grandi.</li>
 <li><b>📤 Invia partita / 📥 Apri una partita ricevuta:</b> fai lo scout dal tablet e analizzi dal telefono o dal portatile. A partita finita tocca <b>Invia partita</b> e mandala su WhatsApp; sull'altro dispositivo, in Partita, tocca <b>Apri una partita ricevuta</b>. Su Android con l'app installata basta Condividi → <b>VBScout</b> direttamente da WhatsApp.</li>
 <li><b>📸 Card per le storie:</b> a partita finita, nella schermata Partita tocca <b>Card storia</b>: un'immagine verticale con risultato, parziali, 4 numeri chiave e migliori realizzatori, pronta per le storie di Instagram o WhatsApp.</li>
 <li><b>📋 Rosa veloce:</b> in Rosa tocca <b>Incolla la lista dei giocatori</b> e scrivi una riga per giocatore (es. <i>7 Rossi P</i>). Il nome ora è facoltativo, e toccando un giocatore ne cambi nome e ruolo.</li>
 <li><b>Demo più comoda:</b> 2 partite salvate <b>alla volta</b>. Se ne elimini una (dopo aver salvato PDF o backup) puoi crearne un'altra.</li>
-<li><b>⚠️ Aperta da Instagram o TikTok?</b> Un avviso giallo ti dice di aprirla in Chrome o Safari, così i dati non restano chiusi nel social. Nel browser normale compare l'invito a <b>📲 installarla</b>.</li>
 </ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
 <p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati di squadre, giocatori e partite restano solo sul tuo telefono: non vengono mai caricati su un server.</p>

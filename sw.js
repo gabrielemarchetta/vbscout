@@ -9,7 +9,7 @@
    - Tutti i percorsi sono RELATIVI: funziona in qualunque cartella del repo.
 */
 
-const CACHE_VERSION = 'vbscout-v51';     // <-- incrementa (v2, v3...) ad ogni aggiornamento
+const CACHE_VERSION = 'vbscout-v52';     // <-- incrementa (v2, v3...) ad ogni aggiornamento
 const SHARE_CACHE = 'vbscout-share';     // file ricevuto dal menu Condividi (non va cancellato agli aggiornamenti)
 const APP_SHELL = [
   './',
