@@ -2202,7 +2202,7 @@ function limitSheet(why){
 
 $('#addTeamBtn').onclick=()=>{if(!canNewTeam())return limitSheet(t('lic.oneTeam'));teamSheet();};
 function teamSheet(team){
-  if(team&&team.sample)return toast(t('smp.noEdit')); // la prova si elimina dal riquadro giallo
+  if(team&&team.sample)return deleteSample(); // la prova non si modifica: dal ✎ si può solo eliminare (con conferma)
   const ed=!!team;
   modal(`<h2 style="margin:0 0 14px;font-size:22px">${ed?t('team.edit'):t('team.new')}</h2>
     <label class="fld">${t('team.name')}</label><input class="inp" id="tName" value="${esc(team?.name||'')}" placeholder="${t('team.namePh')}">
@@ -2214,7 +2214,7 @@ function teamSheet(team){
     const obj=team||{id:uid(),createdAt:Date.now()};
     obj.name=name;obj.cat=$('#tCat').value.trim();
     await put('teams',obj);
-    if(!team){S.teams.push(obj);S.currentTeam=obj;gcCount('squadra-creata',true);}else{const i=S.teams.findIndex(t=>t.id===obj.id);S.teams[i]=obj;}
+    if(!team){S.teams.push(obj);S.currentTeam=obj;S.currentMatch=null;gcCount('squadra-creata',true);} // nuova squadra: niente partita di un'altra squadraelse{const i=S.teams.findIndex(t=>t.id===obj.id);S.teams[i]=obj;}
     await saveState();closeModal();renderMatchView();renderCtx();toast(t('team.saved'));
   };
   if(ed)$('#tDel').onclick=async()=>{
@@ -2525,8 +2525,13 @@ function renderMatchView(){
   const nm2=$('#newMatch2');if(nm2)nm2.onclick=()=>matchSheet();
   // partita di prova sempre raggiungibile sotto le squadre (se non è già nel riquadro del primo avvio)
   $('#smpTry').innerHTML=!isSampleTeam(S.currentTeam)&&!document.querySelector('#matchCard [data-smp="try"]')
-    ?`<button class="btn full smpbtn" data-smp="try" style="margin-top:8px">${sampleTeam()?t('smp.open'):t('smp.try')}</button>`:'';
+    ?(sampleTeam()
+      // prova già creata ma non selezionata: si apre o si elimina da qui
+      ?`<div class="row" style="gap:8px;margin-top:8px"><button class="btn smpbtn grow" data-smp="try">${t('smp.open')}</button>
+        <button class="btn gho grow" data-smp="del">${t('smp.del')}</button></div>`
+      :`<button class="btn full smpbtn" data-smp="try" style="margin-top:8px">${t('smp.try')}</button>`):'';
   $$('[data-smp="try"]').forEach(b=>b.onclick=()=>openSample());
+  $$('#smpTry [data-smp="del"]').forEach(b=>b.onclick=()=>deleteSample());
   $('#licBox').innerHTML=licBadgeHtml();
   const ub=$('#unlockBtn');if(ub)ub.onclick=()=>limitSheet(t('lic.using'));
   const bb=$('#buyBtn');if(bb)bb.onclick=()=>{gcCount('acquista-click',true);buySheet();};
@@ -5281,14 +5286,14 @@ if('serviceWorker' in navigator){
 // =========================================================
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
-<ul><li><b>👓 Più leggibile in palestra:</b> scritte piccole più grandi, grigi più chiari e, nel tema chiaro, arancione più scuro. Il registro azioni dello Scout ha righe più basse (ne vedi di più senza scorrere), con tempo e ✕ sempre a destra. Sotto il logo compare <b>SCOUTING DEMO</b> finché non attivi la licenza.</li>
+<ul><li><b>🗑 Elimina la prova</b> ora si trova anche quando stai usando la tua squadra: sotto «Le tue squadre», accanto ad «Apri la partita di prova».</li>
+<li><b>👓 Più leggibile in palestra:</b> scritte piccole più grandi, grigi più chiari e, nel tema chiaro, arancione più scuro. Il registro azioni dello Scout ha righe più basse (ne vedi di più senza scorrere), con tempo e ✕ sempre a destra. Sotto il logo compare <b>SCOUTING DEMO</b> finché non attivi la licenza.</li>
 <li><b>🧩 Formazione dal primo set:</b> toccando <b>Inizia lo scouting</b> l'app chiede subito formazione e chi batte anche nel set 1, così rotazioni, side-out e break-point sono completi. Il formato della nuova partita riprende quello dell'ultima; pulsanti ✕ del registro e filtri di Stat più grandi.</li>
 <li><b>📤 Invia partita / 📥 Apri una partita ricevuta:</b> fai lo scout dal tablet e analizzi dal telefono o dal portatile. A partita finita tocca <b>Invia partita</b> e mandala su WhatsApp; sull'altro dispositivo, in Partita, tocca <b>Apri una partita ricevuta</b>. Su Android con l'app installata basta Condividi → <b>VBScout</b> direttamente da WhatsApp.</li>
 <li><b>📸 Card per le storie:</b> a partita finita, nella schermata Partita tocca <b>Card storia</b>: un'immagine verticale con risultato, parziali, 4 numeri chiave e migliori realizzatori, pronta per le storie di Instagram o WhatsApp.</li>
 <li><b>📋 Rosa veloce:</b> in Rosa tocca <b>Incolla la lista dei giocatori</b> e scrivi una riga per giocatore (es. <i>7 Rossi P</i>). Il nome ora è facoltativo, e toccando un giocatore ne cambi nome e ruolo.</li>
 <li><b>Demo più comoda:</b> 2 partite salvate <b>alla volta</b>. Se ne elimini una (dopo aver salvato PDF o backup) puoi crearne un'altra.</li>
 <li><b>⚠️ Aperta da Instagram o TikTok?</b> Un avviso giallo ti dice di aprirla in Chrome o Safari, così i dati non restano chiusi nel social. Nel browser normale compare l'invito a <b>📲 installarla</b>.</li>
-<li><b>Report PDF:</b> in fondo a ogni pagina c'è il numero di pagina e il link a VBScout.</li>
 </ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
 <p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati di squadre, giocatori e partite restano solo sul tuo telefono: non vengono mai caricati su un server.</p>
@@ -5297,7 +5302,7 @@ const GUIDE=[
 <li><b>iPhone (Safari):</b> pulsante Condividi → <b>Aggiungi alla schermata Home</b>.</li>
 <li><b>L'hai aperta da Instagram, TikTok o Facebook?</b> Sei nel browser interno del social: lì i dati restano chiusi dentro l'app del social e l'installazione non funziona. Tocca <b>Apri in Chrome</b> (Android) oppure ⋯ in alto a destra → <b>Apri nel browser esterno</b> (iPhone).</li></ul>
 <h4>Vuoi prima vedere come funziona?</h4>
-<p>Nella schermata <b>Partita</b> tocca <b>🧪 Guarda una partita di prova</b>: si crea una squadra con una partita già scoutata (dati inventati). Puoi aprire <b>Stat</b>, la <b>Mappa</b> e il <b>report PDF</b> come in una partita vera. Finché la guardi resta in alto il riquadro giallo <b>PARTITA DI PROVA</b>. Non conta nei limiti della demo e non si può rinominare. Quando hai finito tocca <b>🗑 Elimina la prova</b>, oppure <b>+ Crea la tua squadra</b> per iniziare con la tua.</p>
+<p>Nella schermata <b>Partita</b> tocca <b>🧪 Guarda una partita di prova</b>: si crea una squadra con una partita già scoutata (dati inventati). Puoi aprire <b>Stat</b>, la <b>Mappa</b> e il <b>report PDF</b> come in una partita vera. Finché la guardi resta in alto il riquadro giallo <b>PARTITA DI PROVA</b>. Non conta nei limiti della demo e non si può rinominare. Quando hai finito tocca <b>🗑 Elimina la prova</b> (c'è anche sotto «Le tue squadre» quando hai selezionato la tua squadra, e toccando ✎ sulla squadra di prova), oppure <b>+ Crea la tua squadra</b> per iniziare con la tua.</p>
 <h4>Le 3 cose da fare la prima volta</h4>
 <ol><li><b>Crea la squadra</b> (Partita → + Nuova squadra): nome e categoria.</li>
 <li><b>Aggiungi i giocatori</b> (Rosa): numero, cognome (facoltativo) e <b>ruolo</b>. Ne servono almeno 6 più il libero: i ruoli servono per formazione, libero e rotazioni. Per fare prima tocca <b>📋 Incolla la lista dei giocatori</b>: una riga per giocatore con numero, nome e sigla del ruolo (P palleggiatore, O opposto, S schiacciatore, C centrale, L libero, U universale), per esempio <i>7 Rossi P</i>. Puoi incollare la lista copiata dal gruppo WhatsApp. Toccando un giocatore ne cambi nome e ruolo.</li>
@@ -5440,6 +5445,7 @@ const GUIDE=[
 <li><b>Nella demo non posso creare una nuova partita</b>: la demo tiene 2 partite alla volta. Salva PDF o backup, poi elimina una partita (Partita → ✎ → Elimina partita) e potrai crearne un'altra.</li>
 <li><b>Il file della partita ricevuto su WhatsApp risulta grigio o non si apre</b>: salvalo prima nei file del telefono (in WhatsApp apri il file e scegli Salva o Condividi → File), poi in VBScout tocca <b>📥 Apri una partita ricevuta</b> e cercalo in Download. Nella demo puoi tenere 2 partite alla volta: se sono già 2, eliminane una prima di aprirla.</li>
 <li><b>VBScout non compare nel menu Condividi</b>: funziona solo su Android, con l'app installata da Chrome. Dopo un aggiornamento il telefono può metterci fino a un giorno a mostrarla. Intanto usa <b>📥 Apri una partita ricevuta</b>.</li>
+<li><b>Non riesco a cancellare la partita di prova</b>: in Partita, sotto «Le tue squadre», tocca <b>🗑 Elimina la prova</b> (o ✎ sulla squadra di prova). Vengono tolti solo squadra, giocatori e partita di prova.</li>
 <li><b>Il pulsante Card storia non c'è</b>: compare quando la partita è finita (dopo l'ultimo set).</li>
 <li>Per qualsiasi dubbio scrivimi: <a href="mailto:vbscout.coach@gmail.com?subject=VBScout">vbscout.coach@gmail.com</a></li></ul>`}
 ];
