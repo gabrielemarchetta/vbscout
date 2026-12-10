@@ -314,6 +314,14 @@ body:not(.scout-split) #v-scout.video-on #vid,body:not(.scout-split) #v-scout.vi
 .lucell{background:var(--card2);border:1px solid var(--line2);border-radius:11px;padding:8px}
 .lucell .z{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--blue);font-weight:800;margin-bottom:4px}
 .lucell.net{border-color:rgba(255,106,43,.4)}
+.luroles{background:var(--card2);border:1px solid var(--line2);border-radius:11px;padding:4px 10px}
+.luroles summary{min-height:44px;display:flex;align-items:center;gap:6px;font-weight:800;cursor:pointer}
+.luroles summary small{color:var(--acc2);font-weight:800}
+.lurole{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line2)}
+.lurole .lrn{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis}
+.lurole .lrn small{display:block;color:var(--mut2);font-size:12px}
+.lurole select{width:auto;flex:0 0 150px;min-height:44px}
+.lurole.diff .lrn b{color:var(--acc2)}
 .lucell select{width:100%;background:var(--bg2);border:1px solid var(--line2);color:var(--txt);border-radius:8px;padding:8px 6px;font-size:13px}
 /* anteprima formazione (mini-campo 3×2) */
 .lupv{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#c9762e;border:2px solid rgba(255,255,255,.8);border-radius:8px;padding:6px;margin:0 0 12px;position:relative}
@@ -1080,6 +1088,13 @@ const I18N={
 'roster.bulkDone':["✓ {n} giocatori aggiunti","✓ {n} players added","✓ {n} Spieler hinzugefügt","✓ {n} jugadores añadidos","✓ {n} joueurs ajoutés"],
 'roster.save':["Salva modifiche","Save changes","Änderungen speichern","Guardar cambios","Enregistrer"],
 'roster.saved':["✓ Giocatore aggiornato","✓ Player updated","✓ Spieler aktualisiert","✓ Jugador actualizado","✓ Joueur mis à jour"],
+'roster.savedRole':["✓ Aggiornato. Le partite già giocate tengono il ruolo di allora","✓ Updated. Matches already played keep the position they had","✓ Aktualisiert. Bereits gespielte Spiele behalten die damalige Position","✓ Actualizado. Los partidos ya jugados mantienen el rol de entonces","✓ Mis à jour. Les matchs déjà joués gardent le poste d'alors"],
+'roster.edNote':["Numero e ruolo si possono cambiare: le azioni già segnate restano a questo giocatore. Il nuovo ruolo vale per le partite nuove e per quelle non ancora iniziate; le partite già giocate tengono il ruolo di allora (per cambiarlo usa «Ruoli in questa partita» nella Formazione).","Number and position can be changed: actions already recorded stay with this player. The new position applies to new matches and to those not started yet; matches already played keep the position they had (to change it use “Positions in this match” in the Lineup).","Nummer und Position lassen sich ändern: bereits erfasste Aktionen bleiben bei diesem Spieler. Die neue Position gilt für neue und noch nicht begonnene Spiele; bereits gespielte Spiele behalten die damalige Position (ändern über „Positionen in diesem Spiel“ in der Aufstellung).","Número y rol se pueden cambiar: las acciones ya anotadas siguen siendo de este jugador. El nuevo rol vale para los partidos nuevos y los no empezados; los ya jugados mantienen el rol de entonces (para cambiarlo usa «Roles en este partido» en la Formación).","Numéro et poste peuvent être changés : les actions déjà notées restent à ce joueur. Le nouveau poste vaut pour les nouveaux matchs et ceux pas encore commencés ; les matchs déjà joués gardent le poste d'alors (pour le changer, « Postes dans ce match » dans la Formation)."],
+'lu.roles':["👕 Ruoli in questa partita","👕 Positions in this match","👕 Positionen in diesem Spiel","👕 Roles en este partido","👕 Postes dans ce match"],
+'lu.rolesN':["{n} cambiati","{n} changed","{n} geändert","{n} cambiados","{n} changés"],
+'lu.rolesHint':["Cambia il ruolo solo per questa partita, per esempio uno schiacciatore che oggi gioca opposto. La Rosa e le altre partite non cambiano. Conta per colori in campo, palleggiatore suggerito e statistiche per ruolo.","Change a position for this match only, e.g. an outside hitter playing opposite today. The roster and other matches don't change. Used for court colours, suggested setter and stats by position.","Position nur für dieses Spiel ändern, z. B. ein Außenangreifer, der heute Diagonal spielt. Kader und andere Spiele bleiben gleich. Gilt für Farben im Feld, vorgeschlagenen Zuspieler und Statistik nach Position.","Cambia el rol solo para este partido, p. ej. un receptor que hoy juega de opuesto. La plantilla y los otros partidos no cambian. Cuenta para los colores en pista, el colocador sugerido y las estadísticas por rol.","Change le poste pour ce match seulement, par ex. un réceptionneur qui joue pointu aujourd'hui. L'effectif et les autres matchs ne changent pas. Compte pour les couleurs sur le terrain, le passeur suggéré et les stats par poste."],
+'lu.roster':["in Rosa: {r}","roster: {r}","Kader: {r}","plantilla: {r}","effectif : {r}"],
+'lu.roleSaved':["#{n} in questa partita: {r}","#{n} in this match: {r}","#{n} in diesem Spiel: {r}","#{n} en este partido: {r}","#{n} dans ce match : {r}"],
 'roster.added':["Aggiunto #{n}","Added #{n}","#{n} hinzugefügt","Añadido #{n}","#{n} ajouté"],
 'role.palleggiatore':["Palleggiatore","Setter","Zuspieler","Colocador","Passeur"],
 'role.opposto':["Opposto","Opposite","Diagonal","Opuesto","Pointu"],
@@ -1858,6 +1873,7 @@ async function loadAll(){
   S.players=await getAll('players');
   S.matches=await getAll('matches');
   await fixDecidedMatches();
+  await snapMissingRoles();
   const meta=await getOne('meta','state')||{};
   S.currentTeam=S.teams.find(t=>t.id===meta.currentTeam)||S.teams[0]||null;
   S.currentMatch=S.matches.find(m=>m.id===meta.currentMatch)||null;
@@ -1873,6 +1889,10 @@ async function fixDecidedMatches(){
     m.finished=true;m.curSet=last;
     await put('matches',m);
   }
+}
+// partite create prima dei ruoli per partita: si "fotografano" i ruoli attuali della Rosa (una volta sola)
+async function snapMissingRoles(){
+  for(const m of S.matches){if(m.roles)continue;m.roles=snapRoles(m.teamId);await put('matches',m);}
 }
 async function saveState(){await put('meta',{k:'state',currentTeam:S.currentTeam?.id,currentMatch:S.currentMatch?.id});}
 
@@ -2598,6 +2618,7 @@ function matchSheet(m){
     if(m&&m.sample&&opp!==m.opponent)return toast(t('smp.noEdit')); // resta riconoscibile come partita di prova
     obj.opponent=opp;obj.date=$('#mDate').value;obj.homeAway=ha;
     obj.format=fmt==='fixed'?{type:'fixed',n:+$('#fmtN').value||3}:{type:fmt};
+    if(!m)obj.roles=snapRoles(obj.teamId); // la partita si ricorda i ruoli di oggi
     await put('matches',obj);
     if(!m){S.matches.push(obj);S.currentMatch=obj;LIC.made++;gcCount('partita-creata',true);await saveLic();}else{const i=S.matches.findIndex(x=>x.id===obj.id);S.matches[i]=obj;}
     await saveState();closeModal();renderMatchView();renderCtx();toast(t('match.saved'));
@@ -2611,7 +2632,7 @@ function matchSheet(m){
       if(c.startLineup){c.lineup=c.startLineup;c.setterId=c.startSetterId||c.setterId;if(c.startLibFor)c.libFor=c.startLibFor;delete c.startLineup;delete c.startSetterId;delete c.startLibFor;}c.rotStep=0;c.libIn=null;c.firstServe=s.firstServe||null;
       const sz=+Object.keys(c.lineup).find(z=>c.lineup[z]===c.setterId);if(sz)c.setterZone=sz;return c;});
     const nm={id:uid(),teamId:m.teamId,createdAt:Date.now(),opponent:m.opponent+' (video)',date:m.date,homeAway:m.homeAway,format:m.format,
-      sets:[{us:0,them:0}],curSet:0,luTemplate:tpl,sourceMatch:m.id};
+      sets:[{us:0,them:0}],curSet:0,luTemplate:tpl,sourceMatch:m.id,roles:{...(m.roles||snapRoles(m.teamId))}};
     await put('matches',nm);S.matches.push(nm);S.currentMatch=nm;
     await saveState();closeModal();renderMatchView();renderCtx();
     toast(t('match.dupDone'));
@@ -2631,6 +2652,12 @@ function matchSheet(m){
 // nessun limite sul numero di liberi: tutti i giocatori della squadra (anche 2 liberi) compaiono in rosa, scout e statistiche
 function teamPlayers(){return S.players.filter(p=>p.teamId===S.currentTeam?.id).sort((a,b)=>a.number-b.number);}
 const isLibero=p=>/^libero/i.test(p?.role||'');
+// ruolo per partita: m.roles = {playerId: ruolo}, fissato alla creazione della partita e modificabile nella Formazione.
+// Se un giocatore non c'è (aggiunto dopo) vale il ruolo della Rosa. Così cambiare ruolo in Rosa non altera le partite passate.
+function roleIn(p,m){if(!p)return '';const r=m&&m.roles&&m.roles[p.id];return r||p.role||'';}
+const curRole=p=>roleIn(p,S.currentMatch);
+function snapRoles(teamId){const o={};for(const p of S.players)if(p.teamId===teamId&&p.role)o[p.id]=p.role;return o;}
+const matchStarted=m=>!!m.finished||(m.sets||[]).some(x=>(x.us||0)+(x.them||0)>0);
 function renderRoster(){
   $('#rosterTeamName').textContent=S.currentTeam?.name||'—';
   const pls=teamPlayers();
@@ -2639,16 +2666,34 @@ function renderRoster(){
   g.innerHTML=pls.map(p=>`<div class="pcell" data-del="${p.id}">${isLibero(p)?'<span class="zb">L</span>':''}<div class="num">${p.number}</div><div class="nm">${esc(p.name)}</div><div class="rl">${esc(roleLabel(p.role).slice(0,4))}</div></div>`).join('');
   $$('#rosterGrid .pcell').forEach(c=>c.onclick=()=>{
     const p=S.players.find(x=>x.id===c.dataset.del);
-    // modifica nome e ruolo (il numero resta: identifica il giocatore nello scout)
+    // modifica numero, nome e ruolo: le azioni sono legate all'id del giocatore, non al numero
     modal(`<h2 style="margin:0 0 12px;font-size:22px">#${p.number} ${esc(p.name)}</h2>
-      <label class="fld">${t('roster.name')}</label><input class="inp" id="edPName" value="${esc(p.name)}">
+      <div class="row" style="gap:8px">
+        <div style="width:84px"><label class="fld">${t('roster.num')}</label><input class="inp" id="edPNum" type="number" inputmode="numeric" value="${p.number}"></div>
+        <div class="grow"><label class="fld">${t('roster.name')}</label><input class="inp" id="edPName" value="${esc(p.name)}"></div>
+      </div>
       <label class="fld" style="margin-top:10px">${t('roster.role')}</label>
       <select class="inp" id="edPRole">${ROLE_KEYS.map(r=>`<option value="${r}"${r===p.role?' selected':''}>${esc(roleLabel(r))}</option>`).join('')}</select>
+      <p style="color:var(--mut2);font-size:12px;margin:8px 0 0">${t('roster.edNote')}</p>
       <button class="btn pri full" id="saveP" style="margin-top:14px">${t('roster.save')}</button>
       <button class="btn danger gho full" id="delP" style="margin-top:8px">${t('roster.remove')}</button>`);
     $('#saveP').onclick=async()=>{
-      p.name=$('#edPName').value.trim()||t('roster.noName',{n:p.number});p.role=$('#edPRole').value;
-      await put('players',p);closeModal();renderRoster();toast(t('roster.saved'));};
+      const num=parseInt($('#edPNum').value);
+      if(isNaN(num)||num<0)return toast(t('roster.enterNum'));
+      if(teamPlayers().some(x=>x.id!==p.id&&x.number===num))return toast(t('roster.numUsed'));
+      const oldRole=p.role,newRole=$('#edPRole').value;let kept=false;
+      if(newRole!==oldRole){
+        for(const m of S.matches.filter(x=>x.teamId===p.teamId)){
+          m.roles=m.roles||{};const cur=m.roles[p.id];
+          if(matchStarted(m)){if(!cur){m.roles[p.id]=oldRole;}kept=true;}  // partita giocata: resta il ruolo di allora
+          else if(!cur||cur===oldRole)m.roles[p.id]=newRole;              // da giocare: segue la Rosa (se non cambiato a mano)
+          await put('matches',m);
+        }
+      }
+      const oldNoName=t('roster.noName',{n:p.number});
+      let nm=$('#edPName').value.trim();if(!nm||nm===oldNoName)nm=t('roster.noName',{n:num});
+      p.number=num;p.name=nm;p.role=newRole;
+      await put('players',p);closeModal();renderRoster();toast(kept?t('roster.savedRole'):t('roster.saved'));};
     $('#delP').onclick=async()=>{
       if(!await confirmSheet(t('roster.removeQ',{n:p.number,name:p.name}),t('roster.removeMsg'),t('roster.removeBtn')))return;
       await del('players',p.id);S.players=S.players.filter(x=>x.id!==p.id);closeModal();renderRoster();};
@@ -2823,7 +2868,7 @@ function curZonePlayers(){
   const out={};for(let z=1;z<=6;z++)out[rotZone(z,lu.rotStep)]=lu.lineup[z];
   return out;
 }
-const isRole=(p,r)=>!!p&&String(p.role||'').toLowerCase()===r;
+const isRole=(p,r)=>!!p&&String(curRole(p)).toLowerCase()===r; // ruolo nella partita aperta
 function luLiberos(lu){lu=lu||curLU();return lu?[lu.libero,lu.libero2].filter(Boolean):[];}
 // Libero automatico (default): entra al posto del centrale in seconda linea (zone 5, 6, 1),
 // tranne quando quel centrale è in zona 1 e battiamo noi (K2): batte lui.
@@ -2882,7 +2927,7 @@ function formationSnapshot(){
 }
 // colori dei badge sul campo per ruolo
 const ROLE_COLOR={palleggiatore:'#ffd23f',opposto:'#ff8c2b',schiacciatore:'#4fc3ff',centrale:'#5bd16b',libero:'#ffffff',universale:'#a0a6b0'};
-function roleColor(p){return ROLE_COLOR[String(p?.role||'').toLowerCase()]||'#a0a6b0';}
+function roleColor(p){return ROLE_COLOR[String(curRole(p)).toLowerCase()]||'#a0a6b0';}
 function shortName(p){if(!p)return'';const n=String(p.name||'').trim().split(/\s+/);return (n[n.length-1]||'').slice(0,8);}
 // toggle "Libero in campo" (uno per libero; mutuamente esclusivi)
 function renderLiberoBar(){
@@ -3414,7 +3459,7 @@ $('#subBtn').onclick=()=>{
   let outId=null,inId=null;
   modal(`<h2 style="margin:0 0 6px;font-size:22px">🔄 ${t('sb.sub')}</h2>
     <label class="fld">${t('sub.out')}</label><div class="chips" id="subOut">${[4,3,2,5,6,1].map(z=>{const p=pl(zp[z]);return p?`<button class="chip" data-so="${p.id}">Z${z} · #${p.number} ${esc(p.name)}</button>`:'';}).join('')}</div>
-    <label class="fld" style="margin-top:12px">${t('sub.in')}</label><div class="chips" id="subIn">${bench.map(p=>`<button class="chip teal" data-si="${p.id}">#${p.number} ${esc(p.name)} <small style="opacity:.7">${esc(roleLabel(p.role).slice(0,4))}</small></button>`).join('')}</div>
+    <label class="fld" style="margin-top:12px">${t('sub.in')}</label><div class="chips" id="subIn">${bench.map(p=>`<button class="chip teal" data-si="${p.id}">#${p.number} ${esc(p.name)} <small style="opacity:.7">${esc(roleLabel(curRole(p)).slice(0,4))}</small></button>`).join('')}</div>
     <button class="btn pri full" id="subOk" style="margin-top:16px" disabled>${t('sub.confirm')}</button>`);
   let autoOk=null;
   const upd=()=>{$$('#subOut .chip').forEach(c=>c.classList.toggle('on',c.dataset.so===outId));$$('#subIn .chip').forEach(c=>c.classList.toggle('on',c.dataset.si===inId));$('#subOk').disabled=!(outId&&inId);
@@ -3463,7 +3508,7 @@ function lineupSheet(){
   const started=(set.us+set.them)>0;
   // libFirst: nei select dei liberi i giocatori con ruolo Libero compaiono per primi
   const opt=(sel,libFirst)=>{const list=libFirst?[...pls.filter(isLibero),...pls.filter(p=>!isLibero(p))]:pls;
-    return `<option value="">—</option>`+list.map(p=>`<option value="${p.id}" ${sel===p.id?'selected':''}>#${p.number} ${esc(p.name)} · ${esc(roleLabel(p.role).slice(0,4))}</option>`).join('');};
+    return `<option value="">—</option>`+list.map(p=>`<option value="${p.id}" ${sel===p.id?'selected':''}>#${p.number} ${esc(p.name)} · ${esc(roleLabel(curRole(p)).slice(0,4))}</option>`).join('');};
   const cell=z=>`<div class="lucell ${[4,3,2].includes(z)?'net':''}"><div class="z">${t('lu.zone',{z})}${[4,3,2].includes(z)?' · '+t('lu.netShort'):''}</div><select data-z="${z}" aria-label="${t('lu.zoneAria',{z})}">${opt(lu[z])}</select></div>`;
   const srv=started?(set.firstServe||''):(set.serve||set.firstServe||(tpl&&tpl.firstServe)||'');
   modal(`<h2 style="margin:0 0 4px;font-size:22px">${t('sb.lineup')} · ${t('set.n',{n:m.curSet+1})}</h2>
@@ -3476,6 +3521,9 @@ function lineupSheet(){
     </div>
     <div class="lugrid">${[4,3,2].map(cell).join('')}</div>
     <div class="lugrid" style="margin-top:8px">${[5,6,1].map(cell).join('')}</div>
+    <details class="luroles" id="luRoles" style="margin-top:12px"><summary>${t('lu.roles')} <small id="luRolesN"></small></summary>
+      <p style="color:var(--mut2);font-size:12px;margin:6px 0 8px">${t('lu.rolesHint')}</p>
+      <div id="luRolesList"></div></details>
     <label class="fld" style="margin-top:14px">${t('role.palleggiatore')}</label>
     <select class="inp" id="luSetter">${opt(setterSrc)}</select>
     <div class="row" style="gap:8px;margin-top:12px">
@@ -3530,12 +3578,26 @@ function lineupSheet(){
     const hasLib=!!($('#luLibero').value||$('#luLibero2').value);
     $('#luLibForWrap').style.display=hasLib?'block':'none';
     $('#luLibFor').innerHTML=six.map(id=>{const p=byId(id),on=libFor.has(id);
-      return `<button type="button" class="chip ${on?'on':''}" data-lf="${id}" aria-pressed="${on}">#${p.number} ${esc(shortName(p))} <small style="opacity:.7">${esc(roleLabel(p.role).slice(0,4))}</small></button>`;}).join('');
+      return `<button type="button" class="chip ${on?'on':''}" data-lf="${id}" aria-pressed="${on}">#${p.number} ${esc(shortName(p))} <small style="opacity:.7">${esc(roleLabel(curRole(p)).slice(0,4))}</small></button>`;}).join('');
     $('#luLibForHint').textContent=libFor.size?t('lu.libForHint'):t('lu.libForNone');
     $$('#luLibFor [data-lf]').forEach(b=>b.onclick=()=>{libForTouched=true;const id=b.dataset.lf;libFor.has(id)?libFor.delete(id):libFor.add(id);renderLibFor();});
   };
   const splitVis=()=>{$('#luSplitRow').style.display=$('#luLibero').value&&$('#luLibero2').value?'flex':'none';renderLibFor();};
   $('#luLibero').onchange=splitVis;$('#luLibero2').onchange=splitVis;splitVis();
+  // ruoli solo per questa partita (il libero resta quello della Rosa)
+  const renderRoles=()=>{
+    const list=pls.filter(p=>!isLibero(p));
+    const changed=list.filter(p=>roleIn(p,m)!==p.role).length;
+    $('#luRolesN').textContent=changed?'· '+t('lu.rolesN',{n:changed}):'';
+    $('#luRolesList').innerHTML=list.map(p=>{const r=roleIn(p,m),diff=r!==p.role;
+      return `<div class="lurole${diff?' diff':''}"><span class="lrn"><b>#${p.number}</b> ${esc(shortName(p))}${diff?`<small>${esc(t('lu.roster',{r:roleLabel(p.role)}))}</small>`:''}</span>
+        <select class="inp" data-role="${p.id}" aria-label="${t('roster.role')} #${p.number}">${ROLE_KEYS.filter(k=>k!=='Libero').map(k=>`<option value="${k}"${k===r?' selected':''}>${esc(roleLabel(k))}</option>`).join('')}</select></div>`;}).join('');
+    $$('#luRolesList [data-role]').forEach(sel=>sel.onchange=async()=>{
+      const p=byId(sel.dataset.role);m.roles=m.roles||snapRoles(m.teamId);m.roles[p.id]=sel.value;
+      await put('matches',m);renderRoles();preview();renderLibFor();renderScout();
+      toast(t('lu.roleSaved',{n:p.number,r:roleLabel(sel.value)}));});
+  };
+  renderRoles();
   $$('[data-z]').forEach(x=>x.addEventListener('change',renderLibFor));
   $('#luSetter').onchange=()=>{setterTouched=!!$('#luSetter').value;};
   preview();
@@ -4437,7 +4499,7 @@ const isCorr=isMeta; // correzioni e cambi non sono scambi
 // ---- distribuzione attacco per rotazione: a chi va la palla in ogni rotazione (dal ruolo di chi attacca) ----
 // gruppi: schiacciatori (posto 4 / pipe), centrali, opposto, altri (palleggiatore, universale, ruolo mancante)
 const ATK_GROUPS=['schiacciatore','centrale','opposto','altri'];
-function atkGroupOf(p){const r=String(p?.role||'').toLowerCase();return ATK_GROUPS.includes(r)?r:'altri';}
+function atkGroupOf(p,m){const r=String(roleIn(p,m)).toLowerCase();return ATK_GROUPS.includes(r)?r:'altri';} // ruolo nella partita dell'azione
 function atkGroupLabel(g){return g==='altri'?t('arot.others'):roleLabel(g.charAt(0).toUpperCase()+g.slice(1));}
 function atkGroupColor(g){return g==='altri'?'#a0a6b0':ROLE_COLOR[g];}
 // closing = scout LIVE con solo attacchi che chiudono lo scambio → si mostra il saldo, non l'Eff%
@@ -4447,8 +4509,8 @@ function attackByRotation(acts,closing){
   const rows=[];
   for(let z=1;z<=6;z++){
     const ra=at.filter(a=>a.rotation===z);if(!ra.length)continue;
-    const pOf=a=>S.players.find(p=>p.id===a.playerId);
-    const groups=ATK_GROUPS.map(g=>{const l=ra.filter(a=>atkGroupOf(pOf(a))===g);return {g,n:l.length,share:pct(l.length,ra.length),v:l.length?val(l):null};}).filter(x=>x.n);
+    const pOf=a=>S.players.find(p=>p.id===a.playerId),mOf=a=>S.matches.find(x=>x.id===a.matchId);
+    const groups=ATK_GROUPS.map(g=>{const l=ra.filter(a=>atkGroupOf(pOf(a),mOf(a))===g);return {g,n:l.length,share:pct(l.length,ra.length),v:l.length?val(l):null};}).filter(x=>x.n);
     const byP={};for(const a of ra){(byP[a.playerId]=byP[a.playerId]||[]).push(a);}
     const players=Object.entries(byP).map(([id,l])=>{const p=S.players.find(x=>x.id===id);return {p,n:l.length,share:pct(l.length,ra.length),v:val(l)};}).sort((a,b)=>b.n-a.n);
     const top=groups.reduce((m,x)=>x.n>m.n?x:m,groups[0]);
@@ -5282,7 +5344,9 @@ async function importBackupText(text){
         one?t('imp.matchMsg',{opp:String(one.opponent||''),date:fmtMatchDate(one.date),team:String(oneTeam?.name||'')}):t('imp.msg'),t('imp.ok'),false))return;
       for(const t of d.teams||[])if(t&&t.id)await put('teams',t);
       for(const p of d.players||[]){if(!p||!p.id)continue;p.number=parseInt(p.number)||0;await put('players',p);} // numero sempre numerico (niente HTML da file esterni)
-      for(const m of d.matches||[]){if(!m||!m.id)continue;if(m.format)m.format=matchFormat(m);m.finished=!!m.finished;await put('matches',m);}
+      for(const m of d.matches||[]){if(!m||!m.id)continue;if(m.format)m.format=matchFormat(m);m.finished=!!m.finished;
+        if(m.roles){const r={};if(typeof m.roles==='object')for(const k in m.roles)if(ROLE_KEYS.includes(m.roles[k]))r[k]=m.roles[k];m.roles=r;} // solo ruoli validi
+        await put('matches',m);}
       for(const a of d.actions||[]){const c=cleanImportedAction(a);if(c)await put('actions',c);}
       await loadAll();await loadLic();
       if(one){ // partita singola: la apre subito, con la sua squadra
@@ -5365,14 +5429,14 @@ if('serviceWorker' in navigator){
 // =========================================================
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
-<ul><li><b>🏐 Distribuzione attacco per rotazione:</b> in Stat, sotto «Per rotazione», vedi per P1–P6 a chi va la palla (schiacciatori, centrali, opposto) e con che rendimento. Se un solo ruolo prende il 70% o più delle palle compare <b>PREVEDIBILE</b>. Tocca una riga per vedere i singoli giocatori. È anche nel report PDF.</li>
+<ul><li><b>🔢 Numero e ruolo modificabili:</b> in Rosa tocca un giocatore per cambiare anche il <b>numero di maglia</b>; le azioni già segnate restano sue. E se un giocatore oggi fa l'opposto invece dello schiacciatore, nella <b>Formazione</b> apri <b>👕 Ruoli in questa partita</b>: cambia solo per quella partita, la Rosa e le statistiche delle altre partite restano giuste.</li>
+<li><b>🏐 Distribuzione attacco per rotazione:</b> in Stat, sotto «Per rotazione», vedi per P1–P6 a chi va la palla (schiacciatori, centrali, opposto) e con che rendimento. Se un solo ruolo prende il 70% o più delle palle compare <b>PREVEDIBILE</b>. Tocca una riga per vedere i singoli giocatori. È anche nel report PDF.</li>
 <li><b>↶ più chiaro:</b> annullando l'ultima azione il punteggio scende subito; con <b>Annulla</b> torna com'era.</li>
 <li><b>Fine partita:</b> nel riquadro «Partita finita» ci sono anche <b>📸 Card storia</b> e <b>📤 Invia partita</b>, senza tornare alla schermata Partita.</li>
 <li><b>🗑 Elimina la prova</b> ora si trova anche quando stai usando la tua squadra: sotto «Le tue squadre», accanto ad «Apri la partita di prova».</li>
 <li><b>👓 Più leggibile in palestra:</b> scritte piccole più grandi, grigi più chiari e, nel tema chiaro, arancione più scuro. Il registro azioni dello Scout ha righe più basse (ne vedi di più senza scorrere), con tempo e ✕ sempre a destra. Sotto il logo compare <b>SCOUTING DEMO</b> finché non attivi la licenza.</li>
 <li><b>🧩 Formazione dal primo set:</b> toccando <b>Inizia lo scouting</b> l'app chiede subito formazione e chi batte anche nel set 1, così rotazioni, side-out e break-point sono completi. Il formato della nuova partita riprende quello dell'ultima; pulsanti ✕ del registro e filtri di Stat più grandi.</li>
 <li><b>📤 Invia partita / 📥 Apri una partita ricevuta:</b> fai lo scout dal tablet e analizzi dal telefono o dal portatile. A partita finita tocca <b>Invia partita</b> e mandala su WhatsApp; sull'altro dispositivo, in Partita, tocca <b>Apri una partita ricevuta</b>. Su Android con l'app installata basta Condividi → <b>VBScout</b> direttamente da WhatsApp.</li>
-<li><b>📸 Card per le storie:</b> a partita finita, nella schermata Partita tocca <b>Card storia</b>: un'immagine verticale con risultato, parziali, 4 numeri chiave e migliori realizzatori, pronta per le storie di Instagram o WhatsApp.</li>
 </ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
 <p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati di squadre, giocatori e partite restano solo sul tuo telefono: non vengono mai caricati su un server.</p>
@@ -5384,7 +5448,7 @@ const GUIDE=[
 <p>Nella schermata <b>Partita</b> tocca <b>🧪 Guarda una partita di prova</b>: si crea una squadra con una partita già scoutata (dati inventati). Puoi aprire <b>Stat</b>, la <b>Mappa</b> e il <b>report PDF</b> come in una partita vera. Finché la guardi resta in alto il riquadro giallo <b>PARTITA DI PROVA</b>. Non conta nei limiti della demo e non si può rinominare. Quando hai finito tocca <b>🗑 Elimina la prova</b> (c'è anche sotto «Le tue squadre» quando hai selezionato la tua squadra, e toccando ✎ sulla squadra di prova), oppure <b>+ Crea la tua squadra</b> per iniziare con la tua.</p>
 <h4>Le 3 cose da fare la prima volta</h4>
 <ol><li><b>Crea la squadra</b> (Partita → + Nuova squadra): nome e categoria.</li>
-<li><b>Aggiungi i giocatori</b> (Rosa): numero, cognome (facoltativo) e <b>ruolo</b>. Ne servono almeno 6 più il libero: i ruoli servono per formazione, libero e rotazioni. Per fare prima tocca <b>📋 Incolla la lista dei giocatori</b>: una riga per giocatore con numero, nome e sigla del ruolo (P palleggiatore, O opposto, S schiacciatore, C centrale, L libero, U universale), per esempio <i>7 Rossi P</i>. Puoi incollare la lista copiata dal gruppo WhatsApp. Toccando un giocatore ne cambi nome e ruolo.</li>
+<li><b>Aggiungi i giocatori</b> (Rosa): numero, cognome (facoltativo) e <b>ruolo</b>. Ne servono almeno 6 più il libero: i ruoli servono per formazione, libero e rotazioni. Per fare prima tocca <b>📋 Incolla la lista dei giocatori</b>: una riga per giocatore con numero, nome e sigla del ruolo (P palleggiatore, O opposto, S schiacciatore, C centrale, L libero, U universale), per esempio <i>7 Rossi P</i>. Puoi incollare la lista copiata dal gruppo WhatsApp. Toccando un giocatore ne cambi <b>numero, nome e ruolo</b>: le azioni già segnate restano a lui. Un nuovo ruolo vale per le partite nuove e per quelle non ancora iniziate; quelle già giocate tengono il ruolo di allora.</li>
 <li><b>Crea la partita</b> (Partita → + Nuova partita): avversario, data, casa/trasferta e formato (meglio dei 5, meglio dei 3 o set fissi). Dalla seconda partita l'app ti propone il formato dell'ultima.</li></ol>
 <p>Poi tocca <b>▶ Inizia lo scouting</b>: l'app ti chiede subito la <b>formazione del set 1</b> e <b>chi batte per primo</b> (con meno di 6 giocatori in rosa, solo chi batte).</p>
 <div class="tip">In basso ci sono le 4 sezioni: <b>PARTITA</b> (squadre e partite), <b>ROSA</b>, <b>SCOUT</b> e <b>STAT</b>.</div>`},
@@ -5392,7 +5456,8 @@ const GUIDE=[
 <p>All'inizio di ogni set l'app ti chiede la <b>formazione</b>: imposti una volta chi parte in ciascuna zona e l'app <b>ruota da sola</b> a ogni cambio palla.</p>
 <ul><li>Metti i 6 titolari nelle zone (Z4, Z3, Z2 a rete; Z5, Z6, Z1 dietro) e indica il <b>palleggiatore</b>.</li>
 <li>Con <b>Ruota avanti/indietro</b> sposti tutta la formazione se partite da un'altra rotazione.</li>
-<li>Indica <b>chi batte per primo</b>: serve per la rotazione e per side-out / break-point.</li></ul>
+<li>Indica <b>chi batte per primo</b>: serve per la rotazione e per side-out / break-point.</li>
+<li><b>👕 Ruoli in questa partita</b>: se un giocatore oggi gioca in un altro ruolo (es. schiacciatore che fa l'opposto), aprilo e cambia il ruolo. Vale <b>solo per questa partita</b>: colori in campo, palleggiatore suggerito e statistiche per ruolo usano questo ruolo; Rosa e altre partite non cambiano. Il libero resta quello della Rosa.</li></ul>
 <h4>Il libero</h4>
 <ul><li>Scegli Libero 1 (e, se c'è, Libero 2). Con due liberi puoi usare <b>L1 in ricezione, L2 in difesa</b>.</li>
 <li>In <b>"Il libero entra al posto di"</b> tocca i giocatori che sostituisce (di solito i centrali, ma puoi sceglierne altri).</li>
@@ -5478,7 +5543,7 @@ const GUIDE=[
 <li><b>Kill%</b>: attacchi punto sul totale (solo scout da video).</li>
 <li><b>Bilancio punti</b>: da dove arrivano i punti fatti e persi (ace, attacco, muro, errori…).</li>
 <li><b>Per rotazione</b> (P1–P6 = zona del palleggiatore): in quale rotazione fate o perdete punti.</li>
-<li><b>Distribuzione attacco per rotazione</b>: per ogni rotazione, quanta parte degli attacchi va a schiacciatori, centrali, opposto e altri, con il rendimento di ciascuno (Eff%, oppure il saldo punti − errori − murati se nello scout live segni solo gli attacchi che chiudono lo scambio). Si calcola dal <b>ruolo</b> di chi attacca, quindi i ruoli in Rosa devono essere giusti. Esempio: se in P5 vedi «Schiacciatore 75% · PREVEDIBILE» con saldo negativo, nel set dopo prova a cercare di più centrale e opposto.</li>
+<li><b>Distribuzione attacco per rotazione</b>: per ogni rotazione, quanta parte degli attacchi va a schiacciatori, centrali, opposto e altri, con il rendimento di ciascuno (Eff%, oppure il saldo punti − errori − murati se nello scout live segni solo gli attacchi che chiudono lo scambio). Si calcola dal <b>ruolo</b> che chi attacca aveva <b>in quella partita</b> (Formazione → 👕 Ruoli in questa partita), quindi controlla che sia giusto. Esempio: se in P5 vedi «Schiacciatore 75% · PREVEDIBILE» con saldo negativo, nel set dopo prova a cercare di più centrale e opposto.</li>
 <li><b>Giocatore × Fondamentale</b>: tocca una cella per filtrare su quel giocatore e fondamentale.</li></ul>`},
 {id:'map',ic:'🗺️',t:'Mappe',h:`
 <ul><li><b>Ricezione</b>: dove cade la battuta avversaria, con la densità per zona.</li>
@@ -5507,7 +5572,8 @@ const GUIDE=[
 <li>La licenza vale su <b>un dispositivo</b>. Per spostarla: account → <b>Usa la licenza su questo dispositivo</b> (al massimo una volta ogni 7 giorni). Squadre e partite si spostano con Backup e Ripristina.</li>
 <li><b>Offline</b> la licenza resta valida 14 giorni: poi basta collegarsi a internet un attimo.</li></ul>`},
 {id:'faq',ic:'❓',t:'Problemi frequenti',h:`
-<ul><li><b>Non trovo più il pulsante «+ Nuova squadra» / dice che nella demo c'è una sola squadra</b>: la squadra di prova (🧪) non conta. Se vedi ancora il limite, hai già creato la tua squadra: la demo ne permette una.</li>
+<ul><li><b>Ho cambiato il ruolo in Rosa ma una partita già giocata mostra ancora quello vecchio</b>: è voluto, così le statistiche passate non cambiano. Se in quella partita il ruolo era sbagliato, aprila, vai in Formazione (⋯ → Formazione) e cambialo in <b>👕 Ruoli in questa partita</b>.</li>
+<li><b>Non trovo più il pulsante «+ Nuova squadra» / dice che nella demo c'è una sola squadra</b>: la squadra di prova (🧪) non conta. Se vedi ancora il limite, hai già creato la tua squadra: la demo ne permette una.</li>
 <li><b>Nel LIVE non trovo Cambio o Formazione</b>: il cambio è <b>🔄</b> accanto alla panchina; tutto il resto con <b>⋯</b> nella barra in alto (con <b>▴</b> la richiudi).</li>
 <li><b>Dove sono i comandi del video (velocità, auto-pausa, YouTube…)?</b> Tocca <b>⚙</b> nella riga sotto al video.</li>
 <li><b>Il campo delle traiettorie è girato o al contrario rispetto al video</b>: sta in orizzontale per stare sotto al video; tocca <b>⇄ Cambia lato</b> per mettere la tua squadra dalla parte giusta.</li>
