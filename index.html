@@ -1271,6 +1271,8 @@ const I18N={
 'vid.opts':["Opzioni video (sorgente, velocità, auto-pausa…)","Video options (source, speed, auto-pause…)","Video-Optionen (Quelle, Tempo, Auto-Pause…)","Opciones de vídeo (fuente, velocidad, autopausa…)","Options vidéo (source, vitesse, pause auto…)"],
 'sb.undo':["↶ Annulla ultima","↶ Undo last","↶ Letzte rückgängig","↶ Deshacer última","↶ Annuler la dernière"],
 'sb.undoAria':["Annulla l'ultima azione registrata","Undo the last recorded action","Letzte erfasste Aktion rückgängig machen","Deshacer la última acción registrada","Annuler la dernière action enregistrée"],
+'sb.restored':["Azione ripristinata","Action restored","Aktion wiederhergestellt","Acción restaurada","Action rétablie"],
+'sb.restoreLate':["Non ripristinata: nel frattempo hai registrato un'altra azione","Not restored: another action was recorded in the meantime","Nicht wiederhergestellt: inzwischen wurde eine andere Aktion erfasst","No restaurada: mientras tanto registraste otra acción","Non rétablie : une autre action a été enregistrée entre-temps"],
 'sb.undoNone':["Nessuna azione da annullare","No action to undo","Keine Aktion zum Rückgängigmachen","Ninguna acción que deshacer","Aucune action à annuler"],
 'sb.more':["Mostra tutti i comandi (cambio, formazione, punteggio)","Show all controls (sub, lineup, score)","Alle Steuerungen zeigen (Wechsel, Aufstellung, Punkte)","Mostrar todos los controles (cambio, formación, marcador)","Afficher toutes les commandes (changement, formation, score)"],
 'sb.less':["Riduci la barra","Collapse the bar","Leiste verkleinern","Reducir la barra","Réduire la barre"],
@@ -3048,10 +3050,20 @@ async function undoLast(){
   const acts=(await getByIndex('actions','match',m.id)).sort((a,b)=>b.ts-a.ts);
   const a=acts[0];if(!a)return toast(t('sb.undoNone'));
   buzz(20);
-  S.pendingDel=a;renderLog();
-  toastAction(t('log.deleted'),t('c.undo'),
-    ()=>{if(S.pendingDel===a){S.pendingDel=null;renderLog();}},
-    ()=>{if(S.pendingDel===a)commitPendingDelete();});
+  // eliminazione immediata: il punteggio scende subito (in partita deve essere giusto a colpo d'occhio).
+  // «Annulla» rimette l'azione e lo stato della partita com'era, se nel frattempo non è stato registrato altro.
+  const snap=JSON.parse(JSON.stringify(m)),at=Date.now();
+  S.pendingDel=a;await commitPendingDelete();
+  toastAction(t('log.deleted'),t('c.undo'),async()=>{
+    const mm=S.matches.find(x=>x.id===snap.id)||m;
+    const newer=(await getByIndex('actions','match',snap.id)).some(x=>x.ts>=at);
+    if(newer)return toast(t('sb.restoreLate'));
+    for(const k of Object.keys(mm))if(!(k in snap))delete mm[k];
+    Object.assign(mm,snap);
+    await put('actions',a);await put('matches',mm);
+    if(S.currentMatch?.id===mm.id){await resyncAuto();renderScout();}
+    toast(t('sb.restored'));
+  });
 }
 // vibrazione breve di conferma (solo dove il telefono la supporta, es. Android)
 function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms||30);}catch(_){}}
@@ -5290,14 +5302,14 @@ if('serviceWorker' in navigator){
 // =========================================================
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
-<ul><li><b>Fine partita:</b> nel riquadro «Partita finita» ci sono anche <b>📸 Card storia</b> e <b>📤 Invia partita</b>, senza tornare alla schermata Partita.</li>
+<ul><li><b>↶ più chiaro:</b> annullando l'ultima azione il punteggio scende subito; con <b>Annulla</b> torna com'era.</li>
+<li><b>Fine partita:</b> nel riquadro «Partita finita» ci sono anche <b>📸 Card storia</b> e <b>📤 Invia partita</b>, senza tornare alla schermata Partita.</li>
 <li><b>🗑 Elimina la prova</b> ora si trova anche quando stai usando la tua squadra: sotto «Le tue squadre», accanto ad «Apri la partita di prova».</li>
 <li><b>👓 Più leggibile in palestra:</b> scritte piccole più grandi, grigi più chiari e, nel tema chiaro, arancione più scuro. Il registro azioni dello Scout ha righe più basse (ne vedi di più senza scorrere), con tempo e ✕ sempre a destra. Sotto il logo compare <b>SCOUTING DEMO</b> finché non attivi la licenza.</li>
 <li><b>🧩 Formazione dal primo set:</b> toccando <b>Inizia lo scouting</b> l'app chiede subito formazione e chi batte anche nel set 1, così rotazioni, side-out e break-point sono completi. Il formato della nuova partita riprende quello dell'ultima; pulsanti ✕ del registro e filtri di Stat più grandi.</li>
 <li><b>📤 Invia partita / 📥 Apri una partita ricevuta:</b> fai lo scout dal tablet e analizzi dal telefono o dal portatile. A partita finita tocca <b>Invia partita</b> e mandala su WhatsApp; sull'altro dispositivo, in Partita, tocca <b>Apri una partita ricevuta</b>. Su Android con l'app installata basta Condividi → <b>VBScout</b> direttamente da WhatsApp.</li>
 <li><b>📸 Card per le storie:</b> a partita finita, nella schermata Partita tocca <b>Card storia</b>: un'immagine verticale con risultato, parziali, 4 numeri chiave e migliori realizzatori, pronta per le storie di Instagram o WhatsApp.</li>
 <li><b>📋 Rosa veloce:</b> in Rosa tocca <b>Incolla la lista dei giocatori</b> e scrivi una riga per giocatore (es. <i>7 Rossi P</i>). Il nome ora è facoltativo, e toccando un giocatore ne cambi nome e ruolo.</li>
-<li><b>Demo più comoda:</b> 2 partite salvate <b>alla volta</b>. Se ne elimini una (dopo aver salvato PDF o backup) puoi crearne un'altra.</li>
 </ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
 <p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati di squadre, giocatori e partite restano solo sul tuo telefono: non vengono mai caricati su un server.</p>
@@ -5336,7 +5348,7 @@ const GUIDE=[
 <li><b>🔄 Cambio</b> accanto alla panchina: scegli chi esce e chi entra e il cambio si conferma da solo (se sbagli, <b>↶</b>).</li>
 <li>I 6 in campo sono <b>disposti come sul campo</b>: rete in alto, prima linea 4 · 3 · 2, seconda linea 5 · 6 · 1 (il libero prende il posto di chi sostituisce). La <b>panchina</b> è chiusa in una tendina: tocca <b>Panchina ▾</b> per aprirla.</li>
 <li>Mentre sei nello Scout lo <b>schermo resta acceso</b>. Su Android ogni azione registrata dà una <b>breve vibrazione</b> (più lunga quando è punto).</li>
-<li>Sbagliato? Tocca <b>↶</b>: l'ultima azione sparisce e il punteggio si corregge; per qualche secondo puoi ancora toccare <b>Annulla</b>.</li></ul>
+<li>Sbagliato? Tocca <b>↶</b>: l'ultima azione sparisce e il punteggio si corregge <b>subito</b>. Per qualche secondo puoi ancora toccare <b>Annulla</b> per rimetterla com'era.</li></ul>
 <h4>Per andare più veloce</h4>
 <ul><li>A inizio scambio l'app <b>propone già il battitore</b> (o la ricezione).</li>
 <li><b>✓ Standard</b> registra con un tocco l'esito più comune.</li>
