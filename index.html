@@ -145,8 +145,18 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xm
 .intro{margin:0 0 14px;border-color:var(--acc)}
 .intro h1{font-size:26px;font-weight:800;margin:0 0 4px;line-height:1.1}
 .intro p{color:var(--mut);font-size:14px;margin:0 0 10px;line-height:1.4}
-.intro ul{margin:0 0 12px;padding:0;list-style:none}.intro li{font-size:14px;line-height:1.4;padding:5px 0}
+.intro ul{margin:14px 0 0;padding:0;list-style:none}.intro li{font-size:14px;line-height:1.4;padding:5px 0}
 html.nointro #introCard{display:none}
+/* come funziona: i 3 tocchi di ogni azione */
+.introHow{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;margin:0 0 12px}
+.introHow .ihT{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);font-weight:700;margin-bottom:8px}
+.introHow ol{display:flex;gap:6px;margin:0;padding:0;list-style:none}
+.introHow ol li{flex:1;text-align:center;font-size:14px;font-weight:700;padding:8px 4px;border-radius:9px;background:var(--line);line-height:1.2}
+.introHow ol li span{display:block;font-size:20px;color:var(--acc);font-weight:800}
+.introHow .ihD{font-size:13px;color:var(--mut);margin-top:8px;line-height:1.35}
+.introTryD{color:var(--mut2);font-size:12px;line-height:1.4;margin:6px 2px 8px}
+/* al primo avvio il riquadro qui sopra fa già da guida: nascondo i passi e le squadre vuote (doppioni) */
+html:not(.nointro) .firstHide{display:none}
 .btn.sm{padding:9px 13px;font-size:13px;border-radius:9px}
 .btn.danger{color:var(--bad);border-color:rgba(255,77,94,.4)}
 .btn.full{width:100%}
@@ -469,20 +479,26 @@ video{width:100%;border-radius:14px;background:#000;display:block}
   <div class="card intro" id="introCard">
     <h1 data-i18n="intro.h">Scouting pallavolo dal telefono</h1>
     <p data-i18n="intro.p">Per allenatori di pallavolo, dalle giovanili alla serie C: registri la partita tocco per tocco e hai subito le statistiche.</p>
+    <div class="introHow">
+      <div class="ihT" data-i18n="intro.howT">Come funziona: ogni azione in 3 tocchi</div>
+      <ol><li><span>1</span><i data-i18n="intro.how1" style="font-style:normal">Giocatore</i></li><li><span>2</span><i data-i18n="intro.how2" style="font-style:normal">Fondamentale</i></li><li><span>3</span><i data-i18n="intro.how3" style="font-style:normal">Esito</i></li></ol>
+      <div class="ihD" data-i18n="intro.howD">Punteggio e rotazione vanno avanti da soli. Alla fine hai statistiche e report PDF.</div>
+    </div>
+    <button class="btn smpbtn full" id="introTry" type="button" data-i18n="smp.try">🧪 Guarda una partita di prova</button>
+    <p class="introTryD" data-i18n="smp.tryD">Dati inventati, già pronti: statistiche, mappe e report PDF senza inserire niente.</p>
+    <button class="btn gho full" id="introGo" type="button" data-i18n="intro.go">Crea la tua squadra</button>
     <ul>
       <li data-i18n-html="intro.l1">📱 <b>Scout live</b> a bordo campo o <b>da video</b>, con traiettorie, zone ed esiti</li>
       <li data-i18n-html="intro.l2">📊 Statistiche per <b>giocatore, rotazione e set</b>: ricezione, attacco, battuta, muro, side-out e break-point</li>
       <li data-i18n-html="intro.l3">📄 <b>Report PDF</b> da mandare allo staff, anche <b>senza connessione</b> in palestra</li>
       <li data-i18n-html="intro.l4">🔒 I dati restano <b>sul tuo telefono</b>. Demo gratis, senza registrazione</li>
     </ul>
-    <div class="row" style="gap:8px;flex-wrap:wrap">
-      <button class="btn pri grow" id="introGo" type="button" data-i18n="intro.go">Crea la tua squadra</button>
-      <button class="btn smpbtn grow" id="introTry" type="button" data-i18n="intro.try">🧪 Prova con dati finti</button></div>
-    <button class="btn gho full" id="introHide" type="button" style="margin-top:8px" data-i18n="intro.ok">Ho capito, nascondi</button>
+    <button class="linkbtn" type="button" data-guide="start" data-i18n="gd.btn" style="margin-top:4px">❓ Guida all'uso</button>
   </div>
   <div class="smpBanner"></div>
   <div id="bkBanner"></div>
   <div id="installCard"></div>
+  <div class="firstHide">
   <div class="sec-title" data-i18n="match.current">Partita corrente</div>
   <div class="card" id="matchCard"></div>
 
@@ -490,6 +506,7 @@ video{width:100%;border-radius:14px;background:#000;display:block}
   <div id="teamList"></div>
   <button class="btn gho full" id="addTeamBtn" data-i18n="team.add">+ Nuova squadra</button>
   <div id="smpTry"></div>
+  </div>
 
   <div class="sec-title" data-i18n="match.archive">Archivio partite</div>
   <div id="matchArchive"></div>
@@ -1006,9 +1023,12 @@ const I18N={
 'intro.l2':["📊 Statistiche per <b>giocatore, rotazione e set</b>: ricezione, attacco, battuta, muro, side-out e break-point","📊 Stats by <b>player, rotation and set</b>: reception, attack, serve, block, side-out and break-point","📊 Statistik nach <b>Spieler, Rotation und Satz</b>: Annahme, Angriff, Aufschlag, Block, Side-out und Break-point","📊 Estadísticas por <b>jugador, rotación y set</b>: recepción, ataque, saque, bloqueo, side-out y break-point","📊 Stats par <b>joueur, rotation et set</b> : réception, attaque, service, contre, side-out et break-point"],
 'intro.l3':["📄 <b>Report PDF</b> da mandare allo staff, anche <b>senza connessione</b> in palestra","📄 <b>PDF report</b> to send to your staff, even <b>offline</b> in the gym","📄 <b>PDF-Bericht</b> fürs Trainerteam, auch <b>offline</b> in der Halle","📄 <b>Informe PDF</b> para el cuerpo técnico, incluso <b>sin conexión</b> en el pabellón","📄 <b>Rapport PDF</b> à envoyer au staff, même <b>hors ligne</b> au gymnase"],
 'intro.l4':["🔒 I dati restano <b>sul tuo telefono</b>. Demo gratis, senza registrazione","🔒 Your data stays <b>on your phone</b>. Free demo, no sign-up","🔒 Die Daten bleiben <b>auf deinem Handy</b>. Kostenlose Demo, ohne Anmeldung","🔒 Los datos se quedan <b>en tu móvil</b>. Demo gratis, sin registro","🔒 Les données restent <b>sur ton téléphone</b>. Démo gratuite, sans inscription"],
-'intro.ok':["Ho capito, nascondi","Got it, hide this","Verstanden, ausblenden","Entendido, ocultar","Compris, masquer"],
 'intro.go':["Crea la tua squadra","Create your team","Team anlegen","Crea tu equipo","Crée ton équipe"],
-'intro.try':["🧪 Prova con dati finti","🧪 Try with sample data","🧪 Mit Beispieldaten testen","🧪 Prueba con datos de ejemplo","🧪 Essaie avec des données fictives"],
+'intro.howT':["Come funziona: ogni azione in 3 tocchi","How it works: every action in 3 taps","So funktioniert's: jede Aktion in 3 Tipps","Cómo funciona: cada acción en 3 toques","Comment ça marche : chaque action en 3 touches"],
+'intro.how1':["Giocatore","Player","Spieler","Jugador","Joueur"],
+'intro.how2':["Fondamentale","Skill","Element","Fundamento","Geste"],
+'intro.how3':["Esito","Outcome","Ergebnis","Resultado","Résultat"],
+'intro.howD':["Punteggio e rotazione vanno avanti da soli. Alla fine hai statistiche e report PDF.","Score and rotation update by themselves. At the end you get stats and a PDF report.","Spielstand und Rotation laufen von selbst weiter. Am Ende hast du Statistiken und einen PDF-Bericht.","El marcador y la rotación avanzan solos. Al final tienes estadísticas e informe PDF.","Le score et la rotation avancent tout seuls. À la fin tu as les stats et le rapport PDF."],
 'set.priv':["Privacy","Privacy","Datenschutz","Privacidad","Confidentialité"],
 'set.statsOn':["Conteggio visite anonimo: attivo","Anonymous visit count: on","Anonyme Besuchszählung: an","Recuento anónimo de visitas: activo","Comptage anonyme des visites : activé"],
 'set.statsOff':["Conteggio visite anonimo: disattivato","Anonymous visit count: off","Anonyme Besuchszählung: aus","Recuento anónimo de visitas: desactivado","Comptage anonyme des visites : désactivé"],
@@ -2474,7 +2494,6 @@ function renderBackupBanner(){
   $('#bkNow').onclick=()=>$('#exportJson').click();
 }
 function hideIntro(){document.documentElement.classList.add('nointro');try{localStorage.setItem('vbscout.introHide','1');}catch(_){}}
-$('#introHide').onclick=hideIntro;
 $('#introGo').onclick=()=>$('#addTeamBtn').click();
 $('#introTry').onclick=()=>openSample();
 function renderMatchView(){
@@ -5449,14 +5468,14 @@ if('serviceWorker' in navigator){
 // =========================================================
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
-<ul><li><b>📤 Condividi più sicuro:</b> «Invia partita» ora manda il file come <b>.txt</b>, che anche Chrome su Android accetta (prima il pulsante Condividi non faceva niente). Se un telefono rifiuta comunque la condivisione, l'app <b>salva il file nei Download</b> e ti dice come mandarlo da WhatsApp (📎 → Documento). Vale anche per PDF, card e clip.</li>
+<ul><li><b>👋 Primo avvio più semplice:</b> chi apre VBScout per la prima volta vede in un solo riquadro cosa fa l'app, <b>come funziona</b> (ogni azione in 3 tocchi: giocatore, fondamentale, esito) e il pulsante <b>🧪 Guarda una partita di prova</b>. Niente più pulsanti doppi: i passi guidati compaiono quando apri la prova o crei la tua squadra.</li>
+<li><b>📤 Condividi più sicuro:</b> «Invia partita» ora manda il file come <b>.txt</b>, che anche Chrome su Android accetta (prima il pulsante Condividi non faceva niente). Se un telefono rifiuta comunque la condivisione, l'app <b>salva il file nei Download</b> e ti dice come mandarlo da WhatsApp (📎 → Documento). Vale anche per PDF, card e clip.</li>
 <li><b>🔢 Numero e ruolo modificabili:</b> in Rosa tocca un giocatore per cambiare anche il <b>numero di maglia</b>; le azioni già segnate restano sue. E se un giocatore oggi fa l'opposto invece dello schiacciatore, nella <b>Formazione</b> apri <b>👕 Ruoli in questa partita</b>: cambia solo per quella partita, la Rosa e le statistiche delle altre partite restano giuste.</li>
 <li><b>🏐 Distribuzione attacco per rotazione:</b> in Stat, sotto «Per rotazione», vedi per P1–P6 a chi va la palla (schiacciatori, centrali, opposto) e con che rendimento. Se un solo ruolo prende il 70% o più delle palle compare <b>PREVEDIBILE</b>. Tocca una riga per vedere i singoli giocatori. È anche nel report PDF.</li>
 <li><b>↶ più chiaro:</b> annullando l'ultima azione il punteggio scende subito; con <b>Annulla</b> torna com'era.</li>
 <li><b>Fine partita:</b> nel riquadro «Partita finita» ci sono anche <b>📸 Card storia</b> e <b>📤 Invia partita</b>, senza tornare alla schermata Partita.</li>
 <li><b>🗑 Elimina la prova</b> ora si trova anche quando stai usando la tua squadra: sotto «Le tue squadre», accanto ad «Apri la partita di prova».</li>
 <li><b>👓 Più leggibile in palestra:</b> scritte piccole più grandi, grigi più chiari e, nel tema chiaro, arancione più scuro. Il registro azioni dello Scout ha righe più basse (ne vedi di più senza scorrere), con tempo e ✕ sempre a destra. Sotto il logo compare <b>SCOUTING DEMO</b> finché non attivi la licenza.</li>
-<li><b>🧩 Formazione dal primo set:</b> toccando <b>Inizia lo scouting</b> l'app chiede subito formazione e chi batte anche nel set 1, così rotazioni, side-out e break-point sono completi. Il formato della nuova partita riprende quello dell'ultima; pulsanti ✕ del registro e filtri di Stat più grandi.</li>
 </ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
 <p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati di squadre, giocatori e partite restano solo sul tuo telefono: non vengono mai caricati su un server.</p>
