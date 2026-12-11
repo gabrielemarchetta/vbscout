@@ -673,7 +673,8 @@ video{width:100%;border-radius:14px;background:#000;display:block}
     <div class="sec-title" id="stepFund" data-i18n="step.fund">2 · Fondamentale</div>
     <div class="card"><div class="chips" id="fundChips"></div>
       <button class="btn sm gho full hidden" id="samePlayerBtn" style="margin-top:10px">↺ Stesso giocatore</button>
-      <div class="row" style="margin-top:10px;gap:8px"><button class="chip sm" id="autoBtn" aria-pressed="false">🔁 <span data-i18n="step.auto">Sequenza auto (video)</span></button><button class="chip sm" id="trajBtn" aria-pressed="true">📍 <span data-i18n="traj.btn">Traiettorie</span></button><span id="nextHint" style="font-size:12px;color:var(--mut2)"></span></div></div>
+      <div class="row" style="margin-top:10px;gap:8px"><button class="chip sm" id="autoBtn" aria-pressed="false">🔁 <span data-i18n="step.auto">Sequenza auto (video)</span></button><button class="chip sm" id="trajBtn" aria-pressed="true">📍 <span data-i18n="traj.btn">Traiettorie</span></button><span id="nextHint" style="font-size:12px;color:var(--mut2)"></span></div>
+      <div class="row hidden" id="liveOptRow" style="margin-top:10px;gap:8px"><button class="chip sm" id="atkOnlyBtn" style="min-height:44px" aria-pressed="false" data-i18n-aria="scout.atkOnlyAria" aria-label="Solo attacchi: dopo battuta o attacco difeso propone l'attacco invece della difesa">🏐 <span data-i18n="scout.atkOnly">Solo attacchi</span></button></div></div>
 
     <!-- step 2b: set destination (only for alzata) -->
     <div class="sec-title hidden" id="setCallTitle" data-i18n="step.setCall">Alzata · dove alza</div>
@@ -1304,6 +1305,10 @@ const I18N={
 'scout.hintAuto':["Fondamentale e giocatore proposti in automatico","Skill and player suggested automatically","Element und Spieler werden automatisch vorgeschlagen","Fundamento y jugador propuestos automáticamente","Geste et joueur proposés automatiquement"],
 'scout.autoOn':["🔁 Sequenza automatica attiva","🔁 Auto sequence on","🔁 Auto-Abfolge an","🔁 Secuencia automática activada","🔁 Séquence auto activée"],
 'scout.autoOff':["Sequenza automatica spenta","Auto sequence off","Auto-Abfolge aus","Secuencia automática desactivada","Séquence auto désactivée"],
+'scout.atkOnly':["Solo attacchi","Attacks only","Nur Angriffe","Solo ataques","Attaques seules"],
+'scout.atkOnlyAria':["Solo attacchi: dopo battuta o attacco difeso propone l'attacco invece della difesa","Attacks only: after a serve or dug attack suggest the attack instead of the dig","Nur Angriffe: nach Aufschlag oder abgewehrtem Angriff wird der Angriff statt der Abwehr vorgeschlagen","Solo ataques: tras saque o ataque defendido propone el ataque en vez de la defensa","Attaques seules : après un service ou une attaque défendue, propose l'attaque au lieu de la défense"],
+'scout.atkOnlyOn':["🏐 Solo attacchi: la difesa non viene più proposta in questa partita","🏐 Attacks only: digs are no longer suggested in this match","🏐 Nur Angriffe: Abwehr wird in diesem Spiel nicht mehr vorgeschlagen","🏐 Solo ataques: ya no se propone la defensa en este partido","🏐 Attaques seules : la défense n'est plus proposée dans ce match"],
+'scout.atkOnlyOff':["Difese di nuovo proposte (libero già scelto)","Digs suggested again (libero preselected)","Abwehr wieder vorgeschlagen (Libero vorausgewählt)","Defensas propuestas otra vez (líbero ya elegido)","Défenses de nouveau proposées (libéro présélectionné)"],
 'scout.fastOn':["⚡ Scouting veloce attivo","⚡ Fast scouting on","⚡ Schnelles Scouting an","⚡ Scouting rápido activado","⚡ Scouting rapide activé"],
 'scout.fastOff':["Scouting standard","Standard scouting","Standard-Scouting","Scouting estándar","Scouting standard"],
 'q.sheetUs':["+1 NOI · come è arrivato il punto?","+1 US · how did the point come?","+1 WIR · wie kam der Punkt?","+1 NOSOTROS · ¿cómo llegó el punto?","+1 NOUS · comment est venu le point ?"],
@@ -3333,7 +3338,16 @@ function autoPlayer(f){
 function rallyStart(){S.selFund=phaseNow()==='K2'?'battuta':'ricezione';S.selPlayer=autoPlayer(S.selFund);S.setCall=null;S.from=null;S.to=null;}
 // LIVE: fondamentale successivo più probabile (l'alzata nel LIVE non si registra); il giocatore si sceglie ogni volta
 const LIVE_NEXT={battuta:'difesa',ricezione:'attacco',difesa:'attacco',attacco:'difesa',muro:'difesa'};
-function liveNext(a){S.selFund=LIVE_NEXT[a.fund]||'difesa';S.selPlayer=null;S.setCall=null;}
+// «Solo attacchi» (per partita, m.atkOnly): nel LIVE la difesa non si propone, si passa subito al contrattacco.
+// Quando la difesa si propone, il libero in campo è già selezionato (se difende un altro basta toccarlo).
+const atkOnly=()=>S.mode==='live'&&!!S.currentMatch?.atkOnly;
+function liveNext(a){
+  let f=LIVE_NEXT[a.fund]||'difesa';
+  if(f==='difesa'&&atkOnly())f='attacco';
+  S.selFund=f;S.setCall=null;
+  const oc=f==='difesa'?curOnCourt():null;
+  S.selPlayer=oc&&oc.lib||null;
+}
 function applyAuto(a,oc){
   if(oc&&oc.pt){rallyStart();return;}          // fine scambio: battuta (con battitore) o ricezione, in LIVE e in video
   if(!seqOn()){if(S.mode==='live')liveNext(a);return;} // LIVE: giocatore deselezionato e fondamentale successivo proposto
@@ -3367,6 +3381,8 @@ function renderAssist(){
   $('#nextHint').textContent=live?t('scout.hintLive'):S.auto?t('scout.hintAuto'):'';
   // LIVE o traiettorie spente: niente campo, l'esito diventa lo step 3
   const noCourt=!trajOn();
+  $('#liveOptRow').classList.toggle('hidden',!live);
+  const ao=!!S.currentMatch?.atkOnly;$('#atkOnlyBtn').classList.toggle('on',ao);$('#atkOnlyBtn').setAttribute('aria-pressed',String(ao));
   $('#trajBtn').classList.toggle('hidden',live);$('#trajBtn').classList.toggle('on',S.traj);$('#trajBtn').setAttribute('aria-pressed',String(S.traj));
   $('#stepCourt').classList.toggle('hidden',noCourt);$('#courtCard').classList.toggle('hidden',noCourt);
   $('#stepOutcome').textContent=(noCourt?'3':'4')+' · '+t('step.outcome');
@@ -3376,6 +3392,12 @@ $('#stdBtn').onclick=()=>recordAction(STD_OUT[S.selFund]);
 $('#sbCollapse').onclick=()=>setSbFull(false);
 $('#sbUndoFull').onclick=()=>undoLast();
 $('#trajBtn').onclick=()=>{S.traj=!S.traj;try{localStorage.setItem('vbscout.traj',S.traj?'1':'0');}catch(_){}renderScout();toast(S.traj?t('traj.on'):t('traj.off'));};
+$('#atkOnlyBtn').onclick=async()=>{
+  const m=S.currentMatch;if(!m)return;
+  m.atkOnly=!m.atkOnly;await put('matches',m);
+  await resyncAuto(); // riallinea subito il fondamentale proposto (difesa ↔ attacco)
+  renderScout();toast(m.atkOnly?t('scout.atkOnlyOn'):t('scout.atkOnlyOff'));
+};
 $('#autoBtn').onclick=()=>{S.auto=!S.auto;try{localStorage.setItem('vbscout.auto',S.auto?'1':'0');}catch(_){}renderScout();toast(S.auto?t('scout.autoOn'):t('scout.autoOff'));};
 
 // video: auto-pausa mentre tagghi, ripresa dopo l'esito
@@ -3970,7 +3992,7 @@ async function recordActionInner(outcomeKey){
   resumeVideoIfNeeded();
   if(S.fast){
     // O2: pronto per la prossima azione → deseleziona e torna alla scelta del giocatore
-    if(!seqOn()&&!(oc&&oc.pt))S.selPlayer=null;renderScout();scrollToStep(S.selPlayer?(trajRequired()?$('#stepCourt'):$('#stepOutcome')):$('#stepPlayer'));
+    if(!seqOn()&&!(oc&&oc.pt)&&S.mode!=='live')S.selPlayer=null;renderScout(); // LIVE: liveNext ha già scelto (libero in difesa o nessuno)scrollToStep(S.selPlayer?(trajRequired()?$('#stepCourt'):$('#stepOutcome')):$('#stepPlayer'));
   }else{
     $('#courtHint').textContent=courtHintIdle();
     renderScout();
@@ -5468,14 +5490,14 @@ if('serviceWorker' in navigator){
 // =========================================================
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
-<ul><li><b>👋 Primo avvio più semplice:</b> chi apre VBScout per la prima volta vede in un solo riquadro cosa fa l'app, <b>come funziona</b> (ogni azione in 3 tocchi: giocatore, fondamentale, esito) e il pulsante <b>🧪 Guarda una partita di prova</b>. Niente più pulsanti doppi: i passi guidati compaiono quando apri la prova o crei la tua squadra.</li>
+<ul><li><b>🏐 Difesa più veloce nel LIVE:</b> quando tocca alla difesa il <b>libero in campo è già selezionato</b>: se difende lui basta <b>✓ Standard</b> (un tocco). E con il nuovo interruttore <b>🏐 Solo attacchi</b> (sotto i fondamentali) la difesa non viene più proposta: dopo battuta o attacco difeso si passa subito all'<b>attacco</b>. Uno scambio lungo scende da 9 a 5 tocchi. Vale solo per la partita aperta.</li>
+<li><b>👋 Primo avvio più semplice:</b> chi apre VBScout per la prima volta vede in un solo riquadro cosa fa l'app, <b>come funziona</b> (ogni azione in 3 tocchi: giocatore, fondamentale, esito) e il pulsante <b>🧪 Guarda una partita di prova</b>. Niente più pulsanti doppi: i passi guidati compaiono quando apri la prova o crei la tua squadra.</li>
 <li><b>📤 Condividi più sicuro:</b> «Invia partita» ora manda il file come <b>.txt</b>, che anche Chrome su Android accetta (prima il pulsante Condividi non faceva niente). Se un telefono rifiuta comunque la condivisione, l'app <b>salva il file nei Download</b> e ti dice come mandarlo da WhatsApp (📎 → Documento). Vale anche per PDF, card e clip.</li>
 <li><b>🔢 Numero e ruolo modificabili:</b> in Rosa tocca un giocatore per cambiare anche il <b>numero di maglia</b>; le azioni già segnate restano sue. E se un giocatore oggi fa l'opposto invece dello schiacciatore, nella <b>Formazione</b> apri <b>👕 Ruoli in questa partita</b>: cambia solo per quella partita, la Rosa e le statistiche delle altre partite restano giuste.</li>
 <li><b>🏐 Distribuzione attacco per rotazione:</b> in Stat, sotto «Per rotazione», vedi per P1–P6 a chi va la palla (schiacciatori, centrali, opposto) e con che rendimento. Se un solo ruolo prende il 70% o più delle palle compare <b>PREVEDIBILE</b>. Tocca una riga per vedere i singoli giocatori. È anche nel report PDF.</li>
 <li><b>↶ più chiaro:</b> annullando l'ultima azione il punteggio scende subito; con <b>Annulla</b> torna com'era.</li>
 <li><b>Fine partita:</b> nel riquadro «Partita finita» ci sono anche <b>📸 Card storia</b> e <b>📤 Invia partita</b>, senza tornare alla schermata Partita.</li>
 <li><b>🗑 Elimina la prova</b> ora si trova anche quando stai usando la tua squadra: sotto «Le tue squadre», accanto ad «Apri la partita di prova».</li>
-<li><b>👓 Più leggibile in palestra:</b> scritte piccole più grandi, grigi più chiari e, nel tema chiaro, arancione più scuro. Il registro azioni dello Scout ha righe più basse (ne vedi di più senza scorrere), con tempo e ✕ sempre a destra. Sotto il logo compare <b>SCOUTING DEMO</b> finché non attivi la licenza.</li>
 </ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
 <p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati di squadre, giocatori e partite restano solo sul tuo telefono: non vengono mai caricati su un server.</p>
@@ -5520,6 +5542,8 @@ const GUIDE=[
 <ul><li>A inizio scambio l'app <b>propone già il battitore</b> (o la ricezione).</li>
 <li><b>✓ Standard</b> registra con un tocco l'esito più comune.</li>
 <li><b>⚡ Veloce</b>: dopo il giocatore salta subito al fondamentale; <b>↺ Stesso giocatore</b> ripete l'ultimo.</li>
+<li><b>Difesa:</b> quando l'app propone la difesa, il <b>libero in campo è già selezionato</b>. Se ha difeso lui tocchi solo l'esito (o ✓ Standard); se ha difeso un altro, tocca quel giocatore.</li>
+<li><b>🏐 Solo attacchi</b> (sotto i fondamentali, solo nel LIVE): negli scambi lunghi la difesa <b>non viene più proposta</b> e dopo battuta, attacco difeso o muro l'app propone direttamente l'<b>attacco</b>. Esempio: battuta → difesa → attacco difeso → difesa → punto passa da 9 a 5 tocchi. Vale per la partita aperta; puoi spegnerlo quando vuoi. Una difesa la puoi sempre segnare toccando il chip <b>Difesa</b>. In quella partita le statistiche di difesa saranno parziali.</li>
 <li><b>Punto rapido</b> (tocca il punteggio): punto nostro, errore avversario, errore nostro, punto avversario… quando non vuoi registrare chi l'ha fatto.</li></ul>
 <div class="tip">Nel LIVE l'attacco ha quattro esiti: <b>punto</b>, <b>difeso</b> (palla rimasta in gioco), <b>murato</b> ed <b>errore</b>; ✓ Standard = difeso. Se segni anche i difesi, in Stat compaiono <b>Kill%</b> ed <b>Efficienza</b> dell'attacco; se segni solo gli attacchi che chiudono lo scambio vedi il Saldo (punti − errori − murati). Positivo e tocco muro si segnano nello scout da video.</div>`},
 {id:'video',ic:'🎬',t:'Scout da video',h:`
