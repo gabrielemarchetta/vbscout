@@ -108,6 +108,9 @@ input,select,textarea{font-family:inherit}
 .top .ctx b{color:var(--txt);font-size:13px}
 .top .ctx b,.top .ctx div{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
 .top .setbtn{width:44px;height:44px;flex:none;font-size:20px}
+.top .instbtn{height:44px;min-width:56px;flex:none;padding:2px 8px;border-radius:11px;font-size:18px;line-height:1;font-weight:800;white-space:nowrap;background:linear-gradient(180deg,var(--acc),var(--acc-d));color:var(--on-acc);border:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.top .instbtn small{font-size:10.5px;letter-spacing:.3px}
+.top .instbtn[hidden]{display:none}
 
 /* ---------- layout ---------- */
 .wrap{max-width:760px;margin:0 auto;padding:16px 16px 30px}
@@ -468,6 +471,7 @@ video{width:100%;border-radius:14px;background:#000;display:block}
 <div class="top">
   <div class="logo"><img class="ball" src="logo.png" alt="" width="34" height="34"><div>VBScout<small id="logoSub">SCOUTING PRO</small></div></div>
   <div class="ctx" id="ctxBox"><b id="ctxTeam">—</b><div id="ctxMatch" data-i18n="ctx.noMatch">nessuna partita</div></div>
+  <button class="instbtn" id="instTopBtn" type="button" hidden><span aria-hidden="true">📲</span><small data-i18n="inst.short">Installa</small></button>
   <button class="iconbtn setbtn" id="settingsBtn" type="button" data-i18n-aria="set.title" data-i18n-title="set.title" aria-label="Impostazioni" title="Impostazioni">⚙️</button>
 </div>
 
@@ -1016,6 +1020,11 @@ const I18N={
 'inst.ios':["Su iPhone: tocca Condividi ⬆️ in basso → «Aggiungi alla schermata Home».","On iPhone: tap Share ⬆️ → “Add to Home Screen”.","Auf dem iPhone: Teilen ⬆️ → „Zum Home-Bildschirm“.","En iPhone: toca Compartir ⬆️ → «Añadir a pantalla de inicio».","Sur iPhone : touche Partager ⬆️ → « Sur l'écran d'accueil »."],
 'inst.btn':["📲 Installa","📲 Install","📲 Installieren","📲 Instalar","📲 Installer"],
 'inst.no':["Non ora","Not now","Nicht jetzt","Ahora no","Pas maintenant"],
+'inst.short':["Installa","Install","Installieren","Instalar","Installer"],
+'inst.iosTitle':["Installa VBScout su iPhone","Install VBScout on iPhone","VBScout auf dem iPhone installieren","Instala VBScout en iPhone","Installe VBScout sur iPhone"],
+'inst.iosS1':["Tocca Condividi ⬆️ (in basso in Safari, in alto a destra in Chrome).","Tap Share ⬆️ (bottom in Safari, top right in Chrome).","Tippe auf Teilen ⬆️ (unten in Safari, oben rechts in Chrome).","Toca Compartir ⬆️ (abajo en Safari, arriba a la derecha en Chrome).","Touche Partager ⬆️ (en bas dans Safari, en haut à droite dans Chrome)."],
+'inst.iosS2':["Scorri e scegli «Aggiungi alla schermata Home».","Scroll and choose “Add to Home Screen”.","Scrolle und wähle „Zum Home-Bildschirm“.","Desliza y elige «Añadir a pantalla de inicio».","Fais défiler et choisis « Sur l'écran d'accueil »."],
+'inst.iosS3':["Tocca «Aggiungi»: da ora apri VBScout dall'icona, anche offline.","Tap “Add”: from now on open VBScout from the icon, even offline.","Tippe auf „Hinzufügen“: ab jetzt VBScout über das Symbol öffnen, auch offline.","Toca «Añadir»: desde ahora abre VBScout desde el icono, también sin conexión.","Touche « Ajouter » : ouvre désormais VBScout depuis l'icône, même hors ligne."],
 'inst.ok':["Ho capito","Got it","Verstanden","Entendido","Compris"],
 'inst.done':["✓ VBScout installato: aprilo dall'icona","✓ VBScout installed: open it from the icon","✓ VBScout installiert: über das Symbol öffnen","✓ VBScout instalado: ábrelo desde el icono","✓ VBScout installé : ouvre-le depuis l'icône"],
 'intro.h':["Scouting pallavolo dal telefono","Volleyball scouting from your phone","Volleyball-Scouting vom Handy","Scouting de voleibol desde el móvil","Le scouting volley sur ton téléphone"],
@@ -5490,20 +5499,21 @@ if('serviceWorker' in navigator){
 // =========================================================
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
-<ul><li><b>🏐 Difesa più veloce nel LIVE:</b> quando tocca alla difesa il <b>libero in campo è già selezionato</b>: se difende lui basta <b>✓ Standard</b> (un tocco). E con il nuovo interruttore <b>🏐 Solo attacchi</b> (sotto i fondamentali) la difesa non viene più proposta: dopo battuta o attacco difeso si passa subito all'<b>attacco</b>. Uno scambio lungo scende da 9 a 5 tocchi. Vale solo per la partita aperta.</li>
+<ul><li><b>📲 Installa l'app da subito:</b> appena apri il link compare in alto il pulsante arancione <b>📲 Installa</b> (e il riquadro «Installa VBScout sul telefono»). Su Android e computer (Chrome, Edge) un tocco e l'app è sull'icona; su iPhone ti mostra i 3 passi: Condividi ⬆️ → <b>Aggiungi alla schermata Home</b>. Quando l'app è installata il pulsante sparisce.</li>
+<li><b>🏐 Difesa più veloce nel LIVE:</b> quando tocca alla difesa il <b>libero in campo è già selezionato</b>: se difende lui basta <b>✓ Standard</b> (un tocco). E con il nuovo interruttore <b>🏐 Solo attacchi</b> (sotto i fondamentali) la difesa non viene più proposta: dopo battuta o attacco difeso si passa subito all'<b>attacco</b>. Uno scambio lungo scende da 9 a 5 tocchi. Vale solo per la partita aperta.</li>
 <li><b>👋 Primo avvio più semplice:</b> chi apre VBScout per la prima volta vede in un solo riquadro cosa fa l'app, <b>come funziona</b> (ogni azione in 3 tocchi: giocatore, fondamentale, esito) e il pulsante <b>🧪 Guarda una partita di prova</b>. Niente più pulsanti doppi: i passi guidati compaiono quando apri la prova o crei la tua squadra.</li>
 <li><b>📤 Condividi più sicuro:</b> «Invia partita» ora manda il file come <b>.txt</b>, che anche Chrome su Android accetta (prima il pulsante Condividi non faceva niente). Se un telefono rifiuta comunque la condivisione, l'app <b>salva il file nei Download</b> e ti dice come mandarlo da WhatsApp (📎 → Documento). Vale anche per PDF, card e clip.</li>
 <li><b>🔢 Numero e ruolo modificabili:</b> in Rosa tocca un giocatore per cambiare anche il <b>numero di maglia</b>; le azioni già segnate restano sue. E se un giocatore oggi fa l'opposto invece dello schiacciatore, nella <b>Formazione</b> apri <b>👕 Ruoli in questa partita</b>: cambia solo per quella partita, la Rosa e le statistiche delle altre partite restano giuste.</li>
 <li><b>🏐 Distribuzione attacco per rotazione:</b> in Stat, sotto «Per rotazione», vedi per P1–P6 a chi va la palla (schiacciatori, centrali, opposto) e con che rendimento. Se un solo ruolo prende il 70% o più delle palle compare <b>PREVEDIBILE</b>. Tocca una riga per vedere i singoli giocatori. È anche nel report PDF.</li>
 <li><b>↶ più chiaro:</b> annullando l'ultima azione il punteggio scende subito; con <b>Annulla</b> torna com'era.</li>
 <li><b>Fine partita:</b> nel riquadro «Partita finita» ci sono anche <b>📸 Card storia</b> e <b>📤 Invia partita</b>, senza tornare alla schermata Partita.</li>
-<li><b>🗑 Elimina la prova</b> ora si trova anche quando stai usando la tua squadra: sotto «Le tue squadre», accanto ad «Apri la partita di prova».</li>
 </ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
 <p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati di squadre, giocatori e partite restano solo sul tuo telefono: non vengono mai caricati su un server.</p>
 <h4>Installa l'app sul telefono</h4>
-<ul><li><b>Android (Chrome):</b> tocca <b>📲 Installa</b> nel riquadro della schermata Partita, oppure menu ⋮ → <b>Installa app</b> (o "Aggiungi a schermata Home").</li>
-<li><b>iPhone (Safari):</b> pulsante Condividi → <b>Aggiungi alla schermata Home</b>.</li>
+<ul><li><b>Android e computer (Chrome, Edge):</b> tocca il pulsante arancione <b>📲 Installa</b> in alto (c'è da subito, in ogni schermata) oppure nel riquadro della schermata Partita. Se non lo vedi: menu ⋮ → <b>Installa app</b> (o "Aggiungi a schermata Home").</li>
+<li><b>iPhone e iPad:</b> tocca <b>📲 Installa</b> in alto per vedere i passi: pulsante Condividi ⬆️ → <b>Aggiungi alla schermata Home</b> → Aggiungi.</li>
+<li>Quando apri VBScout dall'icona il pulsante 📲 Installa non compare più: vuol dire che è già installata.</li>
 <li><b>L'hai aperta da Instagram, TikTok o Facebook?</b> Sei nel browser interno del social: lì i dati restano chiusi dentro l'app del social e l'installazione non funziona. Tocca <b>Apri in Chrome</b> (Android) oppure ⋯ in alto a destra → <b>Apri nel browser esterno</b> (iPhone).</li></ul>
 <h4>Vuoi prima vedere come funziona?</h4>
 <p>Nella schermata <b>Partita</b> tocca <b>🧪 Guarda una partita di prova</b>: si crea una squadra con una partita già scoutata (dati inventati). Puoi aprire <b>Stat</b>, la <b>Mappa</b> e il <b>report PDF</b> come in una partita vera. Finché la guardi resta in alto il riquadro giallo <b>PARTITA DI PROVA</b>. Non conta nei limiti della demo e non si può rinominare. Quando hai finito tocca <b>🗑 Elimina la prova</b> (c'è anche sotto «Le tue squadre» quando hai selezionato la tua squadra, e toccando ✎ sulla squadra di prova), oppure <b>+ Crea la tua squadra</b> per iniziare con la tua.</p>
@@ -5635,7 +5645,8 @@ const GUIDE=[
 <li>La licenza vale su <b>un dispositivo</b>. Per spostarla: account → <b>Usa la licenza su questo dispositivo</b> (al massimo una volta ogni 7 giorni). Squadre e partite si spostano con Backup e Ripristina.</li>
 <li><b>Offline</b> la licenza resta valida 14 giorni: poi basta collegarsi a internet un attimo.</li></ul>`},
 {id:'faq',ic:'❓',t:'Problemi frequenti',h:`
-<ul><li><b>Tocco «Condividi» e non succede niente / compare il riquadro giallo</b>: il telefono non ha permesso la condivisione diretta. Il file è già nei <b>Download</b>: in WhatsApp tocca 📎 → <b>Documento</b> e sceglilo. Sull'altro dispositivo aprilo con «📥 Apri una partita ricevuta» (va bene sia .json sia .txt).</li>
+<ul><li><b>Non vedo il pulsante «📲 Installa»</b>: o l'app è già installata (aprila dall'icona), o sei nel browser interno di Instagram/TikTok/Facebook (apri il link in Chrome o Safari), o il browser non permette l'installazione (es. Firefox su Android: menu ⋮ → <b>Installa</b>). Su Chrome può comparire dopo qualche secondo dall'apertura.</li>
+<li><b>Tocco «Condividi» e non succede niente / compare il riquadro giallo</b>: il telefono non ha permesso la condivisione diretta. Il file è già nei <b>Download</b>: in WhatsApp tocca 📎 → <b>Documento</b> e sceglilo. Sull'altro dispositivo aprilo con «📥 Apri una partita ricevuta» (va bene sia .json sia .txt).</li>
 <li><b>Ho cambiato il ruolo in Rosa ma una partita già giocata mostra ancora quello vecchio</b>: è voluto, così le statistiche passate non cambiano. Se in quella partita il ruolo era sbagliato, aprila, vai in Formazione (⋯ → Formazione) e cambialo in <b>👕 Ruoli in questa partita</b>.</li>
 <li><b>Non trovo più il pulsante «+ Nuova squadra» / dice che nella demo c'è una sola squadra</b>: la squadra di prova (🧪) non conta. Se vedi ancora il limite, hai già creato la tua squadra: la demo ne permette una.</li>
 <li><b>Nel LIVE non trovo Cambio o Formazione</b>: il cambio è <b>🔄</b> accanto alla panchina; tutto il resto con <b>⋯</b> nella barra in alto (con <b>▴</b> la richiudi).</li>
@@ -5736,8 +5747,26 @@ const IN_APP=(()=>{
 })();
 const isStandalone=()=>!!((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true);
 let installEvt=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(curView==='match')renderInstallCard();});
-addEventListener('appinstalled',()=>{installEvt=null;renderInstallCard();toast(t('inst.done'));});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;renderInstallTop();if(curView==='match')renderInstallCard();});
+addEventListener('appinstalled',()=>{installEvt=null;renderInstallTop();renderInstallCard();toast(t('inst.done'));});
+// iPhone/iPad: niente prompt automatico (Apple non lo prevede) → istruzioni Condividi → Aggiungi alla schermata Home
+const IOS_CAN_ADD=()=>IS_IOS&&!IN_APP&&!isStandalone();
+function showIosInstall(){
+  modal(`<h2 style="margin:0 0 12px;font-size:20px">📲 ${t('inst.iosTitle')}</h2>
+    <ol style="margin:0 0 14px;padding-left:22px;line-height:1.5;font-size:15px"><li>${t('inst.iosS1')}</li><li>${t('inst.iosS2')}</li><li>${t('inst.iosS3')}</li></ol>
+    <button class="btn pri full" id="iosInstOk" type="button">${t('inst.ok')}</button>`);
+  $('#iosInstOk').onclick=()=>closeModal();
+}
+async function doInstall(){
+  if(installEvt){const e=installEvt;installEvt=null;try{await e.prompt();const ch=await e.userChoice;if(ch&&ch.outcome==='accepted')gcCount('installata',true);}catch(_){}renderInstallTop();renderInstallCard();return;}
+  if(IOS_CAN_ADD())showIosInstall();
+}
+// pulsante «📲 Installa» nella barra in alto: visibile da subito, su ogni schermata, finché l'app non è installata
+function renderInstallTop(){
+  const b=$('#instTopBtn');if(!b)return;
+  b.hidden=!(!IN_APP&&!isStandalone()&&(installEvt||IOS_CAN_ADD()));
+}
+$('#instTopBtn').onclick=doInstall;
 async function copyAppLink(){
   try{await navigator.clipboard.writeText(location.origin+location.pathname);toast(t('iab.copied'));}
   catch(_){toast(location.origin+location.pathname);}
@@ -5761,9 +5790,8 @@ function renderIabBanner(){
 function renderInstallCard(){
   const c=$('#installCard');if(!c)return;
   let hide=false;try{hide=localStorage.getItem('vbscout.instHide')==='1';}catch(_){}
-  const iosSafari=IS_IOS&&!/CriOS|FxiOS|EdgiOS/.test(UA);
-  // solo dopo aver creato qualcosa (al primo avvio la schermata resta pulita), mai dentro ai social
-  if(hide||IN_APP||isStandalone()||!S.teams.length||(!installEvt&&!iosSafari)){c.innerHTML='';return;}
+  // da subito, anche al primo avvio (sotto il riquadro di benvenuto); mai dentro ai social né se già installata
+  if(hide||IN_APP||isStandalone()||(!installEvt&&!IOS_CAN_ADD())){c.innerHTML='';return;}
   c.innerHTML=`<div class="card" style="margin:0 0 14px;border-color:var(--acc)">
     <b style="font-size:15px">📲 ${t('inst.title')}</b>
     <div style="font-size:13px;color:var(--mut);margin-top:4px;line-height:1.4">${t('inst.msg')}</div>
@@ -5772,7 +5800,7 @@ function renderInstallCard(){
       ${installEvt?`<button class="btn pri grow" id="instGo">${t('inst.btn')}</button>`:''}
       <button class="btn gho grow" id="instNo">${installEvt?t('inst.no'):t('inst.ok')}</button></div></div>`;
   const g=$('#instGo');
-  if(g)g.onclick=async()=>{const e=installEvt;if(!e)return;installEvt=null;try{await e.prompt();const ch=await e.userChoice;if(ch&&ch.outcome==='accepted')gcCount('installata',true);}catch(_){}renderInstallCard();};
+  if(g)g.onclick=doInstall;
   $('#instNo').onclick=()=>{try{localStorage.setItem('vbscout.instHide','1');}catch(_){}renderInstallCard();};
 }
 
@@ -5793,6 +5821,7 @@ let bootDone;const bootReady=new Promise(r=>bootDone=r);
   try{S.lastBackup=((await getOne('meta','bk'))||{}).at||0;}catch(_){S.lastBackup=0;}
   renderCtx();
   renderIabBanner();
+  renderInstallTop();
   renderMatchView();
   fixNavPad();
   bootDone();

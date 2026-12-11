@@ -3,6 +3,7 @@
   "short_name": "VBScout",
   "description": "Scouting avanzato per partite di pallavolo: live e da video, con traiettorie, zone ed esiti.",
   "lang": "it",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
