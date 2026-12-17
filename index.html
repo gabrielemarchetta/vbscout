@@ -275,7 +275,7 @@ body:not(.scout-split) #v-scout.video-on #vid,body:not(.scout-split) #v-scout.vi
 #v-scout.sc-compact #stepLog,#v-scout.sc-compact #logList{order:3}
 /* titoli dei passi: in LIVE restano nel flusso (per lo scorrimento) ma non occupano spazio */
 #v-scout.sc-compact #stepPlayer,#v-scout.sc-compact #stepFund,#v-scout.sc-compact #stepOutcome{font-size:0;height:0;margin:6px 0 0;overflow:hidden}
-#v-scout.sc-compact #scoutColMain>.card{padding:8px!important;margin-bottom:0!important}
+#v-scout.sc-compact #scoutColMain>.card,#v-scout.sc-compact #scoutColMain>.sgrp>.card{padding:8px!important;margin-bottom:0!important}
 #v-scout.sc-compact #fundChips{display:grid;grid-template-columns:repeat(auto-fit,minmax(50px,1fr));gap:5px}
 #v-scout.sc-compact #fundChips .chip{padding:8px 1px!important;font-size:11.5px;letter-spacing:-.2px;text-align:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #v-scout.mode-live #nextHint{display:none}
@@ -292,6 +292,7 @@ body:not(.scout-split) #v-scout.video-on #vid,body:not(.scout-split) #v-scout.vi
 #v-scout.sc-compact #stdBtn{margin-bottom:8px!important;min-height:44px;padding:8px}
 #v-scout.sc-compact #modeSeg{margin-bottom:6px!important}
 #vOptBtn,.vbar .chip{font-size:16px}
+.fstep .chip{min-height:44px;min-width:56px;justify-content:center}
 #skipBtn.on{background:var(--acc);color:var(--on-acc,#fff);border-color:var(--acc)}
 #skipBtn small{font-size:10.5px;opacity:.75}
 .scorebar{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:14px;padding:9px 11px;margin-bottom:12px;box-shadow:0 8px 20px var(--shadow)}
@@ -410,6 +411,52 @@ video{width:100%;border-radius:14px;background:#000;display:block}
   #v-scout.layout-split.video-on .courtwrap{max-width:300px}
 }
 
+/* gruppi dello scout: sul telefono non esistono (i figli restano nel flusso a colonna unica) */
+.sgrp{display:contents}
+/* tablet e computer in orizzontale (scout senza video affiancato): due colonne, tutto in una schermata.
+   Sinistra: giocatori e fondamentale. Destra: campo (video), esito, punto rapido. Sotto, a tutta larghezza, il registro. */
+@media (min-width:900px) and (orientation:landscape){
+  body.in-scout:not(.scout-split) .wrap{max-width:1280px}
+  body.in-scout:not(.scout-split) #v-scout.sc-compact #scoutColMain{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"a b" "a q";grid-template-rows:auto 1fr;column-gap:14px;align-items:start}
+  body.in-scout:not(.scout-split) #v-scout #scoutColMain>.sgrp{display:block;min-width:0}
+  body.in-scout:not(.scout-split) #v-scout #scoutGrpA{grid-area:a}
+  body.in-scout:not(.scout-split) #v-scout #scoutGrpB{grid-area:b}
+  body.in-scout:not(.scout-split) #v-scout #scoutGrpB>.card+.card{margin-top:8px}
+  body.in-scout:not(.scout-split) #v-scout #scoutGrpA>.card+.sec-title+.card{margin-top:0}
+  body.in-scout:not(.scout-split) #v-scout.sc-compact #quickPanel{grid-area:q;margin-top:8px}
+  body.in-scout:not(.scout-split) #v-scout #stepLog,body.in-scout:not(.scout-split) #v-scout #logList{grid-column:1/-1}
+  body.in-scout:not(.scout-split) #v-scout.sc-compact .pcell{min-height:58px}
+  body.in-scout:not(.scout-split) #v-scout.sc-compact .pcell .num{font-size:26px}
+  body.in-scout:not(.scout-split) #v-scout.sc-compact #outcomeGrid .out{min-height:64px}
+  body.in-scout:not(.scout-split) #v-scout.sc-compact #fundChips .chip{min-height:52px;font-size:13px}
+}
+/* invito a usare la tastiera: sempre nello scout da video, nel LIVE solo con mouse/tastiera */
+.kbhint{display:none;width:100%;margin-top:8px;min-height:44px;align-items:center;justify-content:center;gap:6px;border:1px dashed var(--teal);border-radius:10px;background:none;color:var(--txt);font:inherit;font-size:13px;font-weight:700;padding:6px 10px;cursor:pointer}
+#v-scout.video-on .kbhint{display:flex}
+@media (hover:hover) and (pointer:fine){#v-scout .kbhint{display:flex}}
+.edgrid{display:flex;flex-wrap:wrap;gap:6px}
+.edgrid .chip{min-height:44px}
+#edBody .out.sel{outline:3px solid var(--acc);outline-offset:1px}
+.kbtable{width:100%;border-collapse:collapse;font-size:14px}
+.kbtable td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.kbtable td:first-child{white-space:nowrap;width:38%}
+.kbtable kbd,.gdb kbd{display:inline-block;min-width:22px;text-align:center;font:700 13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--card2);border:1px solid var(--line2);border-bottom-width:2px;border-radius:6px;padding:0 6px;margin:1px 1px;color:var(--txt)}
+.kbtable h4{margin:12px 0 4px;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--mut)}
+/* pop-up «tipo attacco / tipo battuta» dopo l'esito */
+.subpop{position:fixed;left:50%;top:80px;transform:translateX(-50%);width:min(560px,calc(100% - 16px));z-index:78;background:var(--card);border:2px solid var(--teal);border-radius:16px;padding:10px 10px 8px;box-shadow:0 14px 34px var(--shadow);animation:subin .18s ease-out}
+@keyframes subin{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+.subpop-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 2px 8px}
+.subpop-head b{font-size:15px}
+.subpop-head span{font-size:12px;color:var(--mut);text-align:right}
+.subpop-chips{display:grid;grid-template-columns:repeat(4,1fr) 48px;gap:6px}
+.subpop-chips button{min-height:52px;border-radius:12px;border:1px solid var(--line2);background:var(--card2);color:var(--txt);font:inherit;font-weight:800;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;line-height:1.1}
+.subpop-chips button .ic{font-size:18px}
+.subpop-chips button.on{background:var(--teal);color:var(--on-teal);border-color:var(--teal)}
+.subpop-chips button.x{color:var(--mut);font-size:18px}
+.subpop-bar{height:4px;border-radius:2px;background:var(--line);margin-top:8px;overflow:hidden}
+.subpop-bar i{display:block;height:100%;width:100%;background:var(--teal);transform-origin:left}
+.subpop-bar i.run{animation:subbar var(--sub-ms,7000ms) linear forwards}
+@keyframes subbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 /* ---------- toast ---------- */
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);background:var(--card2);border:1px solid var(--line2);color:var(--txt);padding:11px 18px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:.25s;z-index:80;pointer-events:none;box-shadow:0 10px 30px var(--shadow)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -603,6 +650,12 @@ video{width:100%;border-radius:14px;background:#000;display:block}
         <button class="chip sm" id="apBtn" aria-pressed="false" data-i18n-aria="vid.apAria" aria-label="Pausa automatica mentre scegli">⏸ <span data-i18n="vid.ap">Auto-pausa</span></button>
         <button class="chip sm" id="skipBtn" aria-pressed="false">✂️ <span data-i18n="skip.btn">Salta pause</span> <small>beta</small></button>
       </div>
+      <div class="row fstep" style="gap:6px;flex-wrap:wrap;margin:0 0 8px">
+        <button class="chip sm" id="frBack" data-i18n-aria="vid.frBack" aria-label="Indietro di un fotogramma">◂ <span data-i18n="vid.frame">1 fotogramma</span></button>
+        <button class="chip sm" id="frFwd" data-i18n-aria="vid.frFwd" aria-label="Avanti di un fotogramma"><span data-i18n="vid.frame">1 fotogramma</span> ▸</button>
+        <button class="chip sm" id="secBack" data-i18n-aria="vid.secBack" aria-label="Indietro di 1 secondo">−1 s</button>
+        <button class="chip sm" id="secFwd" data-i18n-aria="vid.secFwd" aria-label="Avanti di 1 secondo">+1 s</button>
+      </div>
       <div id="vidResume" class="hidden" style="font-size:13px;color:var(--mut);background:var(--card2);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;margin:0 0 8px;line-height:1.4"></div>
       </div><!-- /vOpts -->
       <!-- comandi spostati dentro la barra del video attivo (vedi placeVidControls) -->
@@ -669,20 +722,25 @@ video{width:100%;border-radius:14px;background:#000;display:block}
       </div>
     </div>
 
+    <!-- tablet/PC in orizzontale: due colonne (A = giocatori e fondamentale, B = campo, esito e punto rapido); sul telefono le colonne "spariscono" (display:contents) -->
+    <div class="sgrp sgrp-a" id="scoutGrpA">
     <!-- step 1: player -->
     <div class="sec-title" id="stepPlayer" data-i18n="step.player">1 · Giocatore</div>
-    <div class="card"><div class="pgrid" id="scoutPlayers"></div></div>
+    <div class="card" id="playersCard"><div class="pgrid" id="scoutPlayers"></div></div>
 
     <!-- step 2: fundamental -->
     <div class="sec-title" id="stepFund" data-i18n="step.fund">2 · Fondamentale</div>
-    <div class="card"><div class="chips" id="fundChips"></div>
+    <div class="card" id="fundCard"><div class="chips" id="fundChips"></div>
       <button class="btn sm gho full hidden" id="samePlayerBtn" style="margin-top:10px">↺ Stesso giocatore</button>
       <div class="row" style="margin-top:10px;gap:8px"><button class="chip sm" id="autoBtn" aria-pressed="false">🔁 <span data-i18n="step.auto">Sequenza auto (video)</span></button><button class="chip sm" id="trajBtn" aria-pressed="true">📍 <span data-i18n="traj.btn">Traiettorie</span></button><span id="nextHint" style="font-size:12px;color:var(--mut2)"></span></div>
-      <div class="row hidden" id="liveOptRow" style="margin-top:10px;gap:8px"><button class="chip sm" id="atkOnlyBtn" style="min-height:44px" aria-pressed="false" data-i18n-aria="scout.atkOnlyAria" aria-label="Solo attacchi: dopo battuta o attacco difeso propone l'attacco invece della difesa">🏐 <span data-i18n="scout.atkOnly">Solo attacchi</span></button></div></div>
+      <div class="row hidden" id="liveOptRow" style="margin-top:10px;gap:8px"><button class="chip sm" id="atkOnlyBtn" style="min-height:44px" aria-pressed="false" data-i18n-aria="scout.atkOnlyAria" aria-label="Solo attacchi: dopo battuta o attacco difeso propone l'attacco invece della difesa">🏐 <span data-i18n="scout.atkOnly">Solo attacchi</span></button></div>
+      <button type="button" class="kbhint" id="kbHintBtn" data-i18n-aria="kb.open" aria-label="Scorciatoie da tastiera">⌨️ <span data-i18n="kb.hint">Usa la tastiera: vedi i tasti</span></button></div>
 
     <!-- step 2b: set destination (only for alzata) -->
     <div class="sec-title hidden" id="setCallTitle" data-i18n="step.setCall">Alzata · dove alza</div>
     <div class="card hidden" id="setCallCard"><div class="chips" id="setCallChips"></div></div>
+    </div><!-- /sgrp-a -->
+    <div class="sgrp sgrp-b" id="scoutGrpB">
 
     <!-- step 3: court -->
     <div class="sec-title" id="stepCourt"><span data-i18n="step.court">3 · Traiettoria</span> <span class="tag" id="courtTag">tocca 2 punti</span></div>
@@ -697,14 +755,10 @@ video{width:100%;border-radius:14px;background:#000;display:block}
 
     <!-- step 4: outcome -->
     <div class="sec-title" id="stepOutcome">4 · Esito</div>
-    <div class="card"><button class="btn full" id="stdBtn" style="margin-bottom:10px"></button><div class="outs" id="outcomeGrid"></div>
+    <div class="card" id="outcomeCard"><button class="btn full" id="stdBtn" style="margin-bottom:10px"></button><div class="outs" id="outcomeGrid"></div>
       <div id="lastBar" class="hidden" style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"></div></div>
 
-    <!-- step 4b: sottotipo opzionale dell'ultima azione (battuta / attacco) -->
-    <div class="card hidden" id="subTypeCard" aria-live="polite">
-      <div class="row" style="justify-content:space-between;margin-bottom:8px"><b id="subTypeTitle" style="font-size:13px">Tipo</b><span id="subTypeInfo" style="font-size:12px;color:var(--mut2)"></span></div>
-      <div class="chips" id="subTypeChips"></div>
-    </div>
+    </div><!-- /sgrp-b -->
 
     <!-- live log -->
     <div class="sec-title" id="stepLog"><span data-i18n="log.title">Azioni registrate</span> <span class="tag" id="logCount">0</span></div>
@@ -826,6 +880,12 @@ video{width:100%;border-radius:14px;background:#000;display:block}
   <button data-v="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-i18n="nav.stats">STAT</span></button>
 </nav>
 
+<!-- sottotipo opzionale dell'ultima azione (battuta / attacco): pop-up sopra lo scout, sparisce da solo -->
+<div class="subpop hidden" id="subTypeCard" role="dialog" aria-live="polite" aria-labelledby="subTypeTitle">
+  <div class="subpop-head"><b id="subTypeTitle">Tipo</b><span id="subTypeInfo"></span></div>
+  <div class="subpop-chips" id="subTypeChips"></div>
+  <div class="subpop-bar"><i id="subTypeBarFill"></i></div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="toast act" id="toastAct" role="status" aria-live="polite"><span id="toastActMsg"></span><button type="button" id="toastActBtn" data-i18n="c.undo">Annulla</button></div>
 <div id="modalRoot"></div>
@@ -1382,6 +1442,44 @@ const I18N={
 'rec.drawTraj':["Disegna la traiettoria sul campo","Draw the trajectory on the court","Flugbahn auf dem Feld zeichnen","Dibuja la trayectoria en el campo","Trace la trajectoire sur le terrain"],
 'sub.last':["ultima azione","last action","letzte Aktion","última acción","dernière action"],
 'sub.closeAria':["Chiudi senza scegliere","Close without choosing","Ohne Auswahl schließen","Cerrar sin elegir","Fermer sans choisir"],
+'ed.aria':["Correggi l'ultima azione", "Fix the last action", "Letzte Aktion korrigieren", "Corregir la última acción", "Corriger la dernière action"],
+'ed.title':["Correggi l'ultima azione", "Fix the last action", "Letzte Aktion korrigieren", "Corregir la última acción", "Corriger la dernière action"],
+'ed.sub':["Cambia giocatore, fondamentale o esito: punteggio, battuta e rotazione si sistemano da soli.", "Change player, skill or outcome: score, serve and rotation update by themselves.", "Spieler, Element oder Ergebnis ändern: Spielstand, Aufschlag und Rotation passen sich an.", "Cambia jugador, fundamento o resultado: marcador, saque y rotación se ajustan solos.", "Change joueur, geste ou résultat : score, service et rotation se mettent à jour seuls."],
+'ed.save':["Salva correzione", "Save fix", "Korrektur speichern", "Guardar corrección", "Enregistrer"],
+'ed.cancel':["Annulla", "Cancel", "Abbrechen", "Cancelar", "Annuler"],
+'ed.player':["Giocatore", "Player", "Spieler", "Jugador", "Joueur"],
+'ed.fund':["Fondamentale", "Skill", "Element", "Fundamento", "Geste"],
+'ed.outcome':["Esito", "Outcome", "Ergebnis", "Resultado", "Résultat"],
+'kb.open':["Scorciatoie da tastiera", "Keyboard shortcuts", "Tastenkürzel", "Atajos de teclado", "Raccourcis clavier"],
+'kb.hint':["Usa la tastiera: vedi i tasti","Use the keyboard: see the keys","Tastatur nutzen: Tasten ansehen","Usa el teclado: ver las teclas","Utilise le clavier : voir les touches"],
+'kb.title':["Scouting con la tastiera", "Scouting with the keyboard", "Scouten mit der Tastatur", "Scouting con el teclado", "Scouting au clavier"],
+'kb.sub':["Su computer o tablet con tastiera: un'azione = numero di maglia, lettera del fondamentale, simbolo dell'esito (es. 7 A #).", "On a computer or tablet with keyboard: one action = shirt number, skill letter, outcome symbol (e.g. 7 A #).", "Am Computer oder Tablet mit Tastatur: eine Aktion = Rückennummer, Buchstabe, Ergebnis (z. B. 7 A #).", "En ordenador o tablet con teclado: una acción = dorsal, letra del fundamento, símbolo del resultado (ej. 7 A #).", "Sur ordinateur ou tablette avec clavier : une action = numéro, lettre du geste, symbole du résultat (ex. 7 A #)."],
+'kb.hScout':["Azioni", "Actions", "Aktionen", "Acciones", "Actions"],
+'kb.player':["numero di maglia = giocatore (anche a 2 cifre)", "shirt number = player (2 digits too)", "Rückennummer = Spieler (auch 2-stellig)", "dorsal = jugador (también 2 cifras)", "numéro = joueur (aussi à 2 chiffres)"],
+'kb.fund':["battuta, ricezione, alzata, attacco, difesa, muro", "serve, reception, set, attack, dig, block", "Aufschlag, Annahme, Zuspiel, Angriff, Abwehr, Block", "saque, recepción, colocación, ataque, defensa, bloqueo", "service, réception, passe, attaque, défense, contre"],
+'kb.outcome':["esito (V = tocco muro)", "outcome (V = block touch)", "Ergebnis (V = Blockberührung)", "resultado (V = toque de bloqueo)", "résultat (V = touche de contre)"],
+'kb.pe':["P = punto (#) · E = errore (=)", "P = point (#) · E = error (=)", "P = Punkt (#) · E = Fehler (=)", "P = punto (#) · E = error (=)", "P = point (#) · E = faute (=)"],
+'kb.std':["esito standard", "standard outcome", "Standardergebnis", "resultado estándar", "résultat standard"],
+'kb.subtype':["tipo attacco/battuta nel pop-up", "attack/serve type in the pop-up", "Angriffs-/Aufschlagart im Pop-up", "tipo de ataque/saque en el pop-up", "type d'attaque/service dans le pop-up"],
+'kb.undo':["annulla l'ultima azione", "undo last action", "letzte Aktion rückgängig", "deshacer la última acción", "annuler la dernière action"],
+'kb.esc':["deseleziona / chiude il pop-up", "deselect / close the pop-up", "abwählen / Pop-up schließen", "deseleccionar / cerrar el pop-up", "désélectionner / fermer le pop-up"],
+'kb.hVideo':["Video", "Video", "Video", "Vídeo", "Vidéo"],
+'kb.play':["play / pausa", "play / pause", "Play / Pause", "reproducir / pausa", "lecture / pause"],
+'kb.s3':["indietro / avanti 3 s", "back / forward 3 s", "3 s zurück / vor", "atrás / adelante 3 s", "reculer / avancer 3 s"],
+'kb.s1':["indietro / avanti 1 s", "back / forward 1 s", "1 s zurück / vor", "atrás / adelante 1 s", "reculer / avancer 1 s"],
+'kb.frame':["un fotogramma indietro / avanti (si ferma)", "one frame back / forward (pauses)", "ein Bild zurück / vor (pausiert)", "un fotograma atrás / adelante (pausa)", "une image en arrière / en avant (pause)"],
+'kb.rally':["scambio precedente / successivo", "previous / next rally", "vorheriger / nächster Ballwechsel", "rally anterior / siguiente", "échange précédent / suivant"],
+'kb.help':["apre questo elenco", "opens this list", "öffnet diese Liste", "abre esta lista", "ouvre cette liste"],
+'kb.guide':["Guida tastiera", "Keyboard guide", "Tastatur-Anleitung", "Guía del teclado", "Guide clavier"],
+'kb.ok':["Ho capito", "Got it", "Verstanden", "Entendido", "Compris"],
+'kb.enter':["Invio", "Enter", "Enter", "Intro", "Entrée"],
+'kb.space':["Spazio", "Space", "Leertaste", "Espacio", "Espace"],
+'kb.shift':["Maiusc", "Shift", "Umschalt", "Mayús", "Maj"],
+'vid.frBack':["Indietro di un fotogramma", "One frame back", "Ein Bild zurück", "Un fotograma atrás", "Une image en arrière"],
+'vid.frFwd':["Avanti di un fotogramma", "One frame forward", "Ein Bild vor", "Un fotograma adelante", "Une image en avant"],
+'vid.frame':["1 fotogramma", "1 frame", "1 Bild", "1 fotograma", "1 image"],
+'vid.secBack':["Indietro di 1 secondo", "Back 1 second", "1 Sekunde zurück", "Atrás 1 segundo", "Reculer d'1 seconde"],
+'vid.secFwd':["Avanti di 1 secondo", "Forward 1 second", "1 Sekunde vor", "Adelante 1 segundo", "Avancer d'1 seconde"],
 'sub.noBench':["Nessun giocatore in panchina","No players on the bench","Keine Spieler auf der Bank","Ningún jugador en el banquillo","Aucun joueur sur le banc"],
 'sub.out':["Esce","Out","Raus","Sale","Sort"],
 'sub.in':["Entra","In","Rein","Entra","Entre"],
@@ -1872,6 +1970,7 @@ function show(v){
   if(v==='roster') renderRoster();
   if(v==='scout')  renderScout();
   document.body.classList.toggle('in-scout',v==='scout');
+  if(v!=='scout')renderSubType(); // il pop-up «tipo attacco/battuta» resta solo nello Scout
   // prima apertura dello Scout per questa partita: riallinea la proposta (battitore / ricezione / prossimo fondamentale)
   if(v==='scout'&&S.currentMatch&&S._syncFor!==S.currentMatch.id){S._syncFor=S.currentMatch.id;resyncAuto().then(()=>{if(curView==='scout')renderScout();});}
   if(v==='scout')setTimeout(()=>{applyVideoLayout();fixStickyTop();},0);
@@ -3004,27 +3103,51 @@ function trajOn(){return S.mode==='video'&&S.traj;}
 // traiettoria "proposta" (lo scout porta al campo) per battuta, attacco, alzata; mai obbligatoria
 function trajRequired(){if(!trajOn())return false;return S.selFund==='battuta'||S.selFund==='attacco'||S.selFund==='alzata';} // traiettoria obbligatoria solo per battuta, attacco, alzata; ricezione, difesa e muro la hanno facoltativa
 // ----- sottotipo opzionale (tipo battuta / tipo attacco) dell'ultima azione registrata -----
-// In modalità standard la card sta sotto gli esiti; in modalità veloce sopra la griglia giocatori (dove si torna dopo l'esito).
+// Pop-up sopra lo scout, subito sotto barra punteggio / video fissi (in basso ci sono gli esiti della prossima azione).
+// Sparisce da solo dopo SUB_MS o alla scelta; non blocca il resto dello schermo.
+const SUB_MS=7000;
+let subTimer=null;
+function hideSubPop(){clearTimeout(subTimer);subTimer=null;S.subPending=null;$('#subTypeCard').classList.add('hidden');}
+function subPopTop(){
+  let top=8;
+  const cand=['.top','#scoreBar','#miniScore'];
+  if(stickyVideo())cand.push('#scoutColVideo');
+  for(const q of cand){
+    const el=$(q);if(!el||el.offsetParent===null)continue;
+    const r=el.getBoundingClientRect();
+    if(r.height>0&&r.bottom>0&&r.top<window.innerHeight*0.6)top=Math.max(top,r.bottom+6);
+  }
+  return Math.min(top,Math.max(8,window.innerHeight-190));
+}
 function renderSubType(){
   const card=$('#subTypeCard'),sp=S.subPending;
-  const st=sp&&S.currentMatch&&sp.a.matchId===S.currentMatch.id?SUBTYPES[sp.a.fund]:null;
-  if(!st){card.classList.add('hidden');return;}
-  const anchor=S.fast?$('#stepPlayer'):$('#outcomeGrid').parentElement;
-  if(card.previousElementSibling!==anchor)anchor.after(card);
+  const st=sp&&S.currentMatch&&sp.a.matchId===S.currentMatch.id&&!$('#v-scout').classList.contains('hidden')?SUBTYPES[sp.a.fund]:null;
+  if(!st){clearTimeout(subTimer);subTimer=null;card.classList.add('hidden');return;}
   const p=S.players.find(x=>x.id===sp.a.playerId),cur=sp.a[st.field]||null;
-  $('#subTypeTitle').textContent=st.title+' '+t('c.optional');
-  $('#subTypeInfo').textContent=`${t('sub.last')} · #${p?p.number:'?'} ${FUNDAMENTALS[sp.a.fund].label} ${sp.a.outcome}`;
-  $('#subTypeChips').innerHTML=st.list.map(x=>`<button class="chip teal ${cur===x.k?'on':''}" data-st="${x.k}" aria-pressed="${cur===x.k}">${x.ico} ${x.lbl}</button>`).join('')
-    +`<button class="chip" data-st="" aria-label="${t('sub.closeAria')}">✕</button>`;
-  $$('#subTypeChips .chip').forEach(b=>b.onclick=async()=>{
+  const o=FUNDAMENTALS[sp.a.fund].outcomes.find(x=>x.k===sp.a.outcome);
+  $('#subTypeTitle').textContent=st.title+'?';
+  $('#subTypeInfo').textContent=`#${p?p.number:'?'} ${FUNDAMENTALS[sp.a.fund].label} · ${o?o.lbl:sp.a.outcome} · ${t('c.optional')}`;
+  $('#subTypeChips').innerHTML=st.list.map(x=>`<button type="button" class="${cur===x.k?'on':''}" data-st="${x.k}" aria-pressed="${cur===x.k}"><span class="ic">${x.ico}</span>${x.lbl}</button>`).join('')
+    +`<button type="button" class="x" data-st="" aria-label="${t('sub.closeAria')}">✕</button>`;
+  $$('#subTypeChips button').forEach(b=>b.onclick=async()=>{
     const k=b.dataset.st;
-    if(!k){S.subPending=null;renderSubType();return;}
+    if(!k){hideSubPop();return;}
     sp.a[st.field]=cur===k?null:k; // ritocco = deseleziona
     await put('actions',sp.a);
-    renderSubType();renderLog();
+    renderLog();
     if(sp.a[st.field])toast(st.title+': '+st.list.find(x=>x.k===k).lbl+' ✓');
+    hideSubPop();
   });
+  if(card.parentElement!==document.body)document.body.appendChild(card);
+  card.style.top=subPopTop()+'px';
+  const shown=!card.classList.contains('hidden')&&card.dataset.aid===sp.a.id;
   card.classList.remove('hidden');
+  if(!shown){ // nuova azione: barra del tempo e timer da capo
+    card.dataset.aid=sp.a.id;
+    const bar=$('#subTypeBarFill');bar.classList.remove('run');void bar.offsetWidth;
+    card.style.setProperty('--sub-ms',SUB_MS+'ms');bar.classList.add('run');
+    clearTimeout(subTimer);subTimer=setTimeout(()=>{if(S.subPending===sp)hideSubPop();},SUB_MS);
+  }
 }
 // scroll a uno step tenendo conto di top bar + scorebar sticky
 function scrollToStep(el){
@@ -3110,6 +3233,13 @@ document.addEventListener('keydown',e=>{
   const click=sel=>{const b=$(sel);if(b&&!b.disabled&&b.offsetParent!==null){b.click();return true;}return false;};
   if((e.ctrlKey&&(k==='z'||k==='Z'))){e.preventDefault();undoLast();return;}
   if(e.ctrlKey)return;
+  if(k==='?'){e.preventDefault();kbSheet();return;}
+  // pop-up «tipo attacco/battuta» aperto: Maiusc + 1…4 sceglie il tipo
+  if(S.subPending&&e.shiftKey&&/^Digit[1-4]$/.test(e.code)&&!$('#subTypeCard').classList.contains('hidden')){
+    e.preventDefault();const b=$$('#subTypeChips [data-st]')[+e.code.slice(5)-1];if(b&&b.dataset.st)b.click();return;
+  }
+  if(video&&(k===','||k==='.')){e.preventDefault();vidStep(k===','?-FRAME:FRAME,true);return;}
+  if(video&&(k==='<'||k==='>')){e.preventDefault();vidStep(k==='<'?-1:1,false);return;}
   if(k===' '&&video){e.preventDefault();click(S.vsrc==='yt'?'#ytPlay':'#vPlay');return;}
   if((k==='ArrowLeft'||k==='ArrowRight')&&video){
     e.preventDefault();
@@ -3117,21 +3247,49 @@ document.addEventListener('keydown',e=>{
     else click(S.vsrc==='yt'?(k==='ArrowLeft'?'#ytBack':'#ytFwd'):(k==='ArrowLeft'?'#vBack':'#vFwd'));
     return;
   }
-  if(k==='Escape'){S.selPlayer=null;S.from=null;S.to=null;S.fromAuto=false;renderScout();return;}
-  if(k==='Enter'){if(click('#stdBtn'))e.preventDefault();return;}
+  if(k==='Escape'){if(S.subPending){hideSubPop();return;}S.markT=null;S.selPlayer=null;S.from=null;S.to=null;S.fromAuto=false;renderScout();return;}
+  if(k==='Enter'){markHit();if(click('#stdBtn'))e.preventDefault();return;}
   if(/^[0-9]$/.test(k)){ // numero di maglia (anche a 2 cifre, digitate entro 0,7 s)
     clearTimeout(kbNumT);kbNum=(kbNum+k).slice(-2);kbNumT=setTimeout(()=>{kbNum='';},700);
     const pls=teamPlayers(),on=fieldPlayerMap();
     const find=n=>pls.filter(p=>String(p.number)===n).sort((a,b)=>(on.has(b.id)&&!on.get(b.id).out?1:0)-(on.has(a.id)&&!on.get(a.id).out?1:0))[0];
     const p=find(kbNum)||find(k);
-    if(p){S.selPlayer=p.id;renderScout();}
+    if(p){markHit();S.selPlayer=p.id;renderScout();}
     return;
   }
   const fk={b:'battuta',r:'ricezione',l:'alzata',a:'attacco',d:'difesa',m:'muro'}[k.toLowerCase()];
-  if(fk&&click(`#fundChips [data-f="${fk}"]`))return;
+  if(fk){markHit();if(click(`#fundChips [data-f="${fk}"]`))return;}
   const ok={'#':'#','+':'+','-':'-','=':'=','/':'/','v':'v','V':'v','p':'#','P':'#','e':'=','E':'='}[k];
-  if(ok)click(`#outcomeGrid [data-o="${CSS.escape(ok)}"]`);
+  if(ok){markHit();click(`#outcomeGrid [data-o="${CSS.escape(ok)}"]`);}
 });
+// elenco dei tasti (pulsante ⌨️ nello Scout o tasto ?)
+function kbSheet(){
+  const r=(keys,txt)=>`<tr><td>${keys.map(x=>`<kbd>${x}</kbd>`).join(' ')}</td><td>${txt}</td></tr>`;
+  modal(`<h2 style="margin:0 0 4px;font-size:22px">⌨️ ${t('kb.title')}</h2>
+    <p style="color:var(--mut);margin:0 0 10px;font-size:13px">${t('kb.sub')}</p>
+    <table class="kbtable">
+      <tr><td colspan="2"><h4>${t('kb.hScout')}</h4></td></tr>
+      ${r(['7','11'],t('kb.player'))}
+      ${r(['B','R','L','A','D','M'],t('kb.fund'))}
+      ${r(['#','+','-','=','/','V'],t('kb.outcome'))}
+      ${r(['P','E'],t('kb.pe'))}
+      ${r([t('kb.enter')],t('kb.std'))}
+      ${r([t('kb.shift'),'1…4'],t('kb.subtype'))}
+      ${r(['Ctrl','Z'],t('kb.undo'))}
+      ${r(['Esc'],t('kb.esc'))}
+      <tr><td colspan="2"><h4>${t('kb.hVideo')}</h4></td></tr>
+      ${r([t('kb.space')],t('kb.play'))}
+      ${r(['←','→'],t('kb.s3'))}
+      ${r(['<','>'],t('kb.s1'))}
+      ${r([',','.'],t('kb.frame'))}
+      ${r([t('kb.shift'),'←','→'],t('kb.rally'))}
+      ${r(['?'],t('kb.help'))}
+    </table>
+    <div class="row" style="margin-top:14px"><button class="btn gho grow" id="kbGuide">❓ ${t('kb.guide')}</button><button class="btn pri grow" id="kbOk">${t('kb.ok')}</button></div>`);
+  $('#kbOk').onclick=()=>closeModal();
+  $('#kbGuide').onclick=()=>{closeModal();guideSheet('keys');};
+}
+$('#kbHintBtn').onclick=()=>kbSheet();
 // ---------- LIVE: barra compatta ----------
 try{S.sbFull=localStorage.getItem('vbscout.sbFull')==='1';}catch(_){S.sbFull=false;}
 function renderSbCompact(){
@@ -3426,13 +3584,15 @@ function resumeVideoIfNeeded(){
   if(S.vsrc==='yt'){if(ytPlayer&&ytPlayer.playVideo){ytPlayer.playVideo();$('#ytPlay').textContent='⏸';}}
   else{vEl().play().catch(()=>{});$('#vPlay').textContent='⏸';}
 }
-['#scoutPlayers','#fundChips','#court','#stdBtn','#outcomeGrid'].forEach(q=>{const e=$(q);if(e)e.addEventListener('pointerdown',autoPauseTrigger,true);});
+// tempo del colpo (video): si fissa al PRIMO tocco dell'azione, non all'esito → clip centrate sull'azione
+function markHit(){if(S.mode!=='video')return;const tm=currentVideoTime();if(tm==null)return;if(S.markT==null||tm<S.markT||tm-S.markT>HIT_MAX)S.markT=tm;}
+['#scoutPlayers','#fundChips','#court','#stdBtn','#outcomeGrid'].forEach(q=>{const e=$(q);if(e){e.addEventListener('pointerdown',markHit,true);e.addEventListener('pointerdown',autoPauseTrigger,true);}});
 function syncAp(){$('#apBtn').classList.toggle('on',S.autoPause);$('#apBtn').setAttribute('aria-pressed',S.autoPause);}
 $('#apBtn').onclick=()=>{S.autoPause=!S.autoPause;try{localStorage.setItem('vbscout.ap',S.autoPause?'1':'0');}catch(_){}syncAp();toast(S.autoPause?t('vid.apOn'):t('vid.apOff'));};
 syncAp();
 
 // video: velocità e salto tra scambi (usa i tempi delle battute/ricezioni già taggate)
-const RATES=[1,1.5,2,0.5];
+const RATES=[1,1.5,2,0.5,0.25];
 function applyRate(){try{vEl().playbackRate=S.rate;}catch(_){}try{ytPlayer&&ytPlayer.setPlaybackRate&&ytPlayer.setPlaybackRate(S.rate);}catch(_){}$('#spdBtn').textContent='⏩ '+S.rate+'×';}
 $('#spdBtn').onclick=()=>{S.rate=RATES[(RATES.indexOf(S.rate)+1)%RATES.length];applyRate();};
 document.addEventListener('loadedmetadata',e=>{if(e.target.id==='vid')applyRate();},true);
@@ -3975,7 +4135,11 @@ async function recordActionInner(outcomeKey){
   // O2: in modalità veloce la traiettoria è facoltativa (tranne battuta/attacco); se iniziata va completata
   const hasTraj=!!(S.from&&S.to);
   // la traiettoria è facoltativa: se manca o è incompleta l'azione si registra senza
-  const videoTime=currentVideoTime();
+  let videoTime=currentVideoTime();
+  // con il video: vale il tempo del primo tocco se è recente (al massimo HIT_MAX secondi prima dell'esito)
+  let hit=false;
+  if(videoTime!=null&&S.markT!=null&&S.markT<=videoTime&&videoTime-S.markT<=HIT_MAX){videoTime=S.markT;hit=true;}
+  S.markT=null;
   const oc=FUNDAMENTALS[S.selFund].outcomes.find(x=>x.k===outcomeKey);
   const m=S.currentMatch;
   const a={
@@ -3987,7 +4151,7 @@ async function recordActionInner(outcomeKey){
     serveType:null, attackType:null, // opzionali, impostabili subito dopo l'esito
     rotation:curSetterZone(), phase:phaseNow(), // O3: K1 ricezione / K2 battuta
     playerZone:playerZoneNow(S.selPlayer), formationSnapshot:formationSnapshot(), // zona del giocatore e 6 in campo al momento dell'azione
-    setNum:m.curSet+1, mode:S.mode, videoTime,
+    setNum:m.curSet+1, mode:S.mode, videoTime, vtHit:hit||undefined, // vtHit: videoTime = momento del colpo (clip più corte)
     ts:Date.now()
   };
   // auto-punteggio: solo se l'esito è terminale (punto o errore)
@@ -4060,11 +4224,12 @@ async function renderLog(){
     const stp=subtypeOf(a),stTxt=stp?` <span style="color:var(--mut);font-size:12px">(${stp.lbl})</span>`:'';
     return `<div class="logrow lg"><span class="dot" style="background:${col}"></span>
       <div class="lg-main"><b>#${p?p.number:'?'}</b> ${fund?fund.label:''} <span style="color:${col};font-weight:800">${esc(a.outcome)}</span>${stTxt}${sc}${rot}${pz}${zn}</div>
-      <span class="meta">${tm}${delBtn}</span></div>`;
+      <span class="meta">${tm}${a.id===acts[0].id&&canEditAction(a)?`<button class="iconbtn sm" data-ea="${a.id}" aria-label="${t('ed.aria')}" title="${t('ed.aria')}" style="width:44px;height:44px;font-size:16px;margin-left:6px;display:inline-flex;align-items:center;justify-content:center">✏️</button>`:''}${delBtn}</span></div>`;
   };
   $('#logList').innerHTML=acts.slice(0,14).map(rowHtml).join('')||`<div class="empty" style="padding:20px">${t('log.empty')}</div>`;
   const lb=$('#lastBar');
   if(lb){lb.innerHTML=acts.length?`<div style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut2);font-weight:700;margin-bottom:2px">${t('log.last')}</div>`+rowHtml(acts[0]):'';lb.classList.toggle('hidden',!acts.length);}
+  $$('[data-ea]').forEach(b=>b.onclick=()=>{const a=acts.find(x=>x.id===b.dataset.ea);if(a)editActionSheet(a);});
   $$('[data-da]').forEach(b=>b.onclick=async()=>{
     const a=acts.find(x=>x.id===b.dataset.da);if(!a)return;
     await commitPendingDelete(); // una sola eliminazione in sospeso alla volta
@@ -4074,11 +4239,81 @@ async function renderLog(){
       ()=>{if(S.pendingDel===a)commitPendingDelete();});
   });
 }
+// ----- correggi l'ultima azione (giocatore, fondamentale, esito) senza cancellarla -----
+// Solo l'ultima azione del set in corso: se cambia chi fa il punto, si sistemano punteggio, battuta e rotazione.
+function canEditAction(a){const m=S.currentMatch;return !!(a&&!a.generic&&m&&a.matchId===m.id&&!m.finished&&a.setNum===m.curSet+1&&FUNDAMENTALS[a.fund]);}
+function editActionSheet(a){
+  if(!canEditAction(a))return;
+  const ed={p:a.playerId,f:a.fund,o:a.outcome};
+  const on=fieldPlayerMap();
+  const inField=p=>on.has(p.id)&&!on.get(p.id).out?0:1;
+  const pls=teamPlayers().sort((x,y)=>inField(x)-inField(y)||x.number-y.number);
+  const draw=()=>{
+    const fks=FUND_KEYS.filter(k=>k!=='alzata'||a.mode==='video'||a.fund==='alzata');
+    const outs=FUNDAMENTALS[ed.f].outcomes;
+    if(!outs.some(x=>x.k===ed.o))ed.o=STD_OUT[ed.f];
+    $('#edBody').innerHTML=`
+      <label class="fld">${t('ed.player')}</label>
+      <div class="edgrid">${pls.map(p=>`<button type="button" class="chip ${ed.p===p.id?'on':''}" data-ep="${p.id}" aria-pressed="${ed.p===p.id}"><b>${p.number}</b>&nbsp;${esc(shortName(p))}</button>`).join('')}</div>
+      <label class="fld" style="margin-top:12px">${t('ed.fund')}</label>
+      <div class="edgrid">${fks.map(k=>`<button type="button" class="chip ${ed.f===k?'on':''}" data-ef="${k}" aria-pressed="${ed.f===k}">${FUNDAMENTALS[k].label}</button>`).join('')}</div>
+      <label class="fld" style="margin-top:12px">${t('ed.outcome')}</label>
+      <div class="outs">${outs.map(o=>`<button type="button" class="out ${o.cls} ${ed.o===o.k?'sel':''}" data-eo="${esc(o.k)}" aria-pressed="${ed.o===o.k}"><span class="badge">${o.k}</span><span class="lbl">${o.lbl}</span></button>`).join('')}</div>`;
+    $$('#edBody [data-ep]').forEach(b=>b.onclick=()=>{ed.p=b.dataset.ep;draw();});
+    $$('#edBody [data-ef]').forEach(b=>b.onclick=()=>{ed.f=b.dataset.ef;draw();});
+    $$('#edBody [data-eo]').forEach(b=>b.onclick=()=>{ed.o=b.dataset.eo;draw();});
+  };
+  modal(`<h2 style="margin:0 0 4px;font-size:22px">✏️ ${t('ed.title')}</h2>
+    <p style="color:var(--mut);margin:0 0 12px;font-size:13px">${t('ed.sub')}</p>
+    <div id="edBody"></div>
+    <div class="row" style="margin-top:14px"><button class="btn gho grow" id="edCancel">${t('ed.cancel')}</button><button class="btn pri grow" id="edSave">✓ ${t('ed.save')}</button></div>`);
+  draw();
+  $('#edCancel').onclick=()=>closeModal();
+  $('#edSave').onclick=async()=>{closeModal();await applyActionEdit(a,ed.p,ed.f,ed.o);};
+}
+async function applyActionEdit(a,np,nf,no){
+  const m=S.currentMatch;if(!canEditAction(a))return;
+  const s=m.sets[a.setNum-1];
+  const oldPt=actionPoint(a);
+  const newO=FUNDAMENTALS[nf].outcomes.find(x=>x.k===no);const newPt=newO?newO.pt:null;
+  if(np!==a.playerId){
+    a.playerId=np;
+    const z=(a.formationSnapshot||[]).find(x=>x.playerId===np);
+    a.playerZone=z?z.zone:null;
+  }
+  if(nf!==a.fund){
+    a.serveType=null;a.attackType=null;
+    if(nf!=='alzata')a.setCall=null;
+    a.fund=nf;
+  }
+  a.outcome=no;
+  let so='';
+  if(oldPt!==newPt){
+    // toglie l'effetto del vecchio esito (punto, cambio palla, rotazione)...
+    if(oldPt){
+      if(oldPt==='us')s.us=Math.max(0,s.us-1);else s.them=Math.max(0,s.them-1);
+      if(a.prevServe){s.serve=a.prevServe;if(a.autoRot){const lu=s.lu||m;lu.rotStep=a.prevRotStep;}}
+      a.prevServe=undefined;a.prevRotStep=undefined;a.autoRot=undefined;
+    }
+    // ...e applica quello nuovo
+    if(newPt){if(newPt==='us')s.us++;else s.them++;so=applyServeAfterPoint(a,newPt);}
+    S.rally=newPt?null:{key:rallyKey(),on:true};
+    await put('matches',m);
+  }
+  await put('actions',a);
+  if(S.subPending&&S.subPending.a.id===a.id)hideSubPop();
+  S.selPlayer=null;S.from=null;S.to=null;S.fromAuto=false;
+  await resyncAuto();
+  renderScore();renderScout();
+  buzz(30);
+  const p=S.players.find(x=>x.id===np);
+  toast(`✏️ #${p?p.number:'?'} ${FUNDAMENTALS[nf].label}: ${newO?newO.lbl:no}${so} ✓`);
+}
 // O13: esegue davvero l'eliminazione in sospeso (dopo il timeout dell'"Annulla")
 async function commitPendingDelete(){
   const a=S.pendingDel;if(!a)return;
   S.pendingDel=null;
-  if(S.subPending&&S.subPending.a.id===a.id)S.subPending=null;
+  if(S.subPending&&S.subPending.a.id===a.id){S.subPending=null;renderSubType();}
   const later=(await getByIndex('actions','match',a.matchId)).some(x=>x.ts>a.ts&&x.id!==a.id);
   await del('actions',a.id);
   // B1: annulla l'effetto dell'azione sul punteggio del suo set
@@ -4160,6 +4395,20 @@ $('#vPlay').onclick=()=>{const v=vEl();if(v.paused){v.play();$('#vPlay').textCon
 $('#vBack').onclick=()=>{vEl().currentTime=Math.max(0,vEl().currentTime-3);};
 $('#vFwd').onclick=()=>{vEl().currentTime+=3;};
 $('#vSeek').oninput=e=>{vEl().currentTime=+e.target.value;};
+// passo fine: un fotogramma (1/25 s, il video si ferma) oppure ±1 s. Su YouTube il fotogramma è approssimato.
+const FRAME=1/25;
+function vidStep(sec,pause){
+  if(S.mode!=='video')return;
+  stopClipWatch();
+  if(pause&&vidPlaying())vidPause();
+  if(S.vsrc==='yt'){if(ytPlayer&&ytPlayer.seekTo)ytPlayer.seekTo(Math.max(0,ytPlayer.getCurrentTime()+sec),true);return;}
+  const v=vEl();if(!v.src)return;
+  v.currentTime=Math.max(0,Math.min((v.duration||1e9),v.currentTime+sec));
+}
+$('#frBack').onclick=()=>vidStep(-FRAME,true);
+$('#frFwd').onclick=()=>vidStep(FRAME,true);
+$('#secBack').onclick=()=>vidStep(-1,false);
+$('#secFwd').onclick=()=>vidStep(1,false);
 function updVTime(){const v=vEl();$('#vTime').textContent=fmtTime(v.currentTime)+' / '+fmtTime(v.duration)+(skip.on&&skip.state==='dead'?'  '+t('skip.dead'):'');$('#vSeek').value=v.currentTime;vidMemTick();}
 document.addEventListener('timeupdate',e=>{if(e.target.id==='vid')updVTime();},true);
 
@@ -4303,6 +4552,8 @@ $('#skipBtn').onclick=()=>setSkip(!skip.on);
 //  VIDEO INTERATTIVO (O7) — seek dal log, clip e playlist
 // =========================================================
 const CLIP_PRE=5, CLIP_POST=2;       // secondi prima/dopo il tag (il tag arriva a fine azione)
+const HIT_PRE=3, HIT_POST=3, HIT_MAX=12; // azioni con il tempo del colpo (vtHit): clip da 3 s prima a 3 s dopo
+const clipPre=a=>a&&a.vtHit?HIT_PRE:CLIP_PRE, clipPost=a=>a&&a.vtHit?HIT_POST:CLIP_POST;
 const ACT_CACHE=new Map();           // id → azione, alimentata da log/statistiche/mappa
 function cacheActions(list){for(const a of list)ACT_CACHE.set(a.id,a);}
 function vlinkHtml(a){return `<button class="vlink" data-seek="${a.id}" aria-label="${t('vid.seekAria',{t:fmtTime(a.videoTime)})}">▶ ${fmtTime(a.videoTime)}</button>`;}
@@ -4352,10 +4603,10 @@ async function playAction(id){
       return toast(t('vid.loadFirst'));
     }
   }
-  const start=Math.max(0,a.videoTime-CLIP_PRE);
+  const start=Math.max(0,a.videoTime-clipPre(a));
   stopClipWatch();
   vidSeekPlay(start);
-  clip.end=a.videoTime+CLIP_POST;
+  clip.end=a.videoTime+clipPost(a);
   clip.timer=setInterval(()=>{
     if(clip.end==null||vidNow()<clip.end)return;
     stopClipWatch();
@@ -4402,7 +4653,7 @@ async function exportClips(){
   if(skip.on)setSkip(false);
   stopClipWatch();v.pause();
   const oldRate=v.playbackRate;v.playbackRate=1;
-  const secs=Math.round(items.length*(CLIP_PRE+CLIP_POST));
+  const secs=Math.round(items.reduce((n,a)=>n+clipPre(a)+clipPost(a),0));
   modal(`<h2 style="margin:0 0 6px;font-size:22px" id="crTitle">${t('clip.recording',{i:1,n:items.length})}</h2>
     <p style="color:var(--mut);font-size:13px;margin:0 0 14px">${t('clip.hint',{s:secs})}</p>
     <button class="btn gho full" id="crStop">${t('clip.stop')}</button>`);
@@ -4414,7 +4665,7 @@ async function exportClips(){
     clipRec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
     const seek=tt=>new Promise(r=>{const h=()=>{v.removeEventListener('seeked',h);r();};v.addEventListener('seeked',h);v.currentTime=tt;setTimeout(h,3000);});
     for(let i=0;i<items.length&&!stopped;i++){
-      const a=items[i],start=Math.max(0,a.videoTime-CLIP_PRE),end=Math.min(v.duration,a.videoTime+CLIP_POST);
+      const a=items[i],start=Math.max(0,a.videoTime-clipPre(a)),end=Math.min(v.duration,a.videoTime+clipPost(a));
       const ti=$('#crTitle');if(ti)ti.textContent=t('clip.recording',{i:i+1,n:items.length});
       await seek(start);
       if(clipRec.state==='inactive')clipRec.start(500);else clipRec.resume();
@@ -5379,6 +5630,7 @@ function cleanImportedAction(a){
   for(const k of ['fromZone','toZone'])if(a[k]!=null&&!ZONE_RE.test(a[k]))a[k]=null;
   if(a.setCall!=null&&!SET_CALLS.includes(a.setCall))a.setCall=null;
   for(const fk in SUBTYPES){const st=SUBTYPES[fk];if(a[st.field]!=null&&!st.list.some(x=>x.k===a[st.field]))a[st.field]=null;}
+  a.vtHit=a.vtHit===true||undefined;
   return a;
 }
 $('#importBtn').onclick=()=>$('#importFile').click();
@@ -5512,14 +5764,15 @@ if('serviceWorker' in navigator){
 // =========================================================
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
-<ul><li><b>🔢 Demo: 2 partite in tutto:</b> la demo gratuita comprende <b>2 partite in totale</b>, contando anche quelle aperte con <b>📥 Apri una partita ricevuta</b>. Eliminare una partita non libera più posto. Le partite che hai già restano tue: le apri, vedi le statistiche ed esporti il PDF. La partita di prova 🧪 non conta.</li>
+<ul>
+<li><b>🏷️ Tipo attacco e battuta in un pop-up:</b> dopo l'esito di un attacco o di una battuta compare in alto, sotto il punteggio, un riquadro con <b>Attacco · Pallonetto · Primo tempo · Pipe</b> (o Float · Salto-float · Salto · Corsa). Un tocco e si chiude; se non ti serve sparisce da solo dopo 7 secondi (la barretta mostra il tempo) o con ✕.</li>
+<li><b>🖥️ Tablet e computer in orizzontale:</b> lo Scout usa tutta la larghezza su <b>due colonne</b>: a sinistra giocatori e fondamentale, a destra campo, esito e punto rapido. Tutto in una schermata, senza scorrere, con pulsanti più grandi.</li>
+<li><b>✏️ Correggi l'ultima azione:</b> se hai sbagliato giocatore, fondamentale o esito non serve più cancellare e rifare: tocca <b>✏️</b> accanto all'ultima azione, cambia quello che serve e salva. Se cambia chi ha fatto il punto, punteggio, battuta e rotazione si sistemano da soli.</li>
+<li><b>🎞️ Video più preciso:</b> nelle opzioni ⚙ del video ci sono <b>◂ 1 fotogramma ▸</b> e <b>−1 s / +1 s</b>, e la velocità arriva a <b>0,25×</b>. Il minuto dell'azione ora è quello del <b>primo tocco</b> (quando scegli il giocatore), non dell'esito: le clip partono 3 secondi prima e sono centrate sul colpo.</li>
+<li><b>⌨️ Scouting con la tastiera:</b> su computer o tablet con tastiera scrivi <b>7 A #</b> (giocatore, fondamentale, esito) invece di toccare. Nello Scout il pulsante <b>⌨️ Usa la tastiera</b> (o il tasto <b>?</b>) mostra tutti i tasti; c'è anche il nuovo capitolo <b>⌨️ Tastiera</b> della guida.</li>
+<li><b>🔢 Demo: 2 partite in tutto:</b> la demo gratuita comprende <b>2 partite in totale</b>, contando anche quelle aperte con <b>📥 Apri una partita ricevuta</b>. Eliminare una partita non libera più posto. Le partite che hai già restano tue: le apri, vedi le statistiche ed esporti il PDF. La partita di prova 🧪 non conta.</li>
 <li><b>📲 Installa l'app da subito:</b> appena apri il link compare in alto il pulsante arancione <b>📲 Installa</b> (e il riquadro «Installa VBScout sul telefono»). Su Android e computer (Chrome, Edge) un tocco e l'app è sull'icona; su iPhone ti mostra i 3 passi: Condividi ⬆️ → <b>Aggiungi alla schermata Home</b>. Quando l'app è installata il pulsante sparisce.</li>
 <li><b>🏐 Difesa più veloce nel LIVE:</b> quando tocca alla difesa il <b>libero in campo è già selezionato</b>: se difende lui basta <b>✓ Standard</b> (un tocco). E con il nuovo interruttore <b>🏐 Solo attacchi</b> (sotto i fondamentali) la difesa non viene più proposta: dopo battuta o attacco difeso si passa subito all'<b>attacco</b>. Uno scambio lungo scende da 9 a 5 tocchi. Vale solo per la partita aperta.</li>
-<li><b>👋 Primo avvio più semplice:</b> chi apre VBScout per la prima volta vede in un solo riquadro cosa fa l'app, <b>come funziona</b> (ogni azione in 3 tocchi: giocatore, fondamentale, esito) e il pulsante <b>🧪 Guarda una partita di prova</b>. Niente più pulsanti doppi: i passi guidati compaiono quando apri la prova o crei la tua squadra.</li>
-<li><b>📤 Condividi più sicuro:</b> «Invia partita» ora manda il file come <b>.txt</b>, che anche Chrome su Android accetta (prima il pulsante Condividi non faceva niente). Se un telefono rifiuta comunque la condivisione, l'app <b>salva il file nei Download</b> e ti dice come mandarlo da WhatsApp (📎 → Documento). Vale anche per PDF, card e clip.</li>
-<li><b>🔢 Numero e ruolo modificabili:</b> in Rosa tocca un giocatore per cambiare anche il <b>numero di maglia</b>; le azioni già segnate restano sue. E se un giocatore oggi fa l'opposto invece dello schiacciatore, nella <b>Formazione</b> apri <b>👕 Ruoli in questa partita</b>: cambia solo per quella partita, la Rosa e le statistiche delle altre partite restano giuste.</li>
-<li><b>🏐 Distribuzione attacco per rotazione:</b> in Stat, sotto «Per rotazione», vedi per P1–P6 a chi va la palla (schiacciatori, centrali, opposto) e con che rendimento. Se un solo ruolo prende il 70% o più delle palle compare <b>PREVEDIBILE</b>. Tocca una riga per vedere i singoli giocatori. È anche nel report PDF.</li>
-<li><b>↶ più chiaro:</b> annullando l'ultima azione il punteggio scende subito; con <b>Annulla</b> torna com'era.</li>
 </ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
 <p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati di squadre, giocatori e partite restano solo sul tuo telefono: non vengono mai caricati su un server.</p>
@@ -5560,7 +5813,11 @@ const GUIDE=[
 <li><b>🔄 Cambio</b> accanto alla panchina: scegli chi esce e chi entra e il cambio si conferma da solo (se sbagli, <b>↶</b>).</li>
 <li>I 6 in campo sono <b>disposti come sul campo</b>: rete in alto, prima linea 4 · 3 · 2, seconda linea 5 · 6 · 1 (il libero prende il posto di chi sostituisce). La <b>panchina</b> è chiusa in una tendina: tocca <b>Panchina ▾</b> per aprirla.</li>
 <li>Mentre sei nello Scout lo <b>schermo resta acceso</b>. Su Android ogni azione registrata dà una <b>breve vibrazione</b> (più lunga quando è punto).</li>
-<li>Sbagliato? Tocca <b>↶</b>: l'ultima azione sparisce e il punteggio si corregge <b>subito</b>. Per qualche secondo puoi ancora toccare <b>Annulla</b> per rimetterla com'era.</li></ul>
+<li>Sbagliato? Tocca <b>↶</b>: l'ultima azione sparisce e il punteggio si corregge <b>subito</b>. Per qualche secondo puoi ancora toccare <b>Annulla</b> per rimetterla com'era.</li>
+<li><b>✏️ Correggi invece di cancellare:</b> accanto all'ultima azione c'è <b>✏️</b>. Esempio: hai segnato l'attacco di #7 «Difeso» ma era punto → ✏️ → <b>#</b> → Salva. Punteggio, battuta e rotazione si aggiornano da soli. Funziona sull'ultima azione del set in corso.</li>
+<li><b>Tipo di attacco o battuta:</b> dopo l'esito compare un <b>pop-up</b> sotto il punteggio (Attacco, Pallonetto, Primo tempo, Pipe · Float, Salto-float, Salto, Corsa). È facoltativo: tocca il tipo oppure ignoralo, sparisce da solo dopo 7 secondi.</li>
+<li><b>Tablet o computer in orizzontale:</b> lo Scout si dispone su <b>due colonne</b> (giocatori e fondamentale a sinistra, esito e punto rapido a destra), tutto senza scorrere.</li>
+<li>Con una tastiera collegata puoi scoutare anche <b>senza toccare lo schermo</b>: vedi il capitolo <b>⌨️ Tastiera</b>.</li></ul>
 <h4>Per andare più veloce</h4>
 <ul><li>A inizio scambio l'app <b>propone già il battitore</b> (o la ricezione).</li>
 <li><b>✓ Standard</b> registra con un tocco l'esito più comune.</li>
@@ -5582,7 +5839,8 @@ const GUIDE=[
 <h4>3 · I comandi del video</h4>
 <p>Quando il video è caricato resta <b>fisso in alto</b> mentre scorri giocatori, campo ed esiti. Sotto c'è una sola riga di comandi: <b>⏮ ⏪ ▶ ⏩ ⏭</b>, la barra del tempo e <b>⚙</b>, che apre le opzioni (sorgente, Affianca, velocità, auto-pausa, salta pause).</p>
 <ul><li><b>⏪ / ⏩</b>: indietro / avanti di 3 secondi.</li>
-<li><b>⏩ 1×</b>: velocità 1× → 1,5× → 2× → 0,5×. A 1,5× o 2× scorri le fasi morte; a 0,5× guardi bene un attacco o un muro.</li>
+<li><b>⏩ 1×</b>: velocità 1× → 1,5× → 2× → 0,5× → 0,25×. A 1,5× o 2× scorri le fasi morte; a 0,5× o 0,25× guardi bene un attacco o un muro.</li>
+<li><b>◂ 1 fotogramma ▸</b> (in ⚙): il video si ferma e va avanti o indietro di un fotogramma, per vedere il <b>punto esatto di contatto</b> o le mani del muro. <b>−1 s / +1 s</b> per piccoli spostamenti. Con YouTube il fotogramma è approssimato.</li>
 <li><b>⏸ Auto-pausa</b>: il video si ferma mentre scegli giocatore e fondamentale e <b>riparte da solo</b> dopo l'esito. È il modo più comodo per non perdere azioni.</li>
 <li><b>⏮ Scambio / Scambio ⏭</b>: salta all'inizio dello scambio precedente o successivo (tra quelli già scoutati). Utile per ricontrollare.</li>
 <li><b>✂️ Salta pause</b> (beta, solo file locale): l'app ascolta il <b>fischio dell'arbitro</b>. Dopo il fischio di fine scambio il video va a 3×, al fischio della battuta torna a velocità normale poco prima del servizio. In palestre molto rumorose o con altri campi vicini può sbagliare: tocca un comando o un giocatore e torna subito normale.</li>
@@ -5595,8 +5853,9 @@ const GUIDE=[
 <li>Durante lo scambio i giocatori sul campo si spostano nelle <b>posizioni di gioco</b> (cambio di posto del 5-1): palleggiatore tra 2 e 3, opposto in 2, schiacciatore in 4, centrale in 3, libero in 5. A inizio scambio tornano nelle zone di rotazione.</li></ul>
 <h4>5 · Sequenza automatica 🔁</h4>
 <p>Con <b>🔁 Sequenza auto</b> attiva, dopo ogni esito l'app <b>propone già il fondamentale successivo</b> (ricezione → alzata → attacco → difesa…) e, quando è chiaro, anche il giocatore: il battitore in zona 1 e il palleggiatore per l'alzata. Se scegli la <b>direzione dell'alzata</b>, propone anche <b>chi attacca</b>: posto 4 → schiacciatore in prima linea, primo tempo e sette → centrale, posto 2 → opposto, pipe → schiacciatore in seconda linea, seconda linea → opposto dietro. Tu tocchi solo il giocatore (se serve) e l'esito: si va molto più veloci.</p>
-<h4>Scorciatoie da tastiera (computer o tablet con tastiera)</h4>
-<ul><li><b>Spazio</b> play/pausa · <b>← / →</b> indietro/avanti 3 s · <b>Maiusc + ← / →</b> scambio precedente/successivo.</li>
+<h4>⌨️ Usa la tastiera (computer o tablet con tastiera)</h4>
+<div class="tip">Sul computer lo scout da video è molto più veloce con la tastiera: una mano sui tasti, niente mouse. Nello Scout tocca <b>⌨️ Usa la tastiera</b> (o premi <b>?</b>) per vedere tutti i tasti. Dettagli nel capitolo <b>⌨️ Tastiera</b>.</div>
+<ul><li><b>Spazio</b> play/pausa · <b>← / →</b> indietro/avanti 3 s · <b>&lt; / &gt;</b> indietro/avanti 1 s · <b>, / .</b> un fotogramma · <b>Maiusc + ← / →</b> scambio precedente/successivo.</li>
 <li><b>Numero di maglia</b> (anche a 2 cifre) = scegli il giocatore.</li>
 <li><b>B</b> battuta · <b>R</b> ricezione · <b>L</b> alzata · <b>A</b> attacco · <b>D</b> difesa · <b>M</b> muro.</li>
 <li>Esito: <b># + - = /</b> e <b>V</b> (tocco muro); in più <b>P</b> = # e <b>E</b> = errore. <b>Invio</b> = esito standard.</li>
@@ -5605,7 +5864,7 @@ const GUIDE=[
 <ul><li><b>Azioni registrate</b> (sotto lo scout): tocca il minuto <b>▶ 12:34</b> per rivedere quell'azione.</li>
 <li><b>Stat → Numeri</b>: nella tabella per giocatore tocca <b>Rivedi le azioni in video</b> → parte la sequenza di tutte le sue azioni.</li>
 <li><b>Stat → Mappa</b>: i punti con il <b>bordo bianco</b> hanno il video, toccali per rivederli; <b>Riproduci tutte in sequenza</b> crea una playlist (es. tutti gli attacchi da zona 4).</li>
-<li>Nella playlist usi <b>⏮ ⏭</b> per passare da una clip all'altra e <b>✕</b> per chiudere. Ogni clip parte 5 secondi prima del momento in cui hai registrato l'azione.</li>
+<li>Nella playlist usi <b>⏮ ⏭</b> per passare da una clip all'altra e <b>✕</b> per chiudere. Ogni clip parte <b>3 secondi prima del primo tocco</b> dell'azione (quando hai scelto il giocatore) e finisce 3 secondi dopo. Le azioni registrate prima di questa versione partono 5 secondi prima dell'esito.</li>
 <li><b>🎬 Esporta clip</b> (nella playlist): crea un unico video con tutte le clip, da mandare su WhatsApp o salvare. La registrazione avviene in tempo reale (circa 7 secondi per clip). Funziona con un file locale su Chrome (Android o computer); su iPhone/iPad non è supportato.</li></ul>
 <div class="tip"><b>Consigli</b><br>• Registra l'esito <b>appena finisce l'azione</b>: così la clip è centrata.<br>• Per riprendere: telefono fisso dietro il campo, un po' in alto, con tutto il campo inquadrato.<br>• Una partita intera si scouta bene a 1,5× con Auto-pausa e Sequenza auto attive.<br>• Le clip sono perfette da mostrare alla squadra: "ecco i nostri attacchi murati".</div>`},
 {id:'score',ic:'🔄',t:'Cambi, punteggio e correzioni',h:`
@@ -5614,7 +5873,24 @@ const GUIDE=[
 <li><b>BAT / RIC</b>: indica chi sta battendo. Se l'app è fuori fase, toccalo per correggere.</li>
 <li><b>Rotazione ◀ ▶</b>: sposta la rotazione a mano se serve.</li>
 <li><b>+ / −</b> sotto i punteggi: correzione manuale del punteggio (finisce nelle statistiche come "correzione").</li>
-<li><b>Azione sbagliata?</b> In <b>Azioni registrate</b> eliminala con il pulsante accanto (per qualche secondo puoi ancora toccare <b>Annulla</b>).</li></ul>`},
+<li><b>Azione sbagliata?</b> Se è l'ultima, tocca <b>✏️</b> accanto ad essa e correggi giocatore, fondamentale o esito: punteggio, battuta e rotazione si sistemano da soli. Le azioni più vecchie si eliminano con <b>✕</b> (per qualche secondo puoi ancora toccare <b>Annulla</b>).</li></ul>`},
+{id:'keys',ic:'⌨️',t:'Tastiera (computer e tablet)',h:`
+<p>Con un computer o un tablet con tastiera puoi scoutare <b>senza toccare lo schermo</b>: è il modo più veloce per lo <b>scout da video</b> (una mano sui tasti, il video sempre davanti). Funziona anche nel LIVE.</p>
+<div class="tip">Nello Scout tocca <b>⌨️ Usa la tastiera</b> sotto i fondamentali, o premi <b>?</b>, per avere sempre sotto mano l'elenco dei tasti.</div>
+<h4>Un'azione = 3 tasti</h4>
+<ol><li><b>Numero di maglia</b> del giocatore (es. <kbd>7</kbd>, oppure <kbd>1</kbd><kbd>1</kbd> per il numero 11, digitati di seguito).</li>
+<li><b>Lettera del fondamentale</b>: <kbd>B</kbd> battuta · <kbd>R</kbd> ricezione · <kbd>L</kbd> alzata · <kbd>A</kbd> attacco · <kbd>D</kbd> difesa · <kbd>M</kbd> muro. Spesso è già proposto e puoi saltarla.</li>
+<li><b>Esito</b>: <kbd>#</kbd> <kbd>+</kbd> <kbd>-</kbd> <kbd>=</kbd> <kbd>/</kbd> e <kbd>V</kbd> (tocco muro). Più comodi: <kbd>P</kbd> = punto (#), <kbd>E</kbd> = errore (=), <kbd>Invio</kbd> = esito standard.</li></ol>
+<p>Esempio: <kbd>7</kbd> <kbd>A</kbd> <kbd>P</kbd> = attacco punto del numero 7. Subito dopo, nel pop-up del tipo, <kbd>Maiusc</kbd>+<kbd>2</kbd> = pallonetto.</p>
+<h4>Video</h4>
+<ul><li><kbd>Spazio</kbd> play / pausa.</li>
+<li><kbd>←</kbd> <kbd>→</kbd> indietro / avanti 3 secondi · <kbd>&lt;</kbd> <kbd>&gt;</kbd> 1 secondo.</li>
+<li><kbd>,</kbd> <kbd>.</kbd> un fotogramma indietro / avanti (il video si ferma).</li>
+<li><kbd>Maiusc</kbd> + <kbd>←</kbd> <kbd>→</kbd> scambio precedente / successivo.</li></ul>
+<h4>Correzioni</h4>
+<ul><li><kbd>Ctrl</kbd> + <kbd>Z</kbd> annulla l'ultima azione.</li>
+<li><kbd>Esc</kbd> deseleziona il giocatore o chiude il pop-up del tipo.</li></ul>
+<div class="tip">I tasti non funzionano mentre scrivi in un campo di testo o con una finestra aperta. Su tablet Android e iPad serve una tastiera fisica (Bluetooth o cover con tastiera).</div>`},
 {id:'end',ic:'🏁',t:'Fine set e fine partita',h:`
 <ul><li>Quando una squadra arriva a 25 (15 nel tie-break) con 2 punti di vantaggio, l'app propone di <b>chiudere il set</b>. Se un punto è sbagliato tocca <b>Continua</b> e correggi.</li>
 <li>Puoi anche chiuderlo a mano con <b>Chiudi set ▸</b>.</li>
@@ -5665,6 +5941,7 @@ const GUIDE=[
 <li><b>Non trovo più il pulsante «+ Nuova squadra» / dice che nella demo c'è una sola squadra</b>: la squadra di prova (🧪) non conta. Se vedi ancora il limite, hai già creato la tua squadra: la demo ne permette una.</li>
 <li><b>Nel LIVE non trovo Cambio o Formazione</b>: il cambio è <b>🔄</b> accanto alla panchina; tutto il resto con <b>⋯</b> nella barra in alto (con <b>▴</b> la richiudi).</li>
 <li><b>Dove sono i comandi del video (velocità, auto-pausa, YouTube…)?</b> Tocca <b>⚙</b> nella riga sotto al video.</li>
+<li><b>Il riquadro «Tipo attacco» copre i pulsanti</b>: sparisce da solo dopo 7 secondi; per chiuderlo subito tocca <b>✕</b> (o <kbd>Esc</kbd> sulla tastiera).</li>
 <li><b>Il campo delle traiettorie è girato o al contrario rispetto al video</b>: sta in orizzontale per stare sotto al video; tocca <b>⇄ Cambia lato</b> per mettere la tua squadra dalla parte giusta.</li>
 <li><b>Salta pause (✂️) va veloce durante il gioco</b>: ha perso un fischio. Tocca un giocatore o un comando del video e torna normale; se succede spesso spegnilo.</li>
 <li><b>Esporta clip non funziona</b>: serve un file video locale (non YouTube) e Chrome su Android o computer.</li>
