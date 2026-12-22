@@ -160,7 +160,7 @@ html.nointro #introCard{display:none}
 .introTryD{color:var(--mut2);font-size:12px;line-height:1.4;margin:6px 2px 8px}
 /* al primo avvio il riquadro qui sopra fa già da guida: nascondo i passi e le squadre vuote (doppioni) */
 html:not(.nointro) .firstHide{display:none}
-.btn.sm{padding:9px 13px;font-size:13px;border-radius:9px}
+.btn.sm{min-height:44px;padding:9px 13px;font-size:13px;border-radius:9px}
 .btn.danger{color:var(--bad);border-color:rgba(255,77,94,.4)}
 .btn.full{width:100%}
 .iconbtn{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:var(--card2);border:1px solid var(--line2);font-size:18px}
@@ -1292,6 +1292,7 @@ const I18N={
 'end.banner':["🏁 Partita conclusa {r}","🏁 Match finished {r}","🏁 Spiel beendet {r}","🏁 Partido terminado {r}","🏁 Match terminé {r}"],
 'end.reopen':["Riapri partita","Reopen match","Spiel wieder öffnen","Reabrir partido","Rouvrir le match"],
 'end.reopened':["Partita riaperta: puoi continuare o correggere","Match reopened: you can continue or correct","Spiel wieder geöffnet: weiterspielen oder korrigieren","Partido reabierto: puedes continuar o corregir","Match rouvert : tu peux continuer ou corriger"],
+'end.locked':["Partita conclusa: per cambiare il punteggio tocca Riapri partita","The match is over: to change the score tap Reopen match","Das Spiel ist beendet: um den Spielstand zu ändern, tippe auf Spiel wieder öffnen","El partido ha terminado: para cambiar el marcador toca Reabrir partido","Le match est terminé : pour modifier le score, touche Rouvrir le match"],
 'end.already':["La partita è conclusa: per un altro set tocca Riapri partita","The match is over: to add a set tap Reopen match","Das Spiel ist beendet: für einen weiteren Satz Spiel wieder öffnen","El partido ha terminado: para otro set toca Reabrir partido","Le match est terminé : pour un autre set, touche Rouvrir le match"],
 'end.tag':["Finita","Finished","Beendet","Terminado","Terminé"],
 'set.new':["Nuovo set {n}","New set {n}","Neuer Satz {n}","Nuevo set {n}","Nouveau set {n}"],
@@ -3383,6 +3384,7 @@ function renderEndBanner(){
 }
 $$('[data-pt]').forEach(b=>b.onclick=async()=>{
   const m=S.currentMatch,s=m.sets[m.curSet];const[w,sign]=[b.dataset.pt.slice(0,-1),b.dataset.pt.slice(-1)];
+  if(matchLocked())return;
   const d=sign==='+'?1:-1;
   const key=w==='us'?'us':'them';
   if(s[key]+d<0)return; // niente da correggere sotto lo zero
@@ -3431,6 +3433,7 @@ let _setEndKey=null;
 function checkSetEnd(){
   const m=S.currentMatch;if(!m||m.finished||$('#modalRoot').innerHTML)return;
   const i=m.curSet,s=m.sets[i],w=setWinner(m,i);if(!w)return;
+  if(i<m.sets.length-1&&!matchOverAfter(m,i))return; // si sta rivedendo un set già chiuso
   const key=m.id+'|'+i+'|'+s.us+'-'+s.them;if(_setEndKey===key)return;_setEndKey=key;
   const sc=`${s.us}-${s.them}`;
   modal(`<h2 style="margin:0 0 8px;font-size:22px">${w==='us'?'✅ '+t('end.setWon',{sc}):'❌ '+t('end.setLost',{sc})}</h2>
@@ -3462,6 +3465,8 @@ function showMatchEnd(m){
   $('#endBackup').onclick=()=>{closeModal();$('#exportJson').click();};
   $('#endPdf').onclick=()=>{closeModal();sharePdf(m.id);};
 }
+// partita conclusa: il punteggio non si tocca per sbaglio, prima va riaperta
+function matchLocked(){if(!S.currentMatch?.finished)return false;toast(t('end.locked'));return true;}
 async function reopenMatch(){
   const m=S.currentMatch;if(!m)return;m.finished=false;m.reopened=true;await put('matches',m);
   const s=m.sets[m.curSet];_setEndKey=m.id+'|'+m.curSet+'|'+s.us+'-'+s.them; // non riproporre subito "chiudi set": si sta correggendo
@@ -3471,6 +3476,11 @@ async function reopenMatch(){
 async function closeSet(){
   const m=S.currentMatch;if(!m)return;
   if(m.finished)return toast(t('end.already'));
+  // si stava rivedendo un set già chiuso: torna a quello in corso, senza crearne uno in più
+  if(m.curSet<m.sets.length-1&&!matchOverAfter(m,m.curSet)){
+    m.curSet=m.sets.length-1;await put('matches',m);await resyncAuto();renderScout();
+    return toast(t('set.n',{n:m.curSet+1}));
+  }
   const i=m.curSet,s=m.sets[i];
   if(s.us+s.them>0&&matchOverAfter(m,i))return finishMatch(m);
   m.sets.push({us:0,them:0});m.curSet=m.sets.length-1;S.subPending=null;
@@ -3622,6 +3632,7 @@ function quickSheet(side){
 }
 async function quickPoint(q){
   if(!S.currentMatch)return toast(t('match.none'));
+  if(matchLocked())return;
   if(quickBusy)return;quickBusy=true;setTimeout(()=>{quickBusy=false;},400);
   const [side,gtype,gsub]=q.split('|');
   const m=S.currentMatch,s=m.sets[m.curSet];
@@ -3845,11 +3856,15 @@ function lineupSheet(){
       libAuto:old.libAuto!==false,libSplit:!!(libero&&libero2&&$('#luSplit').checked)};
     set.firstServe=sv;
     if(!started)set.serve=sv; // a set iniziato la fase corrente la decide il punteggio
+    else if(!set.serve){ // formazione saltata all'inizio: batte chi ha fatto l'ultimo punto
+      const pts=(await getByIndex('actions','match',m.id)).filter(a=>a.setNum===m.curSet+1&&!isMeta(a)&&actionPoint(a)).sort((a,b)=>b.ts-a.ts);
+      set.serve=pts.length?actionPoint(pts[0]):sv;
+    }
     await put('matches',m);closeModal();
     await resyncAuto();renderScout(); // inizio set: battitore in zona 1 già selezionato
     toast(t('lu.saved',{n:m.curSet+1})+' · '+rotLabelText()+' · '+(set.serve==='us'?t('lu.usServe'):t('lu.weReceive')));
   };
-  const lr=$('#luReset');if(lr)lr.onclick=async()=>{set.lu.rotStep=0;await put('matches',m);closeModal();renderScout();toast(t('lu.rotReset'));};
+  const lr=$('#luReset');if(lr)lr.onclick=async()=>{set.lu.rotStep=0;await put('matches',m);closeModal();await resyncAuto();renderScout();toast(t('lu.rotReset'));};
 }
 
 // ----- mode toggle -----
@@ -4142,6 +4157,7 @@ async function recordActionInner(outcomeKey){
   S.markT=null;
   const oc=FUNDAMENTALS[S.selFund].outcomes.find(x=>x.k===outcomeKey);
   const m=S.currentMatch;
+  if(oc&&oc.pt&&matchLocked())return;
   const a={
     id:uid(), matchId:m.id, teamId:S.currentTeam.id,
     playerId:S.selPlayer, fund:S.selFund, outcome:outcomeKey,
@@ -4174,7 +4190,10 @@ async function recordActionInner(outcomeKey){
   resumeVideoIfNeeded();
   if(S.fast){
     // O2: pronto per la prossima azione → deseleziona e torna alla scelta del giocatore
-    if(!seqOn()&&!(oc&&oc.pt)&&S.mode!=='live')S.selPlayer=null;renderScout(); // LIVE: liveNext ha già scelto (libero in difesa o nessuno)scrollToStep(S.selPlayer?(trajRequired()?$('#stepCourt'):$('#stepOutcome')):$('#stepPlayer'));
+    if(!seqOn()&&!(oc&&oc.pt)&&S.mode!=='live')S.selPlayer=null; // LIVE: liveNext ha già scelto (libero in difesa o nessuno)
+    renderScout();
+    // solo video: nel LIVE la pagina resta ferma, altrimenti il pop-up «tipo attacco» coprirebbe i giocatori in prima linea
+    if(S.mode==='video')scrollToStep(S.selPlayer?(trajRequired()?$('#stepCourt'):$('#stepOutcome')):$('#stepPlayer'));
   }else{
     $('#courtHint').textContent=courtHintIdle();
     renderScout();
@@ -4232,6 +4251,8 @@ async function renderLog(){
   $$('[data-ea]').forEach(b=>b.onclick=()=>{const a=acts.find(x=>x.id===b.dataset.ea);if(a)editActionSheet(a);});
   $$('[data-da]').forEach(b=>b.onclick=async()=>{
     const a=acts.find(x=>x.id===b.dataset.da);if(!a)return;
+    // ultima azione: si annulla subito (come ↶), così punteggio, battuta e rotazione sono giusti già per l'azione dopo
+    if(a.id===acts[0].id)return undoLast();
     await commitPendingDelete(); // una sola eliminazione in sospeso alla volta
     S.pendingDel=a;renderLog();
     toastAction(t('log.deleted'),t('c.undo'),
@@ -4321,9 +4342,16 @@ async function commitPendingDelete(){
   let changed=false;
   if(s){
     const d=actionScoreDelta(a);
-    if(d.us||d.them){s.us=Math.max(0,s.us-d.us);s.them=Math.max(0,s.them-d.them);changed=true;}
+    if(d.us||d.them){
+      const last=m.sets.length-1,wasOver=m.finished&&a.setNum===last+1&&matchOverAfter(m,last);
+      s.us=Math.max(0,s.us-d.us);s.them=Math.max(0,s.them-d.them);changed=true;
+      _setEndKey=null; // se il set si rivince con lo stesso punteggio, la chiusura va riproposta
+      if(wasOver&&!matchOverAfter(m,last))m.finished=false; // tolto il punto decisivo: la partita torna in corso
+    }
     // cambio annullato: rientra il giocatore uscito (se nel frattempo non ci sono stati altri cambi in quella zona)
-    if(a.generic&&a.gtype==='sub'){const lu=s.lu||m;if(lu.lineup&&lu.lineup[a.subZone]===a.subIn){lu.lineup[a.subZone]=a.subOut;if(lu.setterId===a.subIn)lu.setterId=a.subOut;changed=true;}}
+    if(a.generic&&a.gtype==='sub'){const lu=s.lu||m;if(lu.lineup&&lu.lineup[a.subZone]===a.subIn){lu.lineup[a.subZone]=a.subOut;if(lu.setterId===a.subIn)lu.setterId=a.subOut;
+      if(Array.isArray(lu.libFor))lu.libFor=lu.libFor.map(x=>x===a.subIn?a.subOut:x); // il libero torna a sostituire chi rientra
+      changed=true;}}
     // O3: se era l'ultima azione, ripristina anche battuta e rotazione precedenti
     if(!later&&a.prevServe){s.serve=a.prevServe;if(a.autoRot){const lu=s.lu||m;lu.rotStep=a.prevRotStep;}changed=true;}
   }
@@ -5765,6 +5793,7 @@ if('serviceWorker' in navigator){
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
 <ul>
+<li><b>🔧 Correzioni più affidabili:</b> togliendo l'<b>ultima azione</b> con <b>✕</b> punteggio, battuta e rotazione tornano giusti <b>subito</b>. Se annulli un <b>cambio</b>, il libero torna a sostituire il giocatore rientrato. Rivedendo un set già chiuso non si crea più un set in più. A <b>partita conclusa</b> il punteggio è bloccato: per cambiarlo tocca <b>Riapri partita</b> (oppure ↶ se il punto finale era sbagliato).</li>
 <li><b>🏷️ Tipo attacco e battuta in un pop-up:</b> dopo l'esito di un attacco o di una battuta compare in alto, sotto il punteggio, un riquadro con <b>Attacco · Pallonetto · Primo tempo · Pipe</b> (o Float · Salto-float · Salto · Corsa). Un tocco e si chiude; se non ti serve sparisce da solo dopo 7 secondi (la barretta mostra il tempo) o con ✕.</li>
 <li><b>🖥️ Tablet e computer in orizzontale:</b> lo Scout usa tutta la larghezza su <b>due colonne</b>: a sinistra giocatori e fondamentale, a destra campo, esito e punto rapido. Tutto in una schermata, senza scorrere, con pulsanti più grandi.</li>
 <li><b>✏️ Correggi l'ultima azione:</b> se hai sbagliato giocatore, fondamentale o esito non serve più cancellare e rifare: tocca <b>✏️</b> accanto all'ultima azione, cambia quello che serve e salva. Se cambia chi ha fatto il punto, punteggio, battuta e rotazione si sistemano da soli.</li>
@@ -5772,7 +5801,6 @@ const GUIDE=[
 <li><b>⌨️ Scouting con la tastiera:</b> su computer o tablet con tastiera scrivi <b>7 A #</b> (giocatore, fondamentale, esito) invece di toccare. Nello Scout il pulsante <b>⌨️ Usa la tastiera</b> (o il tasto <b>?</b>) mostra tutti i tasti; c'è anche il nuovo capitolo <b>⌨️ Tastiera</b> della guida.</li>
 <li><b>🔢 Demo: 2 partite in tutto:</b> la demo gratuita comprende <b>2 partite in totale</b>, contando anche quelle aperte con <b>📥 Apri una partita ricevuta</b>. Eliminare una partita non libera più posto. Le partite che hai già restano tue: le apri, vedi le statistiche ed esporti il PDF. La partita di prova 🧪 non conta.</li>
 <li><b>📲 Installa l'app da subito:</b> appena apri il link compare in alto il pulsante arancione <b>📲 Installa</b> (e il riquadro «Installa VBScout sul telefono»). Su Android e computer (Chrome, Edge) un tocco e l'app è sull'icona; su iPhone ti mostra i 3 passi: Condividi ⬆️ → <b>Aggiungi alla schermata Home</b>. Quando l'app è installata il pulsante sparisce.</li>
-<li><b>🏐 Difesa più veloce nel LIVE:</b> quando tocca alla difesa il <b>libero in campo è già selezionato</b>: se difende lui basta <b>✓ Standard</b> (un tocco). E con il nuovo interruttore <b>🏐 Solo attacchi</b> (sotto i fondamentali) la difesa non viene più proposta: dopo battuta o attacco difeso si passa subito all'<b>attacco</b>. Uno scambio lungo scende da 9 a 5 tocchi. Vale solo per la partita aperta.</li>
 </ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
 <p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati di squadre, giocatori e partite restano solo sul tuo telefono: non vengono mai caricati su un server.</p>
@@ -5895,7 +5923,7 @@ const GUIDE=[
 <ul><li>Quando una squadra arriva a 25 (15 nel tie-break) con 2 punti di vantaggio, l'app propone di <b>chiudere il set</b>. Se un punto è sbagliato tocca <b>Continua</b> e correggi.</li>
 <li>Puoi anche chiuderlo a mano con <b>Chiudi set ▸</b>.</li>
 <li>A fine partita l'app propone <b>Report PDF</b> e <b>Backup</b>.</li>
-<li>Partita chiusa per sbaglio? Aprila e tocca <b>Riapri partita</b>.</li></ul>`},
+<li>Partita chiusa per sbaglio? Aprila e tocca <b>Riapri partita</b>. Finché è conclusa il punteggio è bloccato, così non si cambia per errore.</li></ul>`},
 {id:'stats',ic:'📊',t:'Statistiche: cosa significano',h:`
 <p>In <b>STAT</b> filtri per partita (o tutte le partite), giocatore e fondamentale.</p>
 <ul><li><b>Side-out</b>: % di scambi vinti quando <b>riceviamo</b> (fase K1).</li>
