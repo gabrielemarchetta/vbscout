@@ -4180,7 +4180,8 @@ async function recordActionInner(outcomeKey){
   await put('actions',a);
   if(oc&&oc.pt){await put('matches',m);renderScore();if(so&&!S.fast)renderScout();}
   // battuta/attacco: propone il sottotipo opzionale per questa azione (resta null se non scelto)
-  S.subPending=SUBTYPES[a.fund]?{a}:null;
+  // l'attacco solo se chiude lo scambio (punto, errore, murato): a scambio in corso il pop-up coprirebbe i giocatori
+  S.subPending=SUBTYPES[a.fund]&&(a.fund!=='attacco'||(oc&&oc.pt))?{a}:null;
   // reset traiettoria; O2: ricorda il giocatore per "Stesso giocatore"
   S.lastPlayer=S.selPlayer;
   S.from=null;S.to=null;S.fromAuto=false;S.noAutoFor=null;
@@ -5794,7 +5795,7 @@ const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
 <ul>
 <li><b>🔧 Correzioni più affidabili:</b> togliendo l'<b>ultima azione</b> con <b>✕</b> punteggio, battuta e rotazione tornano giusti <b>subito</b>. Se annulli un <b>cambio</b>, il libero torna a sostituire il giocatore rientrato. Rivedendo un set già chiuso non si crea più un set in più. A <b>partita conclusa</b> il punteggio è bloccato: per cambiarlo tocca <b>Riapri partita</b> (oppure ↶ se il punto finale era sbagliato).</li>
-<li><b>🏷️ Tipo attacco e battuta in un pop-up:</b> dopo l'esito di un attacco o di una battuta compare in alto, sotto il punteggio, un riquadro con <b>Attacco · Pallonetto · Primo tempo · Pipe</b> (o Float · Salto-float · Salto · Corsa). Un tocco e si chiude; se non ti serve sparisce da solo dopo 7 secondi (la barretta mostra il tempo) o con ✕.</li>
+<li><b>🏷️ Tipo attacco e battuta in un pop-up:</b> dopo una battuta, o dopo un attacco che <b>chiude lo scambio</b> (punto, errore, murato), compare in alto, sotto il punteggio, un riquadro con <b>Attacco · Pallonetto · Primo tempo · Pipe</b> (o Float · Salto-float · Salto · Corsa). Un tocco e si chiude; se non ti serve sparisce da solo dopo 7 secondi (la barretta mostra il tempo) o con ✕. <b>Da oggi</b> con l'attacco difeso non compare più: lo scambio continua e i giocatori restano liberi da toccare.</li>
 <li><b>🖥️ Tablet e computer in orizzontale:</b> lo Scout usa tutta la larghezza su <b>due colonne</b>: a sinistra giocatori e fondamentale, a destra campo, esito e punto rapido. Tutto in una schermata, senza scorrere, con pulsanti più grandi.</li>
 <li><b>✏️ Correggi l'ultima azione:</b> se hai sbagliato giocatore, fondamentale o esito non serve più cancellare e rifare: tocca <b>✏️</b> accanto all'ultima azione, cambia quello che serve e salva. Se cambia chi ha fatto il punto, punteggio, battuta e rotazione si sistemano da soli.</li>
 <li><b>🎞️ Video più preciso:</b> nelle opzioni ⚙ del video ci sono <b>◂ 1 fotogramma ▸</b> e <b>−1 s / +1 s</b>, e la velocità arriva a <b>0,25×</b>. Il minuto dell'azione ora è quello del <b>primo tocco</b> (quando scegli il giocatore), non dell'esito: le clip partono 3 secondi prima e sono centrate sul colpo.</li>
@@ -5843,7 +5844,7 @@ const GUIDE=[
 <li>Mentre sei nello Scout lo <b>schermo resta acceso</b>. Su Android ogni azione registrata dà una <b>breve vibrazione</b> (più lunga quando è punto).</li>
 <li>Sbagliato? Tocca <b>↶</b>: l'ultima azione sparisce e il punteggio si corregge <b>subito</b>. Per qualche secondo puoi ancora toccare <b>Annulla</b> per rimetterla com'era.</li>
 <li><b>✏️ Correggi invece di cancellare:</b> accanto all'ultima azione c'è <b>✏️</b>. Esempio: hai segnato l'attacco di #7 «Difeso» ma era punto → ✏️ → <b>#</b> → Salva. Punteggio, battuta e rotazione si aggiornano da soli. Funziona sull'ultima azione del set in corso.</li>
-<li><b>Tipo di attacco o battuta:</b> dopo l'esito compare un <b>pop-up</b> sotto il punteggio (Attacco, Pallonetto, Primo tempo, Pipe · Float, Salto-float, Salto, Corsa). È facoltativo: tocca il tipo oppure ignoralo, sparisce da solo dopo 7 secondi.</li>
+<li><b>Tipo di attacco o battuta:</b> dopo una battuta, o dopo un attacco che chiude lo scambio (punto, errore, murato), compare un <b>pop-up</b> sotto il punteggio (Attacco, Pallonetto, Primo tempo, Pipe · Float, Salto-float, Salto, Corsa). È facoltativo: tocca il tipo oppure ignoralo, sparisce da solo dopo 7 secondi.</li>
 <li><b>Tablet o computer in orizzontale:</b> lo Scout si dispone su <b>due colonne</b> (giocatori e fondamentale a sinistra, esito e punto rapido a destra), tutto senza scorrere.</li>
 <li>Con una tastiera collegata puoi scoutare anche <b>senza toccare lo schermo</b>: vedi il capitolo <b>⌨️ Tastiera</b>.</li></ul>
 <h4>Per andare più veloce</h4>
