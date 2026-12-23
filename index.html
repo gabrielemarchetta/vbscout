@@ -363,6 +363,23 @@ body:not(.scout-split) #v-scout.video-on #vid,body:not(.scout-split) #v-scout.vi
 .logrow.lg .lg-main{flex:1;min-width:0;line-height:1.35}
 .logrow.lg .meta{display:flex;align-items:center;flex:none}
 
+/* completa dal video: restano solo video, campo e comandi */
+body.filling #nav,body.filling #scoreBar,body.filling #modeWrap,body.filling #scoutColMain>*:not(#fillCard),body.filling #scoutLive>*:not(#scoutBody):not(#modeWrap){display:none!important}
+body.filling .top{display:none}
+body.filling .toast{bottom:auto;top:12px}
+body.filling.scout-split #v-scout.layout-split.video-on .scol-video{flex:0 0 56%;max-width:none}
+#v-scout #scoutColMain>#fillCard.card{order:-10;padding:10px}
+#fillCard .fh{display:flex;align-items:center;gap:6px}
+#fillCard .fh b{font-size:16px}#fillCard .fh small{color:var(--mut);font-size:12px}
+#fillCard .fhint{font-size:14px;font-weight:700;margin:6px 0;min-height:20px}
+#fillCard .fitems{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+#fillCard .fitems .chip{min-height:44px;font-size:13px}
+#fillCard .fitems .chip.on{background:var(--teal);color:var(--on-teal);border-color:var(--teal)}
+#fillCourt,#oppCourt{display:block;width:100%;max-width:520px;margin:0 auto 8px;border-radius:10px;touch-action:manipulation}
+#fillCard .fbtns{display:grid;grid-template-columns:52px 1fr 1.4fr;gap:8px;margin-bottom:8px}
+#fillCard .fbtns.two,#fillCard>.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#fillCard .btn{min-height:46px;padding:8px 6px;font-size:14px}
+
 /* video collegato allo scout dal vivo */
 #syncCard h3{margin:0 0 6px;font-size:17px}
 #syncCard p{margin:0 0 10px;font-size:13px;line-height:1.4;color:var(--mut)}
@@ -474,8 +491,9 @@ video{width:100%;border-radius:14px;background:#000;display:block}
    Sinistra: giocatori e fondamentale. Destra: campo (video), esito, punto rapido. Sotto, a tutta larghezza, il registro. */
 @media (min-width:900px) and (orientation:landscape){
   body.in-scout:not(.scout-split) .wrap{max-width:1280px}
-  body.in-scout:not(.scout-split) #v-scout.sc-compact #scoutColMain{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"a b" "a q";grid-template-rows:auto 1fr;column-gap:14px;align-items:start}
+  body.in-scout:not(.scout-split) #v-scout.sc-compact #scoutColMain{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"s s" "a b" "a q";grid-template-rows:auto auto 1fr;column-gap:14px;align-items:start}
   body.in-scout:not(.scout-split) #v-scout #scoutColMain>.sgrp{display:block;min-width:0}
+  body.in-scout:not(.scout-split) #v-scout #scoutColMain>#syncCard,body.in-scout:not(.scout-split) #v-scout #scoutColMain>#fillCard{grid-area:s}
   body.in-scout:not(.scout-split) #v-scout #scoutGrpA{grid-area:a}
   body.in-scout:not(.scout-split) #v-scout #scoutGrpB{grid-area:b}
   body.in-scout:not(.scout-split) #v-scout #scoutGrpB>.card+.card{margin-top:8px}
@@ -770,6 +788,7 @@ video{width:100%;border-radius:14px;background:#000;display:block}
     <div class="scol scol-main" id="scoutColMain">
     <!-- partita scoutata dal vivo + video: collega le azioni al video con un solo punto di riferimento -->
     <div class="card hidden" id="syncCard"></div>
+    <div class="card hidden" id="fillCard"></div>
     <!-- quick generic points -->
     <div class="card" id="quickPanel">
       <div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);font-weight:700;margin-bottom:10px" data-i18n="q.title">Punto rapido · aggiorna il punteggio</div>
@@ -927,6 +946,10 @@ video{width:100%;border-radius:14px;background:#000;display:block}
 
   <details class="stsec" data-sec="arot"><summary class="sec-title" data-i18n="st.atkRot">Distribuzione attacco per rotazione</summary>
   <div class="card" id="atkRotBox"></div>
+  </details>
+
+  <details class="stsec" data-sec="opp"><summary class="sec-title" data-i18n="oz.stat">Attacco avversario</summary>
+  <div class="card" id="oppAtkBox"></div>
   </details>
 
   <div class="sec-title" data-i18n="st.data">Dati</div>
@@ -1721,6 +1744,52 @@ const I18N={
 'ps.vidTitle':["Rivedi le azioni in video","Replay the actions on video","Aktionen im Video ansehen","Ver las acciones en vídeo","Revoir les actions en vidéo"],
 'ps.vidAria':["Rivedi {n} azioni in video","Replay {n} actions on video","{n} Aktionen im Video ansehen","Ver {n} acciones en vídeo","Revoir {n} actions en vidéo"],
 'ps.note':["Punti = ace + attacchi punto + muri punto · Err = errori (=) + murati (/) · Saldo = Punti − Err · per le percentuali tocca un fondamentale nel filtro","Points = aces + attack kills + kill blocks · Err = errors (=) + blocked (/) · Net = Points − Err · for percentages pick a skill in the filter","Punkte = Asse + Angriffspunkte + Blockpunkte · Feh = Fehler (=) + geblockt (/) · Saldo = Punkte − Feh · für Prozentwerte ein Element im Filter wählen","Puntos = aces + ataques punto + bloqueos punto · Err = errores (=) + bloqueados (/) · Saldo = Puntos − Err · para los porcentajes elige un fundamento en el filtro","Points = aces + attaques gagnantes + contres gagnants · Fte = fautes (=) + contrées (/) · Solde = Points − Fte · pour les pourcentages, choisis un geste dans le filtre"],
+// --- attacco avversario e «Completa dal video» ---
+'oz.title':["Da dove hanno attaccato","Where did they attack from","Von wo haben sie angegriffen","Desde dónde atacaron","D'où ont-ils attaqué"],
+'oz.sub4':["Posto 4","Zone 4","Zone 4","Zona 4","Poste 4"],
+'oz.sub3':["Centro","Middle","Mitte","Centro","Centre"],
+'oz.sub2':["Posto 2","Zone 2","Zone 2","Zona 2","Poste 2"],
+'oz.back':["2ª linea","Back row","Hinterfeld","Zaguero","Arrière"],
+'oz.post':["posto {z}","zone {z}","Zone {z}","zona {z}","poste {z}"],
+'oz.dug':["Attacco avversario difeso","Opponent attack dug","Gegnerangriff abgewehrt","Ataque rival defendido","Attaque adverse défendue"],
+'oz.stat':["Attacco avversario","Opponent attack","Angriff des Gegners","Ataque rival","Attaque adverse"],
+'oz.empty':["Nessun punto d'attacco avversario in questa selezione.","No opponent attack points in this selection.","Keine Angriffspunkte des Gegners in dieser Auswahl.","Ningún punto de ataque rival en esta selección.","Aucun point d'attaque adverse dans cette sélection."],
+'oz.emptyN':["Punti d'attacco avversari: {n}, ma senza la zona. Indicala dal vivo nel pop-up, oppure dopo con «Completa dal video».","Opponent attack points: {n}, but without the zone. Set it live in the pop-up, or later with “Complete from video”.","Angriffspunkte des Gegners: {n}, aber ohne Zone. Live im Pop-up angeben oder später mit „Aus Video ergänzen“.","Puntos de ataque rivales: {n}, pero sin zona. Indícala en directo en el aviso o después con «Completar desde vídeo».","Points d'attaque adverses : {n}, mais sans zone. Indique-la en direct ou après avec « Compléter depuis la vidéo »."],
+'oz.cover':["Zona indicata in {k} punti su {n}.","Zone set for {k} of {n} points.","Zone bei {k} von {n} Punkten angegeben.","Zona indicada en {k} de {n} puntos.","Zone indiquée pour {k} points sur {n}."],
+'oz.onlyPts':["Solo attacchi che hanno fatto punto: non è la loro distribuzione completa.","Only attacks that scored: not their full distribution.","Nur Angriffe mit Punkt: nicht ihre ganze Verteilung.","Solo ataques que hicieron punto: no es su distribución completa.","Seulement les attaques gagnantes : pas leur distribution complète."],
+'oz.from':["Da dove","From","Von","Desde","D'où"],
+'oz.pts':["Punti","Points","Punkte","Puntos","Points"],
+'oz.dugN':["Difesi","Dug","Abgewehrt","Defendidos","Défendus"],
+'oz.byRot':["Punti subiti in attacco per nostra rotazione","Attack points lost by our rotation","Angriffspunkte gegen uns nach unserer Rotation","Puntos de ataque encajados por nuestra rotación","Points d'attaque encaissés par notre rotation"],
+'oz.most':["Più spesso da","Mostly from","Meist von","Sobre todo desde","Surtout depuis"],
+'oz.map':["Traiettorie: scuro = punto, bianco = difeso (noi a sinistra)","Trajectories: dark = point, white = dug (us on the left)","Flugbahnen: dunkel = Punkt, weiß = abgewehrt (wir links)","Trayectorias: oscuro = punto, blanco = defendido (nosotros a la izquierda)","Trajectoires : foncé = point, blanc = défendu (nous à gauche)"],
+'oz.recT':["Ci fanno punto soprattutto da: {z}","They score mostly from: {z}","Sie punkten vor allem von: {z}","Nos hacen punto sobre todo desde: {z}","Ils marquent surtout depuis : {z}"],
+'oz.recD':["{n} punti su {t} con la zona indicata.","{n} of {t} points with the zone set.","{n} von {t} Punkten mit Zonenangabe.","{n} de {t} puntos con zona indicada.","{n} points sur {t} avec zone indiquée."],
+'fl.btn':["Completa dal video","Complete from video","Aus Video ergänzen","Completar desde vídeo","Compléter depuis la vidéo"],
+'fl.prog':["scambio {i} di {n} · fatti {k}","rally {i} of {n} · done {k}","Ballwechsel {i} von {n} · fertig {k}","jugada {i} de {n} · hechas {k}","échange {i} sur {n} · faits {k}"],
+'fl.flip':["Inverti i lati del campo","Swap court sides","Seiten tauschen","Invertir los lados","Inverser les côtés"],
+'fl.from':["{x}: tocca da dove attacca","{x}: tap where the attack starts","{x}: tippe, wo der Angriff beginnt","{x}: toca desde dónde ataca","{x} : touche le départ de l'attaque"],
+'fl.to':["Ora tocca dove finisce la palla","Now tap where the ball ends","Jetzt tippen, wo der Ball landet","Ahora toca dónde acaba el balón","Touche maintenant où finit la balle"],
+'fl.ok':["Scambio completo: vai avanti","Rally complete: go on","Ballwechsel fertig: weiter","Jugada completa: sigue","Échange complet : continue"],
+'fl.none':["Nessun attacco segnato: aggiungilo o vai avanti","No attack recorded: add one or go on","Kein Angriff erfasst: ergänzen oder weiter","Ningún ataque anotado: añádelo o sigue","Aucune attaque notée : ajoute-la ou continue"],
+'fl.who':["Chi ha attaccato?","Who attacked?","Wer hat angegriffen?","¿Quién atacó?","Qui a attaqué ?"],
+'fl.again':["Rivedi","Replay","Nochmal","Repetir","Revoir"],
+'fl.next':["Avanti","Next","Weiter","Siguiente","Suivant"],
+'fl.prev':["Scambio precedente","Previous rally","Voriger Ballwechsel","Jugada anterior","Échange précédent"],
+'fl.addUs':["Nostro difeso","Ours, dug","Unser, abgewehrt","Nuestro defendido","Nôtre défendue"],
+'fl.addOpp':["Loro difeso","Theirs, dug","Ihrer, abgewehrt","Suyo defendido","La leur défendue"],
+'fl.oppPt':["Loro attacco #","Their attack #","Ihr Angriff #","Su ataque #","Leur attaque #"],
+'fl.oppDug':["Loro attacco -","Their attack -","Ihr Angriff -","Su ataque -","Leur attaque -"],
+'fl.allSets':["Tutti i set","All sets","Alle Sätze","Todos los sets","Tous les sets"],
+'fl.filter':["Quali scambi","Which rallies","Welche Ballwechsel","Qué jugadas","Quels échanges"],
+'fl.all':["Tutti gli scambi","All rallies","Alle Ballwechsel","Todas las jugadas","Tous les échanges"],
+'fl.opp':["Solo attacchi loro","Their attacks only","Nur ihre Angriffe","Solo sus ataques","Leurs attaques"],
+'fl.empty':["Nessuno scambio con questa scelta","No rally with this choice","Kein Ballwechsel mit dieser Auswahl","Ninguna jugada con esta opción","Aucun échange avec ce choix"],
+'fl.pickItem':["Prima tocca un attacco o aggiungine uno","First tap an attack or add one","Zuerst einen Angriff antippen oder ergänzen","Primero toca un ataque o añade uno","Touche d'abord une attaque ou ajoute-la"],
+'fl.halfUs':["Il nostro attacco parte dalla nostra metà campo (⇄ per invertire)","Our attack starts in our half (⇄ to swap)","Unser Angriff beginnt in unserer Hälfte (⇄ tauschen)","Nuestro ataque sale de nuestro campo (⇄ para invertir)","Notre attaque part de notre camp (⇄ pour inverser)"],
+'fl.halfOpp':["Il loro attacco parte dalla loro metà campo (⇄ per invertire)","Their attack starts in their half (⇄ to swap)","Ihr Angriff beginnt in ihrer Hälfte (⇄ tauschen)","Su ataque sale de su campo (⇄ para invertir)","Leur attaque part de leur camp (⇄ pour inverser)"],
+'fl.delQ':["Eliminare questo attacco aggiunto?","Delete this added attack?","Diesen ergänzten Angriff löschen?","¿Eliminar este ataque añadido?","Supprimer cette attaque ajoutée ?"],
+'fl.all100':["Tutti gli scambi scelti sono completi ✓","All chosen rallies are complete ✓","Alle gewählten Ballwechsel fertig ✓","Todas las jugadas elegidas completas ✓","Tous les échanges choisis sont complets ✓"],
 // --- video collegato allo scout dal vivo ---
 'vs.title':["Collega il video allo scout dal vivo","Link the video to the live scouting","Video mit dem Live-Scouting verbinden","Vincula el vídeo al scouting en directo","Relier la vidéo au scouting en direct"],
 'vs.intro':["Non serve riscoutizzare: basta un'azione in comune.","No need to scout again: one matching action is enough.","Kein erneutes Scouten nötig: eine gemeinsame Aktion genügt.","No hace falta volver a hacer scouting: basta una acción en común.","Pas besoin de refaire le scouting : une action en commun suffit."],
@@ -2106,6 +2175,7 @@ function fmtTime(s){if(isNaN(s))return'0:00';const m=Math.floor(s/60),x=Math.flo
 //  NAVIGATION
 // =========================================================
 function show(v){
+  try{if(fill.on&&v!=='scout')closeFill();}catch(_){} // primo avvio: fill non è ancora definito
   curView=v;
   $$('.view').forEach(el=>el.classList.add('hidden'));
   $('#v-'+v).classList.remove('hidden');
@@ -3267,12 +3337,12 @@ function subPopTop(){
 }
 function renderSubType(){
   const card=$('#subTypeCard'),sp=S.subPending;
-  const st=sp&&S.currentMatch&&sp.a.matchId===S.currentMatch.id&&!$('#v-scout').classList.contains('hidden')?SUBTYPES[sp.a.fund]:null;
+  const st=sp&&S.currentMatch&&sp.a.matchId===S.currentMatch.id&&!$('#v-scout').classList.contains('hidden')?(sp.a.generic?{title:t('oz.title'),field:'oz',list:OZ.map(z=>({k:z,lbl:z==='B'?t('oz.back'):t('oz.sub'+z),ico:z==='B'?'↩':z}))}:SUBTYPES[sp.a.fund]):null;
   if(!st){clearTimeout(subTimer);subTimer=null;card.classList.add('hidden');return;}
   const p=S.players.find(x=>x.id===sp.a.playerId),cur=sp.a[st.field]||null;
-  const o=FUNDAMENTALS[sp.a.fund].outcomes.find(x=>x.k===sp.a.outcome);
+  const o=sp.a.generic?null:FUNDAMENTALS[sp.a.fund].outcomes.find(x=>x.k===sp.a.outcome);
   $('#subTypeTitle').textContent=st.title+'?';
-  $('#subTypeInfo').textContent=`#${p?p.number:'?'} ${FUNDAMENTALS[sp.a.fund].label} · ${o?o.lbl:sp.a.outcome} · ${t('c.optional')}`;
+  $('#subTypeInfo').textContent=sp.a.generic?t('c.optional'):`#${p?p.number:'?'} ${FUNDAMENTALS[sp.a.fund].label} · ${o?o.lbl:sp.a.outcome} · ${t('c.optional')}`;
   $('#subTypeChips').innerHTML=st.list.map(x=>`<button type="button" class="${cur===x.k?'on':''}" data-st="${x.k}" aria-pressed="${cur===x.k}"><span class="ic">${x.ico}</span>${x.lbl}</button>`).join('')
     +`<button type="button" class="x" data-st="" aria-label="${t('sub.closeAria')}">✕</button>`;
   $$('#subTypeChips button').forEach(b=>b.onclick=async()=>{
@@ -3377,6 +3447,12 @@ document.addEventListener('keydown',e=>{
   if(e.altKey||e.metaKey)return;
   const k=e.key,video=S.mode==='video';
   const click=sel=>{const b=$(sel);if(b&&!b.disabled&&b.offsetParent!==null){b.click();return true;}return false;};
+  if(fill.on){ // «Completa dal video»: solo i tasti del video, Invio = avanti, R = rivedi
+    if(k==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();fillNext();return;}
+    if(k==='r'||k==='R'){e.preventDefault();fillPlay();return;}
+    if(k==='Escape'){closeFill();return;}
+    if(e.ctrlKey||!(k===' '||k===','||k==='.'||k==='<'||k==='>'||k==='ArrowLeft'||k==='ArrowRight'))return;
+  }
   if((e.ctrlKey&&(k==='z'||k==='Z'))){e.preventDefault();undoLast();return;}
   if(e.ctrlKey)return;
   if(k==='?'){e.preventDefault();kbSheet();return;}
@@ -3543,7 +3619,8 @@ $$('[data-pt]').forEach(b=>b.onclick=async()=>{
 
 // ----- helper punteggio (condivisi da log, delete e statistiche) -----
 // azioni che non sono scambi: correzioni manuali del punteggio e cambi giocatore
-const isMeta=a=>!!a&&a.generic&&(a.gtype==='correction'||a.gtype==='sub');
+// 'oatk' = attacco avversario difeso (aggiunto dal video): non assegna punti e non è uno scambio a sé
+const isMeta=a=>!!a&&a.generic&&(a.gtype==='correction'||a.gtype==='sub'||a.gtype==='oatk');
 function isUsGenericPoint(a){return (a.side==='us'&&a.gtype==='point')||(a.side==='opp'&&a.gtype==='error');}
 // variazione di punteggio {us,them} prodotta da un'azione
 function actionScoreDelta(a){
@@ -3551,12 +3628,17 @@ function actionScoreDelta(a){
   const pt=actionPoint(a);
   return {us:pt==='us'?1:0,them:pt==='opp'?1:0};
 }
+// zona da cui attacca l'avversario: 4, 3, 2 (prima linea, dal loro punto di vista) o B = seconda linea
+const OZ=['4','3','2','B'];
+const ozLabel=z=>z==='B'?t('oz.back'):t('oz.post',{z});
+function ozOf(p){const z=String(zoneOf(p)||'').slice(-1);return ['4','3','2'].includes(z)?z:'B';}
 const GENERIC_LABELS={'us|point':'q.usPoint','opp|error':'q.oppError','us|error':'q.usError','opp|point':'gen.oppPoint'}; // chiavi di traduzione
 function genericLabel(a){
   if(a.gtype==='correction')return t('gen.corr')+' '+(a.side==='us'?t('c.US'):t('c.OPP'))+' '+(a.delta>0?'+1':'−1');
   if(a.gtype==='sub'){const pi=S.players.find(p=>p.id===a.subIn),po=S.players.find(p=>p.id===a.subOut);return t('gen.sub',{in:(pi?pi.number:'?')+(pi?' '+pi.name:''),out:po?po.number:'?'});}
+  if(a.gtype==='oatk')return t('oz.dug')+(a.oz?' · '+ozLabel(a.oz):'');
   const k=GENERIC_LABELS[a.side+'|'+a.gtype],base=k?t(k):t('gen.action');
-  return a.gsub&&a.side==='opp'&&a.gtype==='point'?base+' · '+(['attacco','muro','altro'].includes(a.gsub)?t('gen.gsub.'+a.gsub):a.gsub):base;
+  return a.gsub&&a.side==='opp'&&a.gtype==='point'?base+' · '+(['attacco','muro','altro'].includes(a.gsub)?t('gen.gsub.'+a.gsub):a.gsub)+(a.oz?' · '+ozLabel(a.oz):''):base;
 }
 // ---------- formato partita, fine set e fine partita ----------
 // m.format = {type:'bo5'|'bo3'|'fixed', n}. Partite vecchie senza formato = meglio dei 5.
@@ -3616,6 +3698,8 @@ function setRecap(m,i,all){
   const nm=p=>'#'+p.number+' '+shortName(p);
   if(at.length&&at[0].w>=2&&at[0].d>0)out.push(['💪',t('rc.bestT',{p:nm(at[0].p)}),t('rc.atkD',at[0])]);
   const low=at[at.length-1];if(low&&low.d<=-2)out.push(['🔻',t('rc.lowT',{p:nm(low.p)}),t('rc.atkD',low)]);
+  // da dove ci fanno punto: solo se il dato c'è (almeno 4 punti con la zona) e una zona pesa almeno metà
+  const oa=oppAttack(acts);if(oa.pts.length>=4){const [k,c]=oa.top(oa.pts);if(c*2>=oa.pts.length)out.push(['🎯',t('oz.recT',{z:ozLabel(k)}),t('oz.recD',{n:c,t:oa.pts.length})]);}
   const rc=fundMetrics('ricezione',acts.filter(a=>!a.generic&&a.fund==='ricezione'),1);
   if(rc.n>=8)out.push(['📥',t('rc.recT',{p:rc.posPct}),t('rc.recD',{n:rc.n})]);
   return out;
@@ -3857,7 +3941,8 @@ async function quickPoint(q){
   const so=applyServeAfterPoint(a,usPoint?'us':'opp'); // O3
   await put('matches',m);
   await put('actions',a);
-  S.subPending=null; // la scheda "tipo battuta/attacco" si riferiva a un'azione dello scambio precedente
+  // punto avversario su attacco: si può dire da dove (facoltativo). Negli altri casi si chiude la scheda dello scambio precedente
+  S.subPending=side==='opp'&&gtype==='point'&&gsub==='attacco'?{a}:null;
   autoFromLast(a);renderScout(); // nuovo scambio: battitore/ricezione proposti, campo e libero aggiornati // rotazione → aggiorna anche giocatori in campo
   buzz(60);
   toast((usPoint?t('q.ptUs'):t('q.ptOpp'))+so);
@@ -4183,8 +4268,9 @@ function applyCourtOrient(){
   c.closest('.courtwrap').classList.toggle('hz',hz);
 }
 // testo sempre dritto, anche sul campo ruotato (dx, dy = spostamento sullo schermo)
+const isHz=ctx=>ctx===courtCtx?courtHz:!!ctx._hz, hzRight=ctx=>ctx===courtCtx?courtRight:ctx._hz==='R';
 function ctext(ctx,txt,x,y,dx=0,dy=0){
-  if(ctx===courtCtx&&courtHz){ctx.save();ctx.translate(x,y);ctx.rotate(courtRight?Math.PI/2:-Math.PI/2);ctx.fillText(txt,dx,dy);ctx.restore();}
+  if(isHz(ctx)){ctx.save();ctx.translate(x,y);ctx.rotate(hzRight(ctx)?Math.PI/2:-Math.PI/2);ctx.fillText(txt,dx,dy);ctx.restore();}
   else ctx.fillText(txt,x+dx,y+dy);
 }
 function initCourt(){
@@ -4331,7 +4417,7 @@ function drawCourtBase(ctx){
   // labels
   ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='bold 11px Manrope';ctx.textAlign='center';
   // campo orizzontale (scout): scritte nel margine verde in alto, al centro di ogni metà
-  if(ctx===courtCtx&&courtHz){const lx=courtRight?W-9:9;ctx.textBaseline='middle';ctext(ctx,t('court.oppLbl'),lx,H*0.25);ctext(ctx,t('c.US'),lx,H*0.75);ctx.textBaseline='alphabetic';}
+  if(isHz(ctx)){const lx=hzRight(ctx)?W-9:9;ctx.textBaseline='middle';ctext(ctx,t('court.oppLbl'),lx,H*0.25);ctext(ctx,t('c.US'),lx,H*0.75);ctx.textBaseline='alphabetic';}
   else{ctx.fillText(t('court.oppLbl'),W/2,38);ctx.fillText(t('c.US'),W/2,H-26);}
 }
 // zone from normalized point (1-6 volleyball rotation per half)
@@ -4441,6 +4527,8 @@ async function renderLog(){
           <div class="lg-main"><b style="color:var(--mut)">${sc}</b> ${t('gen.corr')}${rot}</div>
           <span class="meta">${tm}${delBtn}</span></div>`;
       }
+      if(a.gtype==='oatk')return `<div class="logrow lg"><span class="dot" style="background:var(--mut)"></span>
+          <div class="lg-main">${esc(genericLabel(a))}${rot}</div><span class="meta">${tm}${delBtn}</span></div>`;
       const usPoint=isUsGenericPoint(a);
       const col=usPoint?'var(--good)':'var(--bad)';
       return `<div class="logrow lg"><span class="dot" style="background:${col}"></span>
@@ -4864,6 +4952,36 @@ function stopClipWatch(){clearInterval(clip.timer);clip.timer=null;clip.end=null
 // un comando manuale sul player annulla lo stop automatico della clip
 ['#vBack','#vFwd','#vSeek','#vPlay','#ytBack','#ytFwd','#ytPlay'].forEach(s=>$(s).addEventListener(s==='#vSeek'?'input':'click',stopClipWatch));
 
+// il video dell'azione è quello caricato? Se serve lo apre o lo chiede
+async function ensureVideo(a){
+  // azione collegata a un file diverso da quello caricato (un video per set): si chiede quello giusto
+  const ref=a.vtSync&&S.currentMatch.vsync&&S.currentMatch.vsync[a.setNum];
+  if(ref){
+    const src=ref.key.startsWith('yt:')?'yt':'file';
+    if(S.vsrc!==src&&(src==='yt'||videoReady[src]()))$(`#vsrcSeg [data-vsrc="${src}"]`).click();
+    // YouTube: il link è già nel riferimento, il video giusto si apre da solo
+    if(src==='yt'&&(!videoReady.yt()||vidKey().key!==ref.key)){
+      stopClipWatch();
+      if(!await openLinkedYt(ref.key.slice(3))){toast(t('vid.ytFail'));return false;}
+      if(S.vsrc!=='yt'||S.mode!=='video')return false; // nel frattempo si è passati ad altro
+    }
+    if(videoReady[S.vsrc]()&&vidKey().key!==ref.key){
+      stopClipWatch();vidPause();
+      if(await confirmSheet(t('vs.otherQ'),t('vs.otherMsg',{n:a.setNum,name:ref.name}),t('vs.pick'),false))pickVideo(src);
+      return false;
+    }
+  }
+  // sorgente: quella attiva se pronta, altrimenti l'altra
+  if(!videoReady[S.vsrc]()){
+    const other=S.vsrc==='yt'?'file':'yt';
+    if(videoReady[other]())$(`#vsrcSeg [data-vsrc="${other}"]`).click();
+    else{
+      $('#videoPanel').scrollIntoView({behavior:'smooth',block:'center'});
+      toast(t('vid.loadFirst'));return false;
+    }
+  }
+  return true;
+}
 async function playAction(id){
   const a=ACT_CACHE.get(id);
   if(!a||!(a.videoTime>0))return toast(t('vid.noRef'));
@@ -4877,32 +4995,7 @@ async function playAction(id){
   if(switched||$('#v-scout').classList.contains('hidden'))show('scout');
   await renderLog(); // attende il log per poter evidenziare la riga
   if(S.mode!=='video')$('#modeSeg [data-mode="video"]').click();
-  // azione collegata a un file diverso da quello caricato (un video per set): si chiede quello giusto
-  const ref=a.vtSync&&S.currentMatch.vsync&&S.currentMatch.vsync[a.setNum];
-  if(ref){
-    const src=ref.key.startsWith('yt:')?'yt':'file';
-    if(S.vsrc!==src&&(src==='yt'||videoReady[src]()))$(`#vsrcSeg [data-vsrc="${src}"]`).click();
-    // YouTube: il link è già nel riferimento, il video giusto si apre da solo
-    if(src==='yt'&&(!videoReady.yt()||vidKey().key!==ref.key)){
-      stopClipWatch();
-      if(!await openLinkedYt(ref.key.slice(3)))return toast(t('vid.ytFail'));
-      if(S.vsrc!=='yt'||S.mode!=='video')return; // nel frattempo si è passati ad altro
-    }
-    if(videoReady[S.vsrc]()&&vidKey().key!==ref.key){
-      stopClipWatch();vidPause();
-      if(await confirmSheet(t('vs.otherQ'),t('vs.otherMsg',{n:a.setNum,name:ref.name}),t('vs.pick'),false))pickVideo(src);
-      return;
-    }
-  }
-  // sorgente: quella attiva se pronta, altrimenti l'altra
-  if(!videoReady[S.vsrc]()){
-    const other=S.vsrc==='yt'?'file':'yt';
-    if(videoReady[other]())$(`#vsrcSeg [data-vsrc="${other}"]`).click();
-    else{
-      $('#videoPanel').scrollIntoView({behavior:'smooth',block:'center'});
-      return toast(t('vid.loadFirst'));
-    }
-  }
+  if(!await ensureVideo(a))return;
   const start=Math.max(0,a.videoTime-clipPre(a));
   stopClipWatch();
   vidSeekPlay(start);
@@ -4964,7 +5057,7 @@ function pickVideo(src){
 }
 $('#chgVidBtn').onclick=()=>pickVideo(S.vsrc);
 // azioni che si possono collegare: segnate dal vivo, mai agganciate da uno scout da video
-const syncable=a=>a.mode==='live'&&!isMeta(a)&&(a.videoTime==null||a.vtSync);
+const syncable=a=>a.mode==='live'&&!isMeta(a)&&!a.fillAdd&&(a.videoTime==null||a.vtSync);
 async function syncActs(m){return (await matchActs(m)).filter(syncable).sort((a,b)=>a.ts-b.ts);}
 // ricalcola il secondo del video di ogni azione a partire dai riferimenti dei set
 async function applySync(m,durs={}){
@@ -5012,8 +5105,10 @@ async function renderSync(){
   if(ok.length&&!syncAdj){
     el.innerHTML=`<h3>🔗 ${t('vs.linked')}</h3><p>${t('vs.sets',{s:ok.join(', ')})}${todo.length?' <b>'+t('vs.todo',{s:todo.join(', ')})+'</b>':''}</p>
       <div class="btns"><button class="chip" data-k="lost">▶ ${t('vs.lost')}</button><button class="chip" data-k="err">▶ ${t('vs.err')}</button><button class="chip" data-k="won">▶ ${t('vs.won')}</button></div>
+      <div class="btns"><button class="chip" id="vsFill">🎯 ${t('fl.btn')}</button></div>
       <div class="btns"><button class="chip" id="vsAdj">🔧 ${t('vs.adj')}</button>${ready?`<button class="chip" id="vsChange">📁 ${t('vs.change')}</button>`:''}</div>`;
     el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>syncClips(b.dataset.k));
+    $('#vsFill').onclick=openFill;
     $('#vsAdj').onclick=()=>{syncAdj=true;syncSet=syncAct=null;renderSync();};
     if(ready)$('#vsChange').onclick=()=>pickVideo(S.vsrc);
     return;
@@ -5061,6 +5156,161 @@ function scoreAfter(m,setNum,all){
     r.set(a.id,u+'-'+o);
   }
   return r;
+}
+// ----- statistica: da dove attacca l'avversario -----
+function oppAttack(acts){
+  const all=acts.filter(isOppAtk),z=all.filter(a=>a.oz),pts=z.filter(a=>a.gtype==='point');
+  return {all,z,pts,nPts:all.filter(a=>a.gtype==='point').length,dug:z.filter(a=>a.gtype==='oatk'),
+    top:l=>{const c=OZ.map(k=>[k,l.filter(a=>a.oz===k).length]).sort((a,b)=>b[1]-a[1]);return c[0];}};
+}
+function renderOppAttack(acts){
+  const el=$('#oppAtkBox'),o=oppAttack(acts);
+  if(!o.z.length){el.innerHTML=`<div class="empty" style="padding:20px">${t(o.nPts?'oz.emptyN':'oz.empty',{n:o.nPts})}</div>`;return;}
+  const tot=o.z.length,D=o.dug.length>0,cell=k=>[o.pts.filter(a=>a.oz===k).length,o.dug.filter(a=>a.oz===k).length];
+  const rot=[1,2,3,4,5,6].map(r=>{const l=o.pts.filter(a=>a.rotation===r),b=l.length?o.top(l):null;return {r,n:l.length,b};}).filter(x=>x.n);
+  const arr=o.z.filter(a=>a.from&&a.to);
+  el.innerHTML=`<div style="font-size:12.5px;color:var(--mut);margin-bottom:8px">${t('oz.cover',{k:o.pts.length,n:o.nPts})}${D?'':' '+t('oz.onlyPts')}</div>
+    <table class="tight"><thead><tr><th class="pl">${t('oz.from')}</th><th>${t('oz.pts')}</th>${D?`<th>${t('oz.dugN')}</th>`:''}<th>%</th></tr></thead><tbody>${OZ.map(k=>{const [p,d]=cell(k);return `<tr><td class="pl">${ozLabel(k)}</td><td>${p}</td>${D?`<td>${d}</td>`:''}<td><b>${Math.round((p+d)/tot*100)}%</b></td></tr>`;}).join('')}</tbody></table>
+    ${rot.length?`<div style="font-size:12.5px;color:var(--mut);margin:12px 0 4px">${t('oz.byRot')}</div><table class="tight"><thead><tr><th class="pl">Rot.</th><th>${t('oz.pts')}</th><th>${t('oz.most')}</th></tr></thead><tbody>${rot.map(x=>`<tr><td class="pl"><b>P${x.r}</b></td><td>${x.n}</td><td>${ozLabel(x.b[0])} (${x.b[1]}/${x.n})</td></tr>`).join('')}</tbody></table>`:''}
+    ${arr.length?`<div style="font-size:12.5px;color:var(--mut);margin:12px 0 6px">${t('oz.map')}</div><canvas id="oppCourt" width="${COURT.H}" height="${COURT.W}"></canvas>`:''}`;
+  if(arr.length){const ctx=$('#oppCourt').getContext('2d');fillCourt(ctx,'L',()=>arr.forEach(a=>drawArrow(ctx,a.from,a.to,a.gtype==='point'?'#0a1440':'#fff',2.6,9)));}
+}
+// ----- «Completa dal video»: uno scambio alla volta si aggiungono traiettorie e attacchi difesi -----
+// Lavora sulle azioni già segnate: il punteggio non cambia mai. La spunta fillOk sul punto dello scambio fa riprendere da dove eri.
+const fill={on:false,all:[],list:[],i:0,set:0,who:'all',item:null,tmp:null,pick:false};
+const isOurAtk=a=>!a.generic&&a.fund==='attacco', isOppAtk=a=>a.generic&&a.side==='opp'&&(a.gtype==='oatk'||(a.gtype==='point'&&a.gsub==='attacco'));
+const fillItems=r=>r.acts.filter(a=>isOurAtk(a)||isOppAtk(a)), fillDone=a=>isOurAtk(a)?!!(a.from&&a.to):!!(a.oz);
+function buildRallies(acts){
+  const out=[];let cur=[],u=0,o=0,set=0,prev=null;
+  for(const a of [...acts].sort((x,y)=>x.ts-y.ts)){
+    if(a.setNum!==set){set=a.setNum;u=o=0;cur=[];prev=null;}
+    if(a.generic&&(a.gtype==='correction'||a.gtype==='sub')){if(a.gtype==='correction'){if(a.side==='us')u+=a.delta||0;else o+=a.delta||0;}continue;}
+    cur.push(a);const w=actionPoint(a);if(!w)continue;
+    if(w==='us')u++;else o++;
+    if(a.videoTime>0)out.push({set,acts:cur,end:a,us:u,opp:o,prev});
+    prev=a;cur=[];
+  }
+  return out;
+}
+function fillFilter(){
+  const w=fill.who;
+  fill.list=fill.all.filter(r=>(!fill.set||r.set===fill.set)&&(w==='all'||r.acts.some(a=>w==='opp'?isOppAtk(a):isOurAtk(a)&&a.playerId===w)));
+}
+const fillFirst=()=>{const i=fill.list.findIndex(r=>!r.end.fillOk);return i<0?0:i;};
+async function openFill(){
+  const m=S.currentMatch;fill.all=buildRallies(await matchActs(m));cacheActions(fill.all.flatMap(r=>r.acts));
+  if(!fill.all.length)return toast(t('vid.noneVid'));
+  if(!await ensureVideo(fill.all[0].end))return;
+  Object.assign(fill,{on:true,mid:m.id,set:0,who:'all'});fillFilter();fill.i=fillFirst();
+  clip.ids=[];$('#clipBar').classList.add('hidden');hideSubPop();
+  document.body.classList.add('filling');$('#fillCard').classList.remove('hidden');applyVideoLayout();window.scrollTo(0,0);
+  fillGo(fill.i);
+}
+function closeFill(){
+  if(!fill.on)return;fill.on=false;stopClipWatch();vidPause();
+  document.body.classList.remove('filling');$('#fillCard').classList.add('hidden');applyVideoLayout();
+  if(S.currentMatch)renderScout();
+}
+function fillGo(i){
+  const r=fill.list[i];if(!r)return;
+  fill.i=i;fill.tmp=null;fill.pick=false;fill.item=(fillItems(r).find(a=>!fillDone(a))||{}).id||null;
+  renderFill();fillPlay();
+}
+// dallo scambio: poco prima della prima azione segnata fino a poco dopo il punto
+async function fillPlay(){
+  const r=fill.list[fill.i];if(!r||!await ensureVideo(r.end)||!fill.on)return;
+  const f=r.acts.find(a=>a.videoTime>0)||r.end,from=Math.max(0,f.videoTime-(f===r.end?12:6)),to=r.end.videoTime+2;
+  stopClipWatch();vidSeekPlay(from);clip.end=to;
+  clip.timer=setInterval(()=>{if(clip.end==null||vidNow()<clip.end)return;stopClipWatch();vidPause();},250);
+}
+const fillSide=r=>{const m=S.currentMatch,b=baseSide(m,r.set-1);return m.fillFlip?(b==='L'?'R':'L'):b;};
+function fillCourt(ctx,side,draw){ // campo orizzontale, noi a sinistra (L) o a destra (R)
+  ctx._hz=side;
+  if(side==='R')ctx.setTransform(0,-1,1,0,0,COURT.W);else ctx.setTransform(0,1,-1,0,COURT.H,0);
+  drawCourtBase(ctx);draw();
+}
+const fillName=a=>{if(!isOurAtk(a))return t(a.gtype==='oatk'?'fl.oppDug':'fl.oppPt');const p=S.players.find(x=>x.id===a.playerId);return `#${p?p.number:'?'} ${p?shortName(p):''} ${a.outcome}`;};
+function drawFill(){
+  const r=fill.list[fill.i],c=$('#fillCourt');if(!r||!c)return;const ctx=c.getContext('2d'),W=COURT.W,H=COURT.H;
+  fillCourt(ctx,fillSide(r),()=>{
+    const dot=(p,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.arc(p.x*W,p.y*H,7,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();};
+    for(const a of fillItems(r)){if(a.id===fill.item&&fill.tmp)continue;const on=a.id===fill.item,col=isOurAtk(a)?'#ffd23f':'#0a1440';
+      ctx.globalAlpha=on||!fill.item?1:.45;
+      if(a.from&&a.to)drawArrow(ctx,a.from,a.to,col,3,10);if(a.from)dot(a.from,'#23d3b3');ctx.globalAlpha=1;}
+    if(fill.tmp)dot(fill.tmp,'#23d3b3');
+  });
+}
+function renderFill(){
+  const el=$('#fillCard'),r=fill.list[fill.i];if(!fill.on)return;
+  const m=S.currentMatch,sets=[...new Set(fill.all.map(x=>x.set))],pls=[...new Set(fill.all.flatMap(x=>x.acts).filter(isOurAtk).map(a=>a.playerId))].map(id=>S.players.find(p=>p.id===id)).filter(Boolean).sort((a,b)=>a.number-b.number);
+  const items=fillItems(r),cur=items.find(a=>a.id===fill.item),done=fill.list.filter(x=>x.end.fillOk).length;
+  const hint=fill.pick?t('fl.who'):!cur?(items.length?t('fl.ok'):t('fl.none')):fill.tmp?t('fl.to'):t('fl.from',{x:fillName(cur)});
+  el.innerHTML=`<div class="fh"><div class="grow"><b>${t('set.n',{n:r.set})} · ${r.us}-${r.opp}</b> <small>${t('fl.prog',{i:fill.i+1,n:fill.list.length,k:done})}</small></div><button class="iconbtn" id="flFlip" aria-label="${t('fl.flip')}" title="${t('fl.flip')}">⇄</button><button class="iconbtn" id="flClose" aria-label="${t('c.close')}">✕</button></div>
+    <div class="fhint" role="status">${esc(hint)}</div>
+    ${fill.pick?`<div class="fitems">${fillPlayers(r).map(p=>`<button class="chip" data-fp="${p.id}">#${p.number} ${esc(shortName(p))}</button>`).join('')}<button class="chip" data-fp="">✕</button></div>`
+      :items.length?`<div class="fitems">${items.map(a=>`<button class="chip${a.id===fill.item?' on':''}" data-fi="${a.id}">${fillDone(a)?'✓ ':''}${esc(fillName(a))}</button>${a.fillAdd&&a.id===fill.item?`<button class="chip" data-fd="${a.id}" aria-label="${t('c.delete')}">🗑</button>`:''}`).join('')}</div>`:''}
+    <canvas id="fillCourt" width="${COURT.H}" height="${COURT.W}"></canvas>
+    <div class="fbtns"><button class="btn gho" id="flPrev" aria-label="${t('fl.prev')}"${fill.i?'':' disabled'}>◂</button><button class="btn gho" id="flAgain">↻ ${t('fl.again')}</button><button class="btn pri" id="flNext">${t('fl.next')} ▸</button></div>
+    <div class="fbtns two"><button class="btn gho" id="flUs">+ ${t('fl.addUs')}</button><button class="btn gho" id="flOpp">+ ${t('fl.addOpp')}</button></div>
+    <div class="two"><select class="inp" id="flSet" aria-label="Set"><option value="0">${t('fl.allSets')}</option>${sets.map(x=>`<option value="${x}"${x===fill.set?' selected':''}>${t('set.n',{n:x})}</option>`).join('')}</select>
+    <select class="inp" id="flWho" aria-label="${t('fl.filter')}"><option value="all">${t('fl.all')}</option><option value="opp"${fill.who==='opp'?' selected':''}>${t('fl.opp')}</option>${pls.map(p=>`<option value="${p.id}"${p.id===fill.who?' selected':''}>#${p.number} ${esc(shortName(p))}</option>`).join('')}</select></div>`;
+  drawFill();
+  $('#flClose').onclick=closeFill;
+  $('#flFlip').onclick=async()=>{m.fillFlip=!m.fillFlip||undefined;await put('matches',m);drawFill();};
+  $('#flAgain').onclick=fillPlay;
+  $('#flPrev').onclick=()=>fillGo(fill.i-1);
+  $('#flNext').onclick=fillNext;
+  $('#flUs').onclick=()=>{fill.pick=true;vidPause();renderFill();};
+  $('#flOpp').onclick=()=>fillAdd({generic:true,side:'opp',gtype:'oatk',gsub:'attacco'});
+  $('#flSet').onchange=e=>{const old=fill.set;fill.set=+e.target.value;fillFilter();if(!fill.list.length){fill.set=old;fillFilter();toast(t('fl.empty'));return renderFill();}fillGo(fillFirst());};
+  $('#flWho').onchange=e=>{const old=fill.who;fill.who=e.target.value;fillFilter();if(!fill.list.length){fill.who=old;fillFilter();toast(t('fl.empty'));return renderFill();}fillGo(fillFirst());};
+  el.querySelectorAll('[data-fi]').forEach(b=>b.onclick=()=>{fill.item=b.dataset.fi;fill.tmp=null;renderFill();});
+  el.querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>{if(!b.dataset.fp){fill.pick=false;return renderFill();}
+    const z=(fillSnap(r)||[]).find(x=>x.playerId===b.dataset.fp);
+    fillAdd({playerId:b.dataset.fp,fund:'attacco',outcome:'-',from:null,to:null,fromZone:null,toZone:null,setCall:null,serveType:null,attackType:null,playerZone:z?z.zone:null,formationSnapshot:fillSnap(r)});});
+  el.querySelectorAll('[data-fd]').forEach(b=>b.onclick=async()=>{
+    const a=r.acts.find(x=>x.id===b.dataset.fd);if(!a||!await confirmSheet(t('fl.delQ'),fillName(a)))return;
+    await del('actions',a.id);r.acts=r.acts.filter(x=>x!==a);fill.item=null;fill.tmp=null;renderFill();});
+  $('#fillCourt').onpointerdown=e=>fillTap(e,r);
+}
+const fillSnap=r=>(r.acts.find(a=>a.formationSnapshot)||{}).formationSnapshot||null;
+// chi può aver attaccato: i 6 in campo se si conoscono, altrimenti tutta la rosa
+function fillPlayers(r){
+  const ids=(fillSnap(r)||[]).map(x=>x.playerId).filter(Boolean),team=S.players.filter(p=>p.teamId===S.currentMatch.teamId);
+  const on=team.filter(p=>ids.includes(p.id));return (on.length>=6?on:team).sort((a,b)=>a.number-b.number);
+}
+async function fillTap(e,r){
+  const c=e.currentTarget,b=c.getBoundingClientRect(),X=(e.clientX-b.left)/b.width,Y=(e.clientY-b.top)/b.height;
+  const a=r.acts.find(x=>x.id===fill.item);if(!a)return toast(t('fl.pickItem'));
+  const p=fillSide(r)==='R'?{x:1-Y,y:X}:{x:Y,y:1-X},our=isOurAtk(a); // dal campo orizzontale alle coordinate verticali
+  if(!fill.tmp){
+    if(our?p.y<.5:p.y>=.5)return toast(t(our?'fl.halfUs':'fl.halfOpp')); // l'attacco parte dalla metà di chi attacca
+    fill.tmp=p;
+    if(!our){a.from=p;a.to=null;a.oz=ozOf(p);await put('actions',a);} // per loro basta la partenza
+    return renderFill();
+  }
+  a.from=fill.tmp;a.to=p;if(our){a.fromZone=zoneOf(a.from);a.toZone=zoneOf(p);}
+  fill.tmp=null;await put('actions',a);cacheActions([a]);buzz(30);
+  fill.item=(fillItems(r).find(x=>!fillDone(x))||{}).id||null;
+  renderFill();
+}
+// attacco difeso: va appena prima del punto che chiude lo scambio, con la stessa rotazione
+let fillBusy=false;
+async function fillAdd(o){
+  if(fillBusy)return;fillBusy=true;
+  try{
+    vidPause();const r=fill.list[fill.i],e=r.end,min=r.prev?r.prev.ts+1:0,n=r.acts.filter(a=>a.fillAdd).length;
+    const a={id:uid(),matchId:e.matchId,teamId:e.teamId,...o,setNum:e.setNum,rotation:e.rotation,phase:e.phase,mode:'live',videoTime:+vidNow().toFixed(1),ts:Math.max(min,e.ts-500+n),fillAdd:true};
+    await put('actions',a);cacheActions([a]);
+    r.acts.splice(r.acts.indexOf(e),0,a);fill.pick=false;fill.item=a.id;fill.tmp=null;renderFill();
+  }finally{fillBusy=false;}
+}
+async function fillNext(){
+  const r=fill.list[fill.i];r.end.fillOk=true;await put('actions',r.end);
+  if(fill.i+1<fill.list.length)return fillGo(fill.i+1);
+  const f=fill.list.findIndex(x=>!x.end.fillOk);
+  if(f>=0)return fillGo(f);
+  toast(t('fl.all100'));closeFill();
 }
 $('#clipPrev').onclick=()=>clipGo(clip.i-1);
 $('#clipNext').onclick=()=>clipGo(clip.i+1);
@@ -5162,7 +5412,7 @@ function renderStatFundChips(){
 function actionPoint(a){
   // correzione manuale: conta come punto solo se aggiunge (+1); un −1 annulla, non assegna
   if(a.generic&&a.gtype==='correction')return a.delta>0?a.side:null;
-  if(a.generic&&a.gtype==='sub')return null;
+  if(a.generic&&(a.gtype==='sub'||a.gtype==='oatk'))return null;
   if(a.generic)return isUsGenericPoint(a)?'us':'opp';
   const f=FUNDAMENTALS[a.fund];const o=f&&f.outcomes.find(x=>x.k===a.outcome);return o?o.pt:null;
 }
@@ -5582,6 +5832,8 @@ async function computeStats(){
     ].map(([l,f,ti])=>`<tr><td class="pl"${ti?` title="${ti}"`:''}>${l}</td>${rotRows.map(r=>`<td>${f(r)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
     :`<div class="empty" style="padding:20px">${t('rot.empty')}</div>`;
 
+  renderOppAttack(acts);
+
   // ---- distribuzione attacco per rotazione (squadra, indipendente dai filtri giocatore/fondamentale) ----
   const atkAll=allSkill.filter(a=>a.fund==='attacco');
   const aClosing=fundMetrics('attacco',atkAll,0).closingOnly;
@@ -5983,7 +6235,7 @@ $('#exportCsv').onclick=async()=>{
     const vt=a.videoTime==null?'':String(a.videoTime).replace('.',',');
     if(a.generic){
       const lbl=withLang('it',()=>genericLabel(a)).toLowerCase();
-      lines.push(csvRow([m?.date,m?.opponent,a.setNum,rot,'','',a.gtype==='correction'?'correzione':a.gtype==='sub'?'cambio':'generico',lbl,'','','',a.mode,vt]));
+      lines.push(csvRow([m?.date,m?.opponent,a.setNum,rot,'','',a.gtype==='correction'?'correzione':a.gtype==='sub'?'cambio':a.gtype==='oatk'?'attacco avversario':'generico',lbl,'',a.from?zoneOf(a.from):a.oz?(a.oz==='B'?'AVV':'AVV Z'+a.oz):'',a.to?zoneOf(a.to):'',a.mode,vt]));
     }else{
       lines.push(csvRow([m?.date,m?.opponent,a.setNum,rot,p?.name,p?.number,a.fund,a.outcome,a.setCall,a.fromZone,a.toZone,a.mode,vt]));
     }
@@ -6177,13 +6429,22 @@ function cleanVsync(v){
     if(/^\d+$/.test(k)&&x&&isFinite(x.ts)&&isFinite(x.t))r[k]={ts:+x.ts,t:+x.t,key:String(x.key||''),name:String(x.name||'').slice(0,120),from:+x.from||+k};}
   return r;
 }
+// campi di «Completa dal video»: punti del campo numerici tra 0 e 1, spunte vere/false
+function cleanFill(a){
+  const pt=p=>p&&isFinite(p.x)&&isFinite(p.y)?{x:Math.max(0,Math.min(1,+p.x)),y:Math.max(0,Math.min(1,+p.y))}:null;
+  if(a.from!=null)a.from=pt(a.from);if(a.to!=null)a.to=pt(a.to);
+  a.fillOk=a.fillOk===true||undefined;a.fillAdd=a.fillAdd===true||undefined;
+}
 function cleanImportedAction(a){
   if(!a||typeof a!=='object'||!a.id||!a.matchId)return null;
   const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
   a.setNum=num(a.setNum)||1;a.rotation=num(a.rotation);a.playerZone=num(a.playerZone);a.videoTime=num(a.videoTime);a.ts=num(a.ts)||0;
   if(a.phase!=null&&a.phase!=='K1'&&a.phase!=='K2')a.phase=null;
   if(a.generic){
-    if(!['us','opp'].includes(a.side)||!['point','error','correction','sub'].includes(a.gtype))return null;
+    if(!['us','opp'].includes(a.side)||!['point','error','correction','sub','oatk'].includes(a.gtype))return null;
+    if(a.gtype==='oatk'&&a.side!=='opp')return null;
+    if(a.oz!=null&&!OZ.includes(a.oz))a.oz=null;
+    cleanFill(a);
     if(a.gsub!=null&&!['attacco','muro','altro'].includes(a.gsub))a.gsub=null;
     a.delta=num(a.delta);a.subZone=num(a.subZone);
     return a;
@@ -6193,6 +6454,7 @@ function cleanImportedAction(a){
   if(a.setCall!=null&&!SET_CALLS.includes(a.setCall))a.setCall=null;
   for(const fk in SUBTYPES){const st=SUBTYPES[fk];if(a[st.field]!=null&&!st.list.some(x=>x.k===a[st.field]))a[st.field]=null;}
   a.vtHit=a.vtHit===true||undefined;a.vtSync=a.vtSync===true||undefined;
+  cleanFill(a);
   return a;
 }
 $('#importBtn').onclick=()=>$('#importFile').click();
@@ -6328,6 +6590,8 @@ if('serviceWorker' in navigator){
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
 <ul>
+<li><b>🎯 Da dove attaccano gli avversari:</b> dal vivo, dopo «Punto avversario · attacco», un pop-up chiede la zona (un tocco, facoltativo). In <b>Stat → Attacco avversario</b> vedi da dove vi fanno punto e in quale vostra rotazione.</li>
+<li><b>🎯 Completa dal video:</b> con il video collegato aggiungi traiettorie e attacchi difesi uno scambio alla volta, quando hai tempo. L'app riprende da dove eri e il punteggio non cambia.</li>
 <li><b>📁 Un video per ogni partita:</b> se passi a un'altra partita il video di prima si toglie da solo; se torni indietro ritrovi il suo. Con <b>📁 Cambia video</b> sostituisci un link o un file sbagliato.</li>
 <li><b>🔗 Video collegato allo scout dal vivo:</b> se la partita è già stata scoutata in palestra non devi rifarla dal video. Carica il video, indica <b>una sola azione</b> e l'app trova tutte le altre: poi rivedi i punti subiti, gli errori o le azioni di un giocatore con un tocco.</li>
 <li><b>⚠️ Avviso serie subita (LIVE):</b> quando gli avversari fanno <b>3 punti di fila</b> compare in alto un avviso rosso con la rotazione e il telefono vibra (su Android). Chi scouta avvisa l'allenatore; toccandolo si apre il riepilogo del set.</li>
@@ -6335,8 +6599,6 @@ const GUIDE=[
 <li><b>📈 La partita in breve:</b> in cima a <b>Stat</b> trovi tre frasi di sintesi, l'<b>andamento del punteggio</b> di ogni set con la <b>serie subita più lunga</b> e le <b>rotazioni disegnate sul campo</b>. Tocca il grafico per vedere punteggio e rotazione in quel momento.</li>
 <li><b>🎨 Stat più leggibile:</b> filtri in due righe, sezioni che si aprono con un tocco (l'app ricorda quali), tabelle che stanno nello schermo. Il <b>colore</b> ora dice se il dato è buono: verde bene, rosso da migliorare, grigio se i palloni sono meno di 5.</li>
 <li><b>🗺️ Mappa a zone:</b> con molte azioni la mappa mostra le <b>percentuali per zona</b> invece di tutte le linee; con <b>Zone / Linee</b> scegli tu. Partita e giocatore sono gli stessi della scheda Numeri.</li>
-<li><b>🔧 Correzioni più affidabili:</b> togliendo l'<b>ultima azione</b> con <b>✕</b> punteggio, battuta e rotazione tornano giusti <b>subito</b>. Se annulli un <b>cambio</b>, il libero torna a sostituire il giocatore rientrato. Rivedendo un set già chiuso non si crea più un set in più. A <b>partita conclusa</b> il punteggio è bloccato: per cambiarlo tocca <b>Riapri partita</b> (oppure ↶ se il punto finale era sbagliato).</li>
-<li><b>🖥️ Tablet e computer in orizzontale:</b> lo Scout usa tutta la larghezza su <b>due colonne</b>: a sinistra giocatori e fondamentale, a destra campo, esito e punto rapido. Tutto in una schermata, senza scorrere, con pulsanti più grandi.</li>
 </ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
 <p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati di squadre, giocatori e partite restano solo sul tuo telefono: non vengono mai caricati su un server.</p>
@@ -6385,6 +6647,7 @@ const GUIDE=[
 <h4>Se scouta un'altra persona</h4>
 <ul><li><b>⚠️ Avviso rosso</b>: dal terzo punto di fila degli avversari l'app avvisa chi scouta, con la rotazione (es. «3 punti di fila per loro · P5»). Basta dirlo all'allenatore, che decide se chiamare time-out. Con <b>✕</b> lo nascondi; sparisce da solo al primo punto nostro.</li>
 <li><b>📋 Riepilogo set</b> (sotto gli esiti, o toccando l'avviso): da mostrare o mandare all'allenatore durante il time-out. Servono almeno 5 scambi.</li>
+<li><b>🎯 Da dove hanno attaccato?</b> Quando segni <b>Punto avversario · attacco</b> compare un pop-up: <b>Posto 4</b>, <b>Centro</b>, <b>Posto 2</b> o <b>2ª linea</b>, visti da loro. È facoltativo: se non tocchi sparisce dopo 7 secondi. Con almeno 4 zone segnate, il riepilogo del set dice da dove vi fanno più punti.</li>
 <li><b>⏱️ Segna ogni punto subito</b>: se la partita verrà collegata al video, l'ora del tocco decide dove parte la clip. Se resti indietro usa <b>Punto rapido</b>: meglio un punto generico al momento giusto che tre azioni recuperate insieme un minuto dopo.</li></ul>
 <h4>Per andare più veloce</h4>
 <ul><li>A inizio scambio l'app <b>propone già il battitore</b> (o la ricezione).</li>
@@ -6406,7 +6669,17 @@ const GUIDE=[
 <li><b>Ripresa senza interruzioni:</b> basta un riferimento per tutta la partita. Controlla comunque una clip dell'ultimo set.</li>
 <li><b>Ripresa fermata tra i set, o un video per set:</b> fai un riferimento per ogni set (<b>🔧 Regola</b>; <b>📁 Cambia video</b> per passare a un altro file).</li>
 <li><b>Le clip partono tardi o presto?</b> <b>🔧 Regola</b> → <b>Prima / Dopo 1 s</b>. Chi scouta dal vivo tocca qualche secondo dopo il colpo, quindi la clip parte 8 secondi prima.</li></ul>
-<p>Se invece vuoi traiettorie e ogni tocco, fai lo scout completo da video:</p>
+<h4>🎯 Completa dal video: traiettorie e attacchi difesi</h4>
+<p>Con il video collegato tocca <b>🎯 Completa dal video</b>. L'app ti mostra uno scambio alla volta e tu aggiungi solo quello che manca:</p>
+<ol><li><b>Nostro attacco</b>: tocca sul campo <b>da dove parte</b> e <b>dove finisce</b>. Esempio: #7 da posto 4, palla in zona 5.</li>
+<li><b>Loro attacco</b>: basta toccare da dove parte; se vuoi, tocca anche dove finisce.</li>
+<li><b>+ Nostro difeso / + Loro difeso</b>: aggiunge un attacco che dal vivo non era stato segnato. Il punteggio non cambia.</li>
+<li><b>Avanti ▸</b> segna lo scambio come fatto. Puoi uscire con ✕ quando vuoi: la volta dopo riparti dal primo non fatto.</li></ol>
+<ul><li>Se il campo è al contrario rispetto al video tocca <b>⇄</b>.</li>
+<li>In fondo scegli un solo set, un solo giocatore o <b>Solo attacchi loro</b>.</li>
+<li><b>Completa un set intero</b> prima di leggere le percentuali: con gli attacchi difesi segnati solo in alcuni scambi l'Eff% non è confrontabile.</li>
+<li>Al computer: <b>Invio</b> = avanti, <b>R</b> = rivedi, <b>spazio</b> = pausa.</li></ul>
+<p>Se invece vuoi ogni tocco (alzate, difese, ricezioni con traiettoria), fai lo scout completo da video:</p>
 <h4>1 · Prepara la partita</h4>
 <ul><li><b>Partita già scoutata dal vivo?</b> Apri la partita (Partita → tocca la partita → Modifica) e scegli <b>📹 Duplica per scout da video</b>. Nasce una copia "(video)" con le stesse formazioni, vuota, pronta da scoutare.</li>
 <li><b>Partita non scoutata?</b> Crea la partita normalmente e scoutala direttamente in modalità VIDEO.</li></ul>
@@ -6489,7 +6762,8 @@ const GUIDE=[
 <li><b>Bilancio punti</b>: da dove arrivano i punti fatti e persi (ace, attacco, muro, errori…).</li>
 <li><b>Per rotazione</b> (P1–P6 = zona del palleggiatore): in quale rotazione fate o perdete punti.</li>
 <li><b>Distribuzione attacco per rotazione</b>: per ogni rotazione, quanta parte degli attacchi va a schiacciatori, centrali, opposto e altri, con il rendimento di ciascuno (Eff%, oppure il saldo punti − errori − murati se nello scout live segni solo gli attacchi che chiudono lo scambio). Si calcola dal <b>ruolo</b> che chi attacca aveva <b>in quella partita</b> (Formazione → 👕 Ruoli in questa partita), quindi controlla che sia giusto. Esempio: se in P5 vedi «Schiacciatore 75% · PREVEDIBILE» con saldo negativo, nel set dopo prova a cercare di più centrale e opposto.</li>
-<li><b>Giocatore × Fondamentale</b>: tocca una cella per filtrare su quel giocatore e fondamentale.</li></ul>`},
+<li><b>Giocatore × Fondamentale</b>: tocca una cella per filtrare su quel giocatore e fondamentale.</li><li><b>Attacco avversario</b>: da dove vi fanno punto (posto 4, centro, posto 2, 2ª linea) e in quale vostra rotazione. Dal vivo contano solo gli attacchi che fanno punto; per la distribuzione completa aggiungi quelli difesi con <b>🎯 Completa dal video</b>.</li>
+</ul>`},
 {id:'map',ic:'🗺️',t:'Mappe',h:`
 <ul><li><b>Ricezione</b>: dove cade la battuta avversaria, con la densità per zona.</li>
 <li><b>Difesa</b>: dove difendete (il punto toccato in difesa nello scout da video), con la densità e, per ogni zona, quante difese e la % di positive (# e +). Ti dice in quali zone la difesa regge e in quali no.</li>
