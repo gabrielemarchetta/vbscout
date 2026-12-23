@@ -60,7 +60,7 @@
   --acc:#ff6a2b; --acc-d:#e5551c; --acc2:#ffd23f; --teal:#23d3b3; --blue:#4aa3ff;
   --good:#23d3b3; --pos:#7bd86b; --neg:#ffb43d; --bad:#ff4d5e;
   /* testo sopra i colori pieni (pulsanti attivi, chip selezionati) */
-  --on-acc:#1a0f08; --on-acc2:#1a1405; --on-teal:#04201b; --on-blue:#051a30;
+  --on-acc:#1a0f08; --on-acc2:#1a1405; --on-teal:#04201b; --on-blue:#051a30; --on-bad:#2a0308;
   --bar1:rgba(12,14,18,.96); --bar2:rgba(12,14,18,.78); --nav1:rgba(12,14,18,.99); --nav2:rgba(12,14,18,.9);
   --shadow:rgba(0,0,0,.4); --chip-hi:#fff; --chip-hi-txt:#111;
   --rad:16px; --radS:11px;
@@ -73,7 +73,7 @@
   --txt:#0b1020; --mut:#404a5e; --mut2:#5a6579;
   --acc:#c4410c; --acc-d:#a83505; --acc2:#9a5800; --teal:#067a66; --blue:#1557bd;
   --good:#067a66; --pos:#2c7a1c; --neg:#9e5300; --bad:#c41a30;
-  --on-acc:#ffffff; --on-acc2:#ffffff; --on-teal:#ffffff; --on-blue:#ffffff;
+  --on-acc:#ffffff; --on-acc2:#ffffff; --on-teal:#ffffff; --on-blue:#ffffff; --on-bad:#ffffff;
   --bar1:rgba(255,255,255,.97); --bar2:rgba(255,255,255,.88); --nav1:rgba(255,255,255,.99); --nav2:rgba(255,255,255,.94);
   --shadow:rgba(16,24,40,.14); --chip-hi:#0b1020; --chip-hi-txt:#fff;
 }
@@ -291,6 +291,8 @@ body:not(.scout-split) #v-scout.video-on #vid,body:not(.scout-split) #v-scout.vi
 #v-scout.sc-compact .out .badge{width:28px;height:28px;font-size:16px}
 #v-scout.sc-compact #stdBtn{margin-bottom:8px!important;min-height:44px;padding:8px}
 #v-scout.sc-compact #modeSeg{margin-bottom:6px!important}
+/* telefoni bassi: testata e margini più stretti, così gli esiti restano sopra il menu */
+@media (max-height:740px) and (max-width:599px){body.in-scout .top{padding-top:5px;padding-bottom:5px}body.in-scout .wrap{padding-top:8px}#v-scout.sc-compact .scorebar{margin-bottom:8px}}
 #vOptBtn,.vbar .chip{font-size:16px}
 .fstep .chip{min-height:44px;min-width:56px;justify-content:center}
 #skipBtn.on{background:var(--acc);color:var(--on-acc,#fff);border-color:var(--acc)}
@@ -360,6 +362,35 @@ body:not(.scout-split) #v-scout.video-on #vid,body:not(.scout-split) #v-scout.vi
 .logrow.lg .meta{display:flex;align-items:center;flex:none}
 
 /* ---------- stats ---------- */
+.fltrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px}
+.fltrow select.inp{text-overflow:ellipsis;padding-right:30px}
+#statFilterCard{padding:10px;margin-top:12px}
+#statFundChips{flex-wrap:nowrap;overflow-x:auto;margin:8px -10px 0;padding:0 10px;scrollbar-width:none}
+#statFundChips::-webkit-scrollbar{display:none}#statFundChips .chip{flex:none}
+/* sezioni apribili di Stat */
+.stsec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;margin:0 0 8px;padding:6px 14px;background:var(--card2);border:1px solid var(--line2);border-radius:12px;color:var(--txt);letter-spacing:1px}
+.stsec>summary::-webkit-details-marker{display:none}
+.stsec>summary::after{content:'▾';font-size:16px;color:var(--mut);flex:none}.stsec[open]>summary::after{content:'▴'}
+/* la partita in breve */
+.brhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.brhead b{font-family:'Saira Condensed';font-size:30px;line-height:1.1}.brhead span,.brnote{font-size:13px;color:var(--mut);line-height:1.4}
+.brli{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.brli>span{font-size:20px;line-height:1.2}
+.brli b{font-size:15px}.brli div div{font-size:13px;color:var(--mut);line-height:1.4;margin-top:2px}
+.brset{padding:10px 0 8px;border-top:1px solid var(--line)}.brset .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
+.brset .hd b{font-size:15px}.brset .hd span{font-size:13px;font-weight:700}
+.brset svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.brcourt{border-top:3px solid var(--txt);margin-top:8px;padding-top:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.brrot{position:relative;border:1px solid var(--line2);border-radius:10px;padding:8px 2px;text-align:center;overflow:hidden;font-size:12px}
+.brrot i{position:absolute;inset:0}.brrot div{position:relative}.brrot .v{font-family:'Saira Condensed';font-size:26px;font-weight:800;line-height:1.1}
+/* numeri che vanno a capo invece di uscire dallo schermo */
+.fcells{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px}
+.fcells div{background:var(--card2);border-radius:8px;padding:6px 4px;text-align:center;font-size:15px;font-weight:700}
+.fcells small{display:block;font-size:11px;color:var(--mut);font-weight:700;margin-bottom:1px}
+/* tabelle con molte colonne: la prima resta ferma mentre si scorre */
+#v-stats th.pl,#v-stats td.pl{position:sticky;left:0;background:var(--card);z-index:1}
+#v-stats th.pl{text-align:left}
+.tight th,.tight td{padding:8px 3px}.tight th{letter-spacing:0}
+.mapwrap.half{aspect-ratio:9/8;overflow:hidden;border-radius:12px}.mapwrap.half canvas{position:absolute;left:0;bottom:0;height:auto;aspect-ratio:9/16;border-radius:0}
 .statbar{height:9px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:5px}
 .statbar i{display:block;height:100%;border-radius:5px}
 .arot{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;padding:10px 2px;min-height:44px;cursor:pointer}
@@ -369,7 +400,7 @@ body:not(.scout-split) #v-scout.video-on #vid,body:not(.scout-split) #v-scout.vi
 .arot .bar i{display:block;height:100%}
 .arot .lg{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:13px}.arot .lg span{white-space:nowrap}
 .arot .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
-.arot .warn{background:var(--bad);color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;margin-left:6px;letter-spacing:.3px}
+.arot .warn{background:var(--bad);color:var(--on-bad);font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;margin-left:6px;letter-spacing:.3px}
 .arot .det{display:none;margin-top:6px;font-size:13px;color:var(--mut)}.arot.open .det{display:block}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .kpi{background:var(--card2);border:1px solid var(--line2);border-radius:13px;padding:12px}
@@ -478,7 +509,7 @@ video{width:100%;border-radius:14px;background:#000;display:block}
 .toast.act{display:flex;align-items:center;gap:14px;pointer-events:none;padding:8px 8px 8px 16px}
 .toast.act.show{pointer-events:auto}
 .toast.act button{background:var(--acc);color:var(--on-acc);font-weight:800;padding:8px 14px;border-radius:9px;font-size:13px;min-height:40px}
-.arcb{color:#fff;font-weight:800;font-size:12px;padding:2px 7px;border-radius:6px;letter-spacing:.3px}
+.arcb{color:var(--on-teal);font-weight:800;font-size:12px;padding:2px 7px;border-radius:6px;letter-spacing:.3px}
 .upd-banner{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:85;background:var(--blue);color:var(--on-blue);font-weight:800;font-size:13px;padding:11px 16px;border-radius:12px;box-shadow:0 10px 30px var(--shadow);max-width:calc(100% - 32px);min-height:44px}
 
 /* ---------- modal ---------- */
@@ -733,7 +764,6 @@ video{width:100%;border-radius:14px;background:#000;display:block}
     <div class="card" id="fundCard"><div class="chips" id="fundChips"></div>
       <button class="btn sm gho full hidden" id="samePlayerBtn" style="margin-top:10px">↺ Stesso giocatore</button>
       <div class="row" style="margin-top:10px;gap:8px"><button class="chip sm" id="autoBtn" aria-pressed="false">🔁 <span data-i18n="step.auto">Sequenza auto (video)</span></button><button class="chip sm" id="trajBtn" aria-pressed="true">📍 <span data-i18n="traj.btn">Traiettorie</span></button><span id="nextHint" style="font-size:12px;color:var(--mut2)"></span></div>
-      <div class="row hidden" id="liveOptRow" style="margin-top:10px;gap:8px"><button class="chip sm" id="atkOnlyBtn" style="min-height:44px" aria-pressed="false" data-i18n-aria="scout.atkOnlyAria" aria-label="Solo attacchi: dopo battuta o attacco difeso propone l'attacco invece della difesa">🏐 <span data-i18n="scout.atkOnly">Solo attacchi</span></button></div>
       <button type="button" class="kbhint" id="kbHintBtn" data-i18n-aria="kb.open" aria-label="Scorciatoie da tastiera">⌨️ <span data-i18n="kb.hint">Usa la tastiera: vedi i tasti</span></button></div>
 
     <!-- step 2b: set destination (only for alzata) -->
@@ -756,6 +786,7 @@ video{width:100%;border-radius:14px;background:#000;display:block}
     <!-- step 4: outcome -->
     <div class="sec-title" id="stepOutcome">4 · Esito</div>
     <div class="card" id="outcomeCard"><button class="btn full" id="stdBtn" style="margin-bottom:10px"></button><div class="outs" id="outcomeGrid"></div>
+      <div class="row hidden" id="liveOptRow" style="margin-top:10px;gap:8px"><button class="chip sm" id="atkOnlyBtn" style="min-height:44px" aria-pressed="false" data-i18n-aria="scout.atkOnlyAria" aria-label="Solo attacchi: dopo battuta o attacco difeso propone l'attacco invece della difesa">🏐 <span data-i18n="scout.atkOnly">Solo attacchi</span></button></div>
       <div id="lastBar" class="hidden" style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"></div></div>
 
     </div><!-- /sgrp-b -->
@@ -780,9 +811,9 @@ video{width:100%;border-radius:14px;background:#000;display:block}
   <div id="statTabMap" class="hidden">
     <div class="sec-title" data-i18n="map.filters">Filtri mappa</div>
     <div class="card">
-      <div class="row">
-        <div class="grow" style="min-width:140px"><label class="fld" data-i18n="st.match">Partita</label><select class="inp" id="mapMatch"></select></div>
-        <div class="grow" style="min-width:140px"><label class="fld" data-i18n="st.player">Giocatore</label><select class="inp" id="mapPlayer"></select></div>
+      <div class="fltrow">
+        <div class="grow"><label class="fld" data-i18n="st.match">Partita</label><select class="inp" id="mapMatch"></select></div>
+        <div class="grow"><label class="fld" data-i18n="st.player">Giocatore</label><select class="inp" id="mapPlayer"></select></div>
       </div>
       <label class="fld" style="margin-top:12px" data-i18n="map.fund">Fondamentale (mappa traiettorie)</label>
       <div class="chips" id="mapFundChips"></div>
@@ -790,15 +821,16 @@ video{width:100%;border-radius:14px;background:#000;display:block}
     <div class="mapgrid">
       <div class="card mapcard">
         <div class="maphead"><b data-i18n="map.recTitle">Ricezione · dove cade la battuta</b><span class="tag" id="mapRecCount">0 azioni</span></div>
-        <div class="mapwrap"><canvas id="mapRec" data-i18n-aria="map.recAria" aria-label="Mappa di densità delle ricezioni"></canvas></div>
+        <div class="mapwrap half"><canvas id="mapRec" data-i18n-aria="map.recAria" aria-label="Mappa di densità delle ricezioni"></canvas></div>
       </div>
       <div class="card mapcard">
         <div class="maphead"><b id="mapTrajTitle">Traiettorie · Attacco</b><span class="tag" id="mapTrajCount">0 azioni</span></div>
+        <div class="row" style="gap:8px;margin-bottom:8px"><button class="chip sm" style="min-height:44px" data-mv="zone" data-i18n="map.zones">Zone</button><button class="chip sm" style="min-height:44px" data-mv="line" data-i18n="map.lines">Linee</button></div>
         <div class="mapwrap"><canvas id="mapTraj" data-i18n-aria="map.trajAria" aria-label="Mappa delle traiettorie"></canvas></div>
       </div>
       <div class="card mapcard">
         <div class="maphead"><b data-i18n="map.digTitle">Difesa · dove difendete</b><span class="tag" id="mapDigCount">0 azioni</span></div>
-        <div class="mapwrap"><canvas id="mapDig" data-i18n-aria="map.digAria" aria-label="Mappa di densità delle difese"></canvas></div>
+        <div class="mapwrap half"><canvas id="mapDig" data-i18n-aria="map.digAria" aria-label="Mappa di densità delle difese"></canvas></div>
         <div class="maplegend" id="mapDigLegend" style="margin-top:8px;font-size:12px"></div>
       </div>
     </div>
@@ -809,18 +841,20 @@ video{width:100%;border-radius:14px;background:#000;display:block}
 
   <!-- ============ TAB NUMERI ============ -->
   <div id="statTabNum">
-  <div class="sec-title" data-i18n="st.filter">Filtra</div>
   <div class="card" id="statFilterCard">
-    <label class="fld" data-i18n="st.match">Partita</label>
-    <select class="inp" id="statMatch"><option value="all">Tutte le partite (squadra corrente)</option></select>
-    <label class="fld" style="margin-top:12px" data-i18n="st.player">Giocatore</label>
-    <select class="inp" id="statPlayer"><option value="all">Tutti i giocatori</option></select>
-    <label class="fld" style="margin-top:12px" data-i18n="st.fund">Fondamentale</label>
-    <div class="chips" id="statFundChips"></div>
+    <div class="fltrow">
+      <select class="inp" id="statMatch" data-i18n-aria="st.match" aria-label="Partita"><option value="all">Tutte le partite (squadra corrente)</option></select>
+      <select class="inp" id="statPlayer" data-i18n-aria="st.player" aria-label="Giocatore"><option value="all">Tutti i giocatori</option></select>
+    </div>
+    <div class="chips" id="statFundChips" role="group" data-i18n-aria="st.fund" aria-label="Fondamentale"></div>
   </div>
+
+  <!-- la partita in breve: sintesi, andamento del punteggio, rotazioni sul campo -->
+  <div id="briefBox"></div>
 
   <div class="sec-title" id="kpiTitle">Sintesi squadra</div>
   <div class="kpis" id="teamKpis"></div>
+  <div class="brnote" id="kpiNote" style="margin:8px 2px 14px" data-i18n="ql.note"></div>
 
   <div id="balWrap" class="hidden">
     <div class="sec-title" data-i18n="st.balance">Bilancio punti · da dove arrivano</div>
@@ -828,18 +862,22 @@ video{width:100%;border-radius:14px;background:#000;display:block}
   </div>
 
   <div id="setStatsWrap" class="hidden">
-    <div class="sec-title" id="setStatsTitle">📊 Analisi per set</div>
+    <details class="stsec" data-sec="sets"><summary class="sec-title" id="setStatsTitle">📊 Analisi per set</summary>
     <div class="card" style="overflow-x:auto" id="setStatsBox"></div>
+  </details>
   </div>
 
-  <div class="sec-title" data-i18n="st.byFund">Per fondamentale · metriche standard DataVolley</div>
+  <details class="stsec" data-sec="fund"><summary class="sec-title" data-i18n="st.byFund">Per fondamentale · metriche standard DataVolley</summary>
   <div class="card" style="overflow-x:auto" id="fundStatsBox"></div>
+  </details>
 
-  <div class="sec-title" data-i18n="st.pxf">Giocatore × Fondamentale</div>
+  <details class="stsec" data-sec="pxf"><summary class="sec-title" data-i18n="st.pxf">Giocatore × Fondamentale</summary>
   <div class="card" style="overflow-x:auto" id="pxfBox"></div>
+  </details>
 
-  <div class="sec-title" data-i18n="st.byPlayer">Per giocatore</div>
+  <details class="stsec" data-sec="players" open><summary class="sec-title" data-i18n="st.byPlayer">Per giocatore</summary>
   <div class="card" style="overflow-x:auto" id="playerStatsBox"></div>
+  </details>
   <div class="hidden" id="playerSetWrap">
     <div class="sec-title" id="playerSetTitle">Andamento per set</div>
     <div class="card" style="overflow-x:auto" id="playerSetBox"></div>
@@ -850,11 +888,13 @@ video{width:100%;border-radius:14px;background:#000;display:block}
   <div class="sec-title hidden" id="subStatsTitle">Distribuzione tipo servizio</div>
   <div class="card hidden" id="subStatsBox"></div>
 
-  <div class="sec-title" data-i18n="st.byRot">Per rotazione (P = zona palleggiatore)</div>
+  <details class="stsec" data-sec="rot"><summary class="sec-title" data-i18n="st.byRot">Per rotazione (P = zona palleggiatore)</summary>
   <div class="card" style="overflow-x:auto" id="rotStatsBox"></div>
+  </details>
 
-  <div class="sec-title" data-i18n="st.atkRot">Distribuzione attacco per rotazione</div>
+  <details class="stsec" data-sec="arot"><summary class="sec-title" data-i18n="st.atkRot">Distribuzione attacco per rotazione</summary>
   <div class="card" id="atkRotBox"></div>
+  </details>
 
   <div class="sec-title" data-i18n="st.data">Dati</div>
   <div class="card">
@@ -1648,6 +1688,35 @@ const I18N={
 'ps.vidTitle':["Rivedi le azioni in video","Replay the actions on video","Aktionen im Video ansehen","Ver las acciones en vídeo","Revoir les actions en vidéo"],
 'ps.vidAria':["Rivedi {n} azioni in video","Replay {n} actions on video","{n} Aktionen im Video ansehen","Ver {n} acciones en vídeo","Revoir {n} actions en vidéo"],
 'ps.note':["Punti = ace + attacchi punto + muri punto · Err = errori (=) + murati (/) · Saldo = Punti − Err · per le percentuali tocca un fondamentale nel filtro","Points = aces + attack kills + kill blocks · Err = errors (=) + blocked (/) · Net = Points − Err · for percentages pick a skill in the filter","Punkte = Asse + Angriffspunkte + Blockpunkte · Feh = Fehler (=) + geblockt (/) · Saldo = Punkte − Feh · für Prozentwerte ein Element im Filter wählen","Puntos = aces + ataques punto + bloqueos punto · Err = errores (=) + bloqueados (/) · Saldo = Puntos − Err · para los porcentajes elige un fundamento en el filtro","Points = aces + attaques gagnantes + contres gagnants · Fte = fautes (=) + contrées (/) · Solde = Points − Fte · pour les pourcentages, choisis un geste dans le filtre"],
+// --- la partita in breve ---
+'brief.title':["La partita in breve","The match in short","Das Spiel in Kürze","El partido en breve","Le match en bref"],
+'brief.season':["La stagione in breve","The season in short","Die Saison in Kürze","La temporada en breve","La saison en bref"],
+'brief.won':["Vinta","Won","Gewonnen","Ganado","Gagné"],
+'brief.lost':["Persa","Lost","Verloren","Perdido","Perdu"],
+'brief.ended':["Finita","Finished","Beendet","Terminado","Terminé"],
+'brief.live':["In corso","In progress","Läuft","En juego","En cours"],
+'brief.pts':["{w} punti fatti · {l} subiti","{w} points won · {l} lost","{w} Punkte gewonnen · {l} verloren","{w} puntos ganados · {l} perdidos","{w} points gagnés · {l} perdus"],
+'brief.rotT':["Rotazione da sistemare: P{z} ({d})","Rotation to fix: P{z} ({d})","Problem-Rotation: P{z} ({d})","Rotación por mejorar: P{z} ({d})","Rotation à corriger : P{z} ({d})"],
+'brief.rotD':["Cambio palla {w} su {n}. La migliore è P{b} ({bd}).","Side-out {w} of {n}. The best is P{b} ({bd}).","Side-out {w} von {n}. Die beste ist P{b} ({bd}).","Side-out {w} de {n}. La mejor es P{b} ({bd}).","Side-out {w} sur {n}. La meilleure est P{b} ({bd})."],
+'brief.rotOk':["Nessuna rotazione in perdita","No losing rotation","Keine Rotation im Minus","Ninguna rotación en negativo","Aucune rotation en négatif"],
+'brief.rotOkD':["La migliore è P{b} ({bd}).","The best is P{b} ({bd}).","Die beste ist P{b} ({bd}).","La mejor es P{b} ({bd}).","La meilleure est P{b} ({bd})."],
+'brief.errT':["Punti subiti per un nostro errore o una murata: {p}%","Points lost to our own errors or being blocked: {p}%","Punktverluste durch eigene Fehler oder Block: {p}%","Puntos perdidos por error nuestro o bloqueo: {p}%","Points perdus sur nos fautes ou contrés : {p}%"],
+'brief.errD':["{n} su {t}. In battuta: errori {e}, ace {a}.","{n} of {t}. Serving: errors {e}, aces {a}.","{n} von {t}. Aufschlag: Fehler {e}, Asse {a}.","{n} de {t}. Al saque: errores {e}, aces {a}.","{n} sur {t}. Au service : fautes {e}, aces {a}."],
+'brief.topT':["Da dove arrivano più punti: {x} ({p}%)","Main source of points: {x} ({p}%)","Wichtigste Punktquelle: {x} ({p}%)","De dónde llegan más puntos: {x} ({p}%)","Principale source de points : {x} ({p}%)"],
+'brief.topD':["{n} su {t}.","{n} of {t}.","{n} von {t}.","{n} de {t}.","{n} sur {t}."],
+'brief.trend':["Andamento del punteggio","Score progression","Punkteverlauf","Evolución del marcador","Évolution du score"],
+'brief.trendH':["Sopra la linea siamo avanti, sotto siamo indietro. La fascia rossa è la serie subita più lunga. Tocca il grafico per vedere il punteggio.","Above the line we lead, below we trail. The red band is the longest run against us. Tap the chart to see the score.","Über der Linie führen wir, darunter liegen wir zurück. Das rote Band ist die längste Serie gegen uns. Tippe auf das Diagramm für den Spielstand.","Por encima de la línea vamos ganando, por debajo perdiendo. La franja roja es la racha en contra más larga. Toca el gráfico para ver el marcador.","Au-dessus de la ligne nous menons, en dessous nous sommes menés. La bande rouge est la plus longue série encaissée. Touche le graphique pour voir le score."],
+'brief.run':["Serie subita più lunga: <b>{n} punti</b>, da {a} a {b}","Longest run against us: <b>{n} points</b>, from {a} to {b}","Längste Serie gegen uns: <b>{n} Punkte</b>, von {a} bis {b}","Racha en contra más larga: <b>{n} puntos</b>, de {a} a {b}","Plus longue série encaissée : <b>{n} points</b>, de {a} à {b}"],
+'brief.noRun':["Nessuna serie subita di 3 o più punti","No run of 3 or more points against us","Keine Serie von 3 oder mehr Punkten gegen uns","Ninguna racha en contra de 3 o más puntos","Aucune série encaissée de 3 points ou plus"],
+'brief.partial':["Il grafico conta solo i punti registrati: il punteggio del set è diverso.","The chart only counts recorded points: the set score is different.","Das Diagramm zählt nur erfasste Punkte: der Satzstand ist anders.","El gráfico solo cuenta los puntos registrados: el marcador del set es distinto.","Le graphique ne compte que les points enregistrés : le score du set est différent."],
+'brief.court':["Rotazioni sul campo","Rotations on court","Rotationen auf dem Feld","Rotaciones en el campo","Rotations sur le terrain"],
+'brief.courtH':["P = zona del palleggiatore. Numero grande = punti fatti meno subiti. SO = cambio palla (side-out).","P = setter zone. Big number = points won minus lost. SO = side-out.","P = Zone des Zuspielers. Große Zahl = gewonnene minus verlorene Punkte. SO = Side-out.","P = zona del colocador. Número grande = puntos ganados menos perdidos. SO = side-out.","P = zone du passeur. Grand chiffre = points gagnés moins perdus. SO = side-out."],
+'ql.note':["Verde = buono, rosso = da migliorare, bianco o nero = nella media, grigio = meno di 5 palloni. Soglie indicative per serie C e giovanili.","Green = good, red = to improve, white or black = average, grey = fewer than 5 balls. Indicative thresholds for regional and youth level.","Grün = gut, Rot = zu verbessern, Weiß oder Schwarz = Durchschnitt, Grau = weniger als 5 Bälle. Richtwerte für Regional- und Jugendniveau.","Verde = bien, rojo = por mejorar, blanco o negro = en la media, gris = menos de 5 balones. Umbrales orientativos para nivel regional y juvenil.","Vert = bon, rouge = à améliorer, blanc ou noir = dans la moyenne, gris = moins de 5 ballons. Seuils indicatifs pour niveau régional et jeunes."],
+'ql.few':["solo {n}","only {n}","nur {n}","solo {n}","seulement {n}"],
+'map.zones':["Zone","Zones","Zonen","Zonas","Zones"],
+'map.lines':["Linee","Lines","Linien","Líneas","Lignes"],
+'map.zoneH':["Numero grande = quota dei palloni nella zona. Sotto: esiti # sul totale della zona.","Big number = share of balls in the zone. Below: # outcomes out of the zone total.","Große Zahl = Anteil der Bälle in der Zone. Darunter: #-Ergebnisse von allen in der Zone.","Número grande = porcentaje de balones en la zona. Debajo: resultados # sobre el total de la zona.","Grand chiffre = part des ballons dans la zone. Dessous : résultats # sur le total de la zone."],
+'map.zoneAtk':["Metà in alto: dove cade l'attacco. Metà in basso: da dove parte.","Top half: where the attack lands. Bottom half: where it starts.","Obere Hälfte: wo der Angriff landet. Untere Hälfte: wo er beginnt.","Mitad superior: dónde cae el ataque. Mitad inferior: de dónde sale.","Moitié haute : où tombe l'attaque. Moitié basse : d'où elle part."],
 'trend.title':["Andamento per set","Set-by-set trend","Verlauf pro Satz","Evolución por set","Évolution par set"],
 'trend.note':["Tutte le partite: ogni riga aggrega lo stesso numero di set su tutte le gare","All matches: each row adds up the same set number across all matches","Alle Spiele: jede Zeile fasst dieselbe Satznummer aller Spiele zusammen","Todos los partidos: cada fila suma el mismo número de set de todos los partidos","Tous les matchs : chaque ligne cumule le même numéro de set sur tous les matchs"],
 // --- mappa ---
@@ -2693,7 +2762,7 @@ function renderMatchView(){
   $('#matchArchive').innerHTML=(arc.length?arc.map(m=>{
     const st=matchState(m),r=matchResultText(m);
     const badge=st==='won'?`<span class="arcb" style="background:var(--good)">${t('arc.W')} ${r}</span>`
-      :st==='lost'?`<span class="arcb" style="background:var(--bad)">${t('arc.L')} ${r}</span>`
+      :st==='lost'?`<span class="arcb" style="background:var(--bad);color:var(--on-bad)">${t('arc.L')} ${r}</span>`
       :st==='ended'?`<span class="arcb" style="background:var(--acc2)">🏁 ${r}</span>`
       :st==='live'?`<span style="color:var(--acc2);font-weight:800;font-size:12px">${t('home.live',{r})}</span>`
       :`<span style="color:var(--mut2);font-size:12px">${t('home.toPlay')}</span>`;
@@ -4738,7 +4807,7 @@ function renderStats(){
   const ms=S.matches.filter(m=>m.teamId===S.currentTeam?.id).sort((a,b)=>b.createdAt-a.createdAt);
   const sel=$('#statMatch');
   const prevMatch=sel.value;
-  sel.innerHTML=`<option value="all">${t('st.allMatchesTeam')}</option>`+ms.map(m=>`<option value="${m.id}">vs ${esc(m.opponent)} · ${esc(m.date)}</option>`).join('');
+  sel.innerHTML=`<option value="all">${t('st.allMatchesTeam')}</option>`+ms.map(m=>`<option value="${m.id}">vs ${esc(m.opponent)} · ${esc(fmtMatchDate(m.date))}</option>`).join('');
   if(!sel.dataset.init){sel.dataset.init='1';if(S.currentMatch&&ms.some(m=>m.id===S.currentMatch.id))sel.value=S.currentMatch.id;} // prima apertura: partita attiva
   else if([...sel.options].some(o=>o.value===prevMatch))sel.value=prevMatch;
   // player filter
@@ -4776,7 +4845,18 @@ function actionPoint(a){
 // =========================================================
 const pct=(n,d)=>d?Math.round(n/d*100):null;
 const fmtPct=(v,signed)=>v==null?'–':((signed&&v>0?'+':'')+v+'%');
-const effColor=v=>v==null?'var(--mut2)':v>=0?'var(--acc2)':'var(--bad)';
+// colore = qualità del dato. Soglie [sotto = rosso, da qui in su = verde], in mezzo colore del testo.
+// Sono riferimenti indicativi per serie C e giovanili: si cambiano solo qui.
+const QREF={'battuta.eff':[-12,0],'ricezione.posPct':[40,55],'ricezione.eff':[10,30],'attacco.eff':[10,25],'attacco.killPct':[28,40],
+  'difesa.posPct':[40,55],'alzata.posPct':[40,60],so:[50,60],bp:[30,40],saldo:[0,1]};
+const MIN_BALLS=5; // con meno palloni la percentuale non dice nulla: grigia
+function qColor(key,v,n){
+  if(v==null||(n!=null&&n<MIN_BALLS))return 'var(--mut)';
+  const r=QREF[key];return !r?'var(--txt)':v>=r[1]?'var(--good)':v<r[0]?'var(--bad)':'var(--txt)';
+}
+// colore del dato principale (griglia giocatori) e della colonna in evidenza (tabelle) di un fondamentale
+function mainColor(m){return m.fund==='attacco'&&m.closingOnly?qColor('saldo',m.saldo):qColor(m.fund+(m.fund==='battuta'||m.fund==='attacco'?'.eff':'.posPct'),m.main,m.n);}
+function colColor(m){return m.fund==='ricezione'?qColor('ricezione.eff',m.eff,m.n):mainColor(m);}
 // etichetta di colonna: l'id interno (es. 'Err', 'T.muro') resta fisso, il testo si traduce
 const colLbl=id=>{const k='col.'+id;return I18N[k]?t(k):id;};
 function countOutcomes(list){const c={'#':0,'+':0,'-':0,'v':0,'/':0,'=':0};for(const a of list)if(a.outcome in c)c[a.outcome]++;return c;}
@@ -4939,8 +5019,94 @@ async function loadStatData(matchId){
 }
 function kpi(v,l,color){return `<div class="kpi"><div class="v" style="${color?'color:'+color:''}">${v}</div><div class="l">${l}</div></div>`;}
 
+// =========================================================
+//  LA PARTITA IN BREVE (sintesi, andamento del punteggio, rotazioni sul campo)
+// =========================================================
+const sgn=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
+// punteggio punto per punto di ogni set + serie più lunga subita. Le correzioni manuali spostano il punteggio ma non sono scambi
+function matchTimeline(m,acts){
+  return (m.sets||[]).map((s,i)=>{
+    let us=0,opp=0,run=null,best=null;const pts=[];
+    for(const a of acts.filter(a=>a.setNum===i+1).sort((x,y)=>x.ts-y.ts)){
+      if(a.generic&&a.gtype==='correction'){if(a.side==='us')us+=a.delta||0;else opp+=a.delta||0;continue;}
+      const w=isCorr(a)?null:actionPoint(a);if(!w)continue;
+      const before=us+'-'+opp;if(w==='us')us++;else opp++;
+      if(w==='us')run=null;
+      else{if(!run)run={n:0,i0:pts.length,from:before,rots:[]};run.n++;run.i1=pts.length;run.to=us+'-'+opp;
+        if(a.rotation&&!run.rots.includes(a.rotation))run.rots.push(a.rotation);
+        if(!best||run.n>best.n)best=run;}
+      pts.push({us,opp,rot:a.rotation});
+    }
+    return {i,us:s.us||0,them:s.them||0,pts,run:best&&best.n>=3?best:null,ok:us===(s.us||0)&&opp===(s.them||0)};
+  }).filter(x=>x.pts.length);
+}
+const BR_W=320,BR_H=64;
+function trendSvg(s,max){
+  const n=s.pts.length,X=i=>2+i/n*(BR_W-4),Y=d=>BR_H/2-d/max*(BR_H/2-4),id='brc'+s.i;
+  const line='M'+X(0)+' '+Y(0)+s.pts.map((p,i)=>`L${X(i+1).toFixed(1)} ${Y(p.us-p.opp).toFixed(1)}`).join(''),area=line+`L${X(n)} ${Y(0)}Z`;
+  const half=(k,y,col)=>`<clipPath id="${id+k}"><rect y="${y}" width="${BR_W}" height="${BR_H/2}"/></clipPath><g clip-path="url(#${id+k})"><path d="${area}" fill="${col}" opacity=".18"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/></g>`;
+  return `<svg viewBox="0 0 ${BR_W} ${BR_H}" data-brs="${s.i}" role="img" aria-label="${t('brief.trend')} · ${t('set.n',{n:s.i+1})} ${s.us}-${s.them}">
+    ${s.run?`<rect x="${X(s.run.i0)}" width="${X(s.run.i1+1)-X(s.run.i0)}" height="${BR_H}" rx="4" fill="var(--bad)" opacity=".18"/>`:''}
+    <line x2="${BR_W}" y1="${BR_H/2}" y2="${BR_H/2}" stroke="var(--line2)"/>${half('u',0,'var(--good)')}${half('d',BR_H/2,'var(--bad)')}
+    <line class="cur" y2="${BR_H}" stroke="var(--txt)" stroke-width="1.5" visibility="hidden"/></svg>`;
+}
+function renderBrief(matches,acts,matchId,show){
+  const box=$('#briefBox'),B=pointBalance(acts);
+  if(!show||B.W+B.L<10){box.innerHTML='';return;}
+  const m=matchId==='all'&&matches.length>1?null:matches[0]; // una sola partita in archivio: si mostra quella
+  const rally=acts.filter(a=>!isCorr(a)&&actionPoint(a));
+  const rots=[1,2,3,4,5,6].map(z=>{const r=rally.filter(a=>a.rotation===z),w=r.filter(a=>actionPoint(a)==='us').length;return {z,n:r.length,d:2*w-r.length,so:phaseStats(r).so};});
+  // --- frasi di sintesi ---
+  const li=(ic,h,d)=>`<div class="brli"><span aria-hidden="true">${ic}</span><div><b>${h}</b><div>${d}</div></div></div>`;
+  let out='';
+  const good=rots.filter(r=>r.n>=8); // sotto gli 8 scambi una rotazione non si giudica
+  if(good.length>1){
+    const worst=good.reduce((a,b)=>b.d<a.d?b:a),best=good.reduce((a,b)=>b.d>a.d?b:a);
+    out+=worst.d<0?li('⚠️',t('brief.rotT',{z:worst.z,d:sgn(worst.d)}),t('brief.rotD',{w:worst.so.w,n:worst.so.n,b:best.z,bd:sgn(best.d)}))
+      :li('✅',t('brief.rotOk'),t('brief.rotOkD',{b:best.z,bd:sgn(best.d)}));
+  }
+  if(B.L){ // prime 6 voci dei punti persi = errori nostri e murate, le altre sono punti dell'avversario
+    const own=B.lost.slice(0,6).reduce((s,x)=>s+x[1],0),c=countOutcomes(acts.filter(a=>!a.generic&&a.fund==='battuta'));
+    out+=li('🎁',t('brief.errT',{p:pct(own,B.L)}),t('brief.errD',{n:own,t:B.L,e:c['='],a:c['#']}));
+  }
+  const top=B.won.reduce((a,b)=>b[1]>a[1]?b:a);
+  if(top[1])out+=li('💪',t('brief.topT',{x:top[0],p:pct(top[1],B.W)}),t('brief.topD',{n:top[1],t:B.W}));
+  const st=m&&matchState(m);
+  const head=m?`${t('brief.'+(st==='ready'?'live':st))} ${matchResultText(m)}`:t('rep.nMatches',{n:matches.length});
+  let html=`<div class="sec-title">${t(m?'brief.title':'brief.season')}</div><div class="card"><div class="brhead"><b>${head}</b><span>${m?`vs ${esc(m.opponent)} · `:''}${t('brief.pts',{w:B.W,l:B.L})}</span></div>${out}</div>`;
+  // --- andamento per set (solo partita singola); stessa scala per tutti i set ---
+  const tl=m?matchTimeline(m,acts):[];
+  if(tl.length){
+    const max=Math.max(8,...tl.flatMap(s=>s.pts.map(p=>Math.abs(p.us-p.opp))));
+    html+=`<div class="sec-title">${t('brief.trend')}</div><div class="card"><div class="brnote" style="margin-bottom:10px">${t('brief.trendH')}</div>${tl.map(s=>{
+      const w=setWinner(m,s.i);
+      return `<div class="brset"><div class="hd"><b>${t('set.n',{n:s.i+1})} · <span style="font-size:inherit;color:${w==='us'?'var(--good)':w?'var(--bad)':'inherit'}">${s.us}-${s.them}</span></b><span data-brt="${s.i}"></span></div>${trendSvg(s,max)}
+        <div class="brnote" style="margin-top:4px">${s.run?t('brief.run',{n:s.run.n,a:s.run.from,b:s.run.to})+(s.run.rots.length?` (${s.run.rots.map(z=>'P'+z).join(', ')})`:''):t('brief.noRun')}${s.ok?'':'<br>'+t('brief.partial')}</div></div>`;}).join('')}</div>`;
+  }
+  // --- rotazioni disposte come le zone del campo ---
+  if(rots.some(r=>r.n)){
+    const mx=Math.max(4,...rots.map(r=>Math.abs(r.d)));
+    html+=`<div class="sec-title">${t('brief.court')}</div><div class="card"><div class="brnote">${t('brief.courtH')}</div><div class="brcourt">${[4,3,2,5,6,1].map(z=>{const r=rots[z-1];
+      return `<div class="brrot">${r.d?`<i style="background:var(--${r.d>0?'good':'bad'});opacity:${(.08+.34*Math.abs(r.d)/mx).toFixed(2)}"></i>`:''}<div><b>P${z}</b></div><div class="v">${r.n?sgn(r.d):'–'}</div><div>${r.so.n?`SO ${r.so.p}% <small>${r.so.w}/${r.so.n}</small>`:'SO –'}</div></div>`;}).join('')}</div></div>`;
+  }
+  box.innerHTML=html;
+  // tocco (o mouse) sul grafico: punteggio e rotazione in quel momento
+  box.querySelectorAll('[data-brs]').forEach(svg=>{
+    const s=tl.find(x=>x.i===+svg.dataset.brs),lab=box.querySelector(`[data-brt="${s.i}"]`),cur=svg.querySelector('.cur'),n=s.pts.length;
+    const move=e=>{const r=svg.getBoundingClientRect(),k=Math.max(1,Math.min(n,Math.round((e.clientX-r.left)/r.width*n))),p=s.pts[k-1],x=2+k/n*(BR_W-4);
+      lab.textContent=`${p.us}-${p.opp}${p.rot?' · P'+p.rot:''}`;cur.setAttribute('x1',x);cur.setAttribute('x2',x);cur.setAttribute('visibility','visible');};
+    svg.addEventListener('pointerdown',move);svg.addEventListener('pointermove',move);
+  });
+}
+// sezioni apribili: l'app ricorda quali tieni aperte
+(()=>{
+  let st={};try{st=JSON.parse(localStorage.getItem('vbscout.stsec')||'{}')||{};}catch(_){}
+  $$('.stsec').forEach(d=>{const k=d.dataset.sec;if(k in st)d.open=!!st[k];
+    d.addEventListener('toggle',()=>{st[k]=d.open;try{localStorage.setItem('vbscout.stsec',JSON.stringify(st));}catch(_){}});});
+})();
+
 async function computeStats(){
-  if(!S.currentTeam){$('#teamKpis').innerHTML='';$('#fundStatsBox').innerHTML='';$('#pxfBox').innerHTML='';$('#playerStatsBox').innerHTML=`<div class="empty">${t('ctx.noTeam')}</div>`;$('#rotStatsBox').innerHTML='';$('#atkRotBox').innerHTML='';$('#callStatsBox').innerHTML='';$('#setStatsWrap').classList.add('hidden');$('#playerSetWrap').classList.add('hidden');return;}
+  if(!S.currentTeam){$('#teamKpis').innerHTML='';$('#briefBox').innerHTML='';$('#fundStatsBox').innerHTML='';$('#pxfBox').innerHTML='';$('#playerStatsBox').innerHTML=`<div class="empty">${t('ctx.noTeam')}</div>`;$('#rotStatsBox').innerHTML='';$('#atkRotBox').innerHTML='';$('#callStatsBox').innerHTML='';$('#setStatsWrap').classList.add('hidden');$('#playerSetWrap').classList.add('hidden');return;}
   const seq=++statSeq; // B15: scarta i risultati di richieste superate
   const matchId=$('#statMatch').value;
   const {matches,acts}=await loadStatData(matchId);
@@ -4962,30 +5128,30 @@ async function computeStats(){
   let k='';
   if(statFund==='all'&&!pl){
     const ph=phaseStats(acts);
-    k+=kpi(fmtSB(ph.so),`${t('kpi.so')} · ${ph.so.w}/${ph.so.n}`,'var(--blue)');
-    k+=kpi(fmtSB(ph.bp),`${t('kpi.bp')} · ${ph.bp.w}/${ph.bp.n}`,'var(--acc2)');
+    k+=kpi(fmtSB(ph.so),`${t('kpi.so')} · ${ph.so.w}/${ph.so.n}`,qColor('so',ph.so.p,ph.so.n));
+    k+=kpi(fmtSB(ph.bp),`${t('kpi.bp')} · ${ph.bp.w}/${ph.bp.n}`,qColor('bp',ph.bp.p,ph.bp.n));
   }
   if(statFund==='all'){
     const b=FM.battuta,r=FM.ricezione,at=FM.attacco,mu=FM.muro;
-    k+=kpi(b.acePerSet??'–',t('kpi.acePerSet'),'var(--good)');
-    k+=kpi(b.errPerSet??'–',t('kpi.srvErrPerSet'),'var(--bad)');
-    k+=kpi(fmtPct(b.eff,true),t('kpi.srvEff'),effColor(b.eff));
-    k+=kpi(fmtPct(r.posPct),t('kpi.recPos'),'var(--good)');
-    k+=kpi(fmtPct(r.eff,true),t('kpi.recEff'),effColor(r.eff));
+    k+=kpi(b.acePerSet??'–',t('kpi.acePerSet'));
+    k+=kpi(b.errPerSet??'–',t('kpi.srvErrPerSet'));
+    k+=kpi(fmtPct(b.eff,true),t('kpi.srvEff'),mainColor(b));
+    k+=kpi(fmtPct(r.posPct),t('kpi.recPos'),mainColor(r));
+    k+=kpi(fmtPct(r.eff,true),t('kpi.recEff'),colColor(r));
     if(at.closingOnly){
-      k+=kpi(at.c['#'],t('kpi.atkPts'),'var(--good)');
-      k+=kpi((at.saldo>0?'+':'')+at.saldo,t('kpi.atkNet'),effColor(at.saldo));
+      k+=kpi(at.c['#'],t('kpi.atkPts'));
+      k+=kpi((at.saldo>0?'+':'')+at.saldo,t('kpi.atkNet'),mainColor(at));
     }else{
-      k+=kpi(fmtPct(at.killPct),t('kpi.atkKill'),'var(--good)');
-      k+=kpi(fmtPct(at.eff,true),t('kpi.atkEff'),effColor(at.eff));
+      k+=kpi(fmtPct(at.killPct),t('kpi.atkKill'),qColor('attacco.killPct',at.killPct,at.n));
+      k+=kpi(fmtPct(at.eff,true),t('kpi.atkEff'),mainColor(at));
     }
-    k+=kpi(mu.perSet??'–',t('kpi.blkPerSet'),'var(--acc2)');
-    k+=kpi(fmtPct(FM.difesa.posPct),t('kpi.digPos'),'var(--good)');
+    k+=kpi(mu.perSet??'–',t('kpi.blkPerSet'));
+    k+=kpi(fmtPct(FM.difesa.posPct),t('kpi.digPos'),mainColor(FM.difesa));
     k+=kpi(nSets,t('kpi.sets'));
   }else{
     const m=FM[statFund];
     k+=kpi(m.n,FUNDAMENTALS[statFund].label+' · tot');
-    for(const [id,fn,isMain] of FUND_COLS[statFund]){const v=fn(m);k+=kpi(v,colLbl(id),isMain?effColor(typeof m.main==='number'?m.main:null):'');}
+    for(const [id,fn,isMain] of FUND_COLS[statFund]){const v=fn(m);k+=kpi(v,colLbl(id),isMain?colColor(m):'');}
   }
   if(statFund==='all'&&!pl&&generics.length){
     const won=generics.filter(isUsGenericPoint).length,lost=generics.length-won;
@@ -4997,6 +5163,7 @@ async function computeStats(){
     k+=`<div class="kpi" style="grid-column:1/-1"><div class="v" style="font-size:22px">${t('c.US')} ${fmt(net('us'))} <span style="color:var(--mut)">·</span> ${t('c.OPP')} ${fmt(net('opp'))}</div><div class="l">${t('kpi.corr',{n:corrections.length})}</div></div>`;
   }
   $('#teamKpis').innerHTML=k;
+  renderBrief(matches,acts,matchId,statFund==='all'&&!pl);
 
   // ---- bilancio punti (squadra) ----
   const showBal=statFund==='all'&&!pl&&acts.some(a=>!isCorr(a)&&actionPoint(a));
@@ -5016,13 +5183,15 @@ async function computeStats(){
   $('#setStatsWrap').classList.toggle('hidden',!sRows.length);
   if(sRows.length){
     $('#setStatsTitle').textContent=`📊 ${t('ss.title')} · vs ${single.opponent}`+(pl?` · #${pl.number} ${pl.name}`:'');
-    $('#setStatsBox').innerHTML=`<table class="settab"><thead><tr><th>Set</th><th>${t('ss.score')}</th>${pl?'':'<th>Side-out</th><th>Break</th>'}<th>Ace</th><th>${t('ss.srvErr')}</th><th>Kill%</th><th>${t('ss.recPos')}</th><th>${t('ss.blk')}</th>${HAS_DIFESA?`<th>${t('ss.dig')}</th>`:''}<th>${t('ss.ourErr')}</th></tr></thead><tbody>${sRows.map(r=>`
-      <tr><td><b>${r.set}</b></td><td style="font-weight:800;color:${r.us>r.them?'var(--good)':r.us<r.them?'var(--bad)':'var(--txt)'}">${r.us}-${r.them}</td>
-      ${pl?'':`<td style="color:var(--blue)">${fmtSBn(r.ph.so)}</td><td style="color:var(--acc2)">${fmtSBn(r.ph.bp)}</td>`}
-      <td style="color:var(--good)">${r.ace}</td><td style="color:var(--bad)">${r.serr}</td>
-      <td>${fmtPct(r.kill)}${r.atkN?`<small style="color:var(--mut2)"> /${r.atkN}</small>`:''}</td>
-      <td>${fmtPct(r.recPos)}${r.recN?`<small style="color:var(--mut2)"> /${r.recN}</small>`:''}</td>
-      <td style="color:var(--acc2)">${r.blk}</td>${HAS_DIFESA?`<td>${r.dig}</td>`:''}<td style="color:var(--bad)">${r.ourErr}</td></tr>`).join('')}</tbody></table>
+    const sub=x=>`<br><small style="color:var(--mut2)">${x}</small>`;
+    const phCell=(k,x)=>x.n?`<b style="color:${qColor(k,x.p,x.n)}">${x.p}%</b>${sub(x.w+'/'+x.n)}`:'–';
+    const setLines=[[t('ss.score'),r=>`<b style="color:${r.us>r.them?'var(--good)':r.us<r.them?'var(--bad)':'var(--txt)'}">${r.us}-${r.them}</b>`],
+      ...(pl?[]:[['Side-out',r=>phCell('so',r.ph.so)],['Break',r=>phCell('bp',r.ph.bp)]]),
+      ['Ace',r=>r.ace],[t('ss.srvErr'),r=>r.serr],
+      ['Kill%',r=>`<span style="color:${qColor('attacco.killPct',r.kill,r.atkN)}">${fmtPct(r.kill)}</span>${r.atkN?sub('/'+r.atkN):''}`],
+      [t('ss.recPos'),r=>`<span style="color:${qColor('ricezione.posPct',r.recPos,r.recN)}">${fmtPct(r.recPos)}</span>${r.recN?sub('/'+r.recN):''}`],
+      [t('ss.blk'),r=>r.blk],...(HAS_DIFESA?[[t('ss.dig'),r=>r.dig]]:[]),[t('ss.ourErr'),r=>r.ourErr]];
+    $('#setStatsBox').innerHTML=`<table class="settab tight"><thead><tr><th class="pl">Set</th>${sRows.map(r=>`<th>${r.set}</th>`).join('')}</tr></thead><tbody>${setLines.map(([l,f])=>`<tr><td class="pl">${l}</td>${sRows.map(r=>`<td>${f(r)}</td>`).join('')}</tr>`).join('')}</tbody></table>
       <div style="font-size:12px;color:var(--mut2);margin-top:8px">${t('ss.note')}${pl?'':' '+t('ss.noteGen')}</div>`;
   }
 
@@ -5031,25 +5200,25 @@ async function computeStats(){
   $('#fundStatsBox').innerHTML=fk.some(f=>FM[f].n)?fk.filter(f=>FM[f].n).map(f=>{
     const m=FM[f],cols=FUND_COLS[f];
     return `<div class="fundrow"><div class="fundhead"><b>${FUNDAMENTALS[f].label}</b><span>${t('c.nActions',{n:m.n})}</span></div>
-      <table><thead><tr>${cols.map(c=>`<th>${colLbl(c[0])}</th>`).join('')}</tr></thead>
-      <tbody><tr>${cols.map(c=>`<td style="${c[2]?'font-weight:800;color:'+effColor(typeof m.main==='number'?m.main:null):''}">${c[1](m)}</td>`).join('')}</tr></tbody></table></div>`;
+      <div class="fcells">${cols.map(c=>`<div${c[2]?` style="color:${colColor(m)}"`:''}><small>${colLbl(c[0])}</small>${c[1](m)}</div>`).join('')}</div></div>`;
   }).join(''):`<div class="empty" style="padding:20px">${t('st.noneFilter')}</div>`;
 
   // ---- griglia Giocatore × Fondamentale (tutti i giocatori, filtro partita) ----
   const pls=teamPlayers();
+  const pxF=FUND_KEYS.filter(f=>allSkill.some(a=>a.fund===f)); // solo i fondamentali registrati
   const pxRows=pls.map(p=>{
     const pa=allSkill.filter(a=>a.playerId===p.id);
     if(!pa.length)return '';
-    return `<tr><td class="pl">#${p.number} ${esc(p.name)}</td>${FUND_KEYS.map(f=>{
+    return `<tr><td class="pl">#${p.number} ${esc(shortName(p))}</td>${pxF.map(f=>{
       const fa=pa.filter(a=>a.fund===f);
       if(!fa.length)return '<td class="pxf empty-c">–</td>';
       const m=fundMetrics(f,fa,nSets);
       const on=statPlayer===p.id&&statFund===f;
-      const col=f==='muro'?'var(--acc2)':effColor(m.main);
+      const col=mainColor(m);
       return `<td class="pxf${on?' on':''}" data-pxp="${p.id}" data-pxf="${f}"><b style="color:${col}">${m.mainTxt}</b><small>${m.n}</small></td>`;
     }).join('')}</tr>`;
   }).join('');
-  $('#pxfBox').innerHTML=pxRows?`<table class="pxftab"><thead><tr><th class="pl">${t('st.player')}</th>${FUND_KEYS.map(f=>`<th>${FUNDAMENTALS[f].label}<br><span style="color:var(--mut2)">${fundMetrics(f,[],0).mainLbl}</span></th>`).join('')}</tr></thead><tbody>${pxRows}</tbody></table>
+  $('#pxfBox').innerHTML=pxRows?`<table class="pxftab tight"><thead><tr><th class="pl">${t('st.player')}</th>${pxF.map(f=>`<th>${t('fs.'+f)}<br><span style="color:var(--mut2)">${fundMetrics(f,[],0).mainLbl}</span></th>`).join('')}</tr></thead><tbody>${pxRows}</tbody></table>
     <div style="font-size:12px;color:var(--mut2);margin-top:8px">${t('pxf.note')}</div>`
     :`<div class="empty" style="padding:20px">${t('st.noneAtAll')}</div>`;
   $$('#pxfBox [data-pxp]').forEach(td=>td.onclick=()=>{
@@ -5073,13 +5242,17 @@ async function computeStats(){
     const rally=ph=>ra.filter(a=>a.phase===ph&&actionPoint(a));
     const k1=rally('K1'),k2=rally('K2');
     const so=pct(k1.filter(a=>actionPoint(a)==='us').length,k1.length),bp=pct(k2.filter(a=>actionPoint(a)==='us').length,k2.length);
-    rotRows.push({z,n:ra.length,won,lost,diff:won-lost,posP,atkEff:atk.n?atk.eff:null,so,bp});
+    rotRows.push({z,n:ra.length,won,lost,diff:won-lost,posP,atk,so,bp,k1:k1.length,k2:k2.length});
   }
   $('#rotStatsBox').innerHTML=rotRows.length?
-    `<table><thead><tr><th class="pl">Rot.</th><th>${t('rot.acts')}</th><th>${colLbl('Punti')}</th><th>${t('rot.lost')}</th><th>${colLbl('Saldo')}</th><th>Pos%</th><th>${t('rot.atkEff')}</th><th title="${t('rot.soTitle')}">Side-out</th><th title="${t('rot.bpTitle')}">Break</th></tr></thead><tbody>${rotRows.map(r=>`
-      <tr><td class="pl" style="color:var(--blue)">P${r.z}</td><td>${r.n}</td><td style="color:var(--good)">${r.won}</td><td style="color:var(--bad)">${r.lost}</td>
-      <td style="font-weight:800;color:${r.diff>=0?'var(--good)':'var(--bad)'}">${r.diff>0?'+':''}${r.diff}</td>
-      <td>${fmtPct(r.posP)}</td><td style="color:${effColor(r.atkEff)}">${fmtPct(r.atkEff,true)}</td><td>${fmtPct(r.so)}</td><td>${fmtPct(r.bp)}</td></tr>`).join('')}</tbody></table>`
+    `<table class="tight"><thead><tr><th class="pl">Rot.</th>${rotRows.map(r=>`<th>P${r.z}</th>`).join('')}</tr></thead><tbody>${[
+      [t('rot.acts'),r=>r.n],[colLbl('Punti'),r=>r.won],[t('rot.lost'),r=>r.lost],
+      [colLbl('Saldo'),r=>`<b style="color:${qColor('saldo',r.diff)}">${r.diff>0?'+':''}${r.diff}</b>`],
+      ['Side-out',r=>`<span style="color:${qColor('so',r.so,r.k1)}">${fmtPct(r.so)}</span>`,t('rot.soTitle')],
+      ['Break',r=>`<span style="color:${qColor('bp',r.bp,r.k2)}">${fmtPct(r.bp)}</span>`,t('rot.bpTitle')],
+      [t('rot.atkEff'),r=>r.atk.n&&r.atk.eff!=null?`<span style="color:${qColor('attacco.eff',r.atk.eff,r.atk.n)}">${fmtPct(r.atk.eff,true)}</span>`:'–'],
+      ['Pos%',r=>fmtPct(r.posP)]
+    ].map(([l,f,ti])=>`<tr><td class="pl"${ti?` title="${ti}"`:''}>${l}</td>${rotRows.map(r=>`<td>${f(r)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
     :`<div class="empty" style="padding:20px">${t('rot.empty')}</div>`;
 
   // ---- distribuzione attacco per rotazione (squadra, indipendente dai filtri giocatore/fondamentale) ----
@@ -5087,12 +5260,13 @@ async function computeStats(){
   const aClosing=fundMetrics('attacco',atkAll,0).closingOnly;
   const aRows=attackByRotation(acts,aClosing);
   const vLbl=aClosing?colLbl('Saldo'):'Eff%';
+  const few=x=>!aClosing&&x.n<MIN_BALLS; // percentuale su pochi palloni: si mostra il numero, non l'Eff%
   $('#atkRotBox').innerHTML=aRows.length?
     `<div style="font-size:12.5px;color:var(--mut);margin-bottom:4px">${t('arot.hint',{v:vLbl})}</div>`+aRows.map(r=>`<button type="button" class="arot" aria-expanded="false">
       <div class="hd"><span><b>P${r.z}</b>${r.predictable?`<span class="warn">${t('arot.pred')}</span>`:''}</span><small>${t('arot.n',{n:r.n})}</small></div>
       <div class="bar">${r.groups.map(x=>`<i style="width:${x.share}%;background:${atkGroupColor(x.g)}"></i>`).join('')}</div>
-      <div class="lg">${r.groups.map(x=>`<span><i style="background:${atkGroupColor(x.g)}"></i>${esc(atkGroupLabel(x.g))} <b>${x.share}%</b> <small style="color:${effColor(x.v)}">${vLbl} ${fmtAtkVal(x.v,aClosing)}</small></span>`).join('')}</div>
-      <div class="det">${r.players.map(x=>`#${x.p?x.p.number:'?'} ${esc(x.p?shortName(x.p):'?')} · ${x.n} (${x.share}%) · ${vLbl} ${fmtAtkVal(x.v,aClosing)}`).join('<br>')}</div>
+      <div class="lg">${r.groups.map(x=>`<span><i style="background:${atkGroupColor(x.g)}"></i>${esc(atkGroupLabel(x.g))} <b>${x.share}%</b> ${few(x)?`<small style="color:var(--mut)">${t('ql.few',{n:x.n})}</small>`:`<small style="color:${aClosing?qColor('saldo',x.v):qColor('attacco.eff',x.v,x.n)}">${vLbl} ${fmtAtkVal(x.v,aClosing)}</small>`}</span>`).join('')}</div>
+      <div class="det">${r.players.map(x=>`#${x.p?x.p.number:'?'} ${esc(x.p?shortName(x.p):'?')} · ${x.n} (${x.share}%)${few(x)?'':` · ${vLbl} ${fmtAtkVal(x.v,aClosing)}`}`).join('<br>')}</div>
     </button>`).join('')
     :`<div class="empty" style="padding:20px">${t('arot.empty')}</div>`;
   $('#atkRotBox').querySelectorAll('.arot').forEach(b=>b.onclick=()=>{const o=b.classList.toggle('open');b.setAttribute('aria-expanded',o);});
@@ -5124,7 +5298,7 @@ async function computeStats(){
     const tot=skill.length;
     $('#subStatsBox').innerHTML=tot?`<table><thead><tr><th class="pl">${t('stype.type')}</th><th>Tot</th><th>%</th><th>${isB?'Ace':colLbl('Pt')}</th><th>${colLbl('Err')}</th><th>${isB?'Ace%':'Kill%'}</th><th>Eff%</th></tr></thead><tbody>${rows.map(r=>{
       const m=fundMetrics(statFund,r.list,nSets);
-      return `<tr><td class="pl">${r.lbl}</td><td>${m.n}</td><td>${fmtPct(pct(m.n,tot))}</td><td style="color:var(--good)">${m.c['#']}</td><td style="color:var(--bad)">${m.c['=']}</td><td>${fmtPct(isB?m.acePct:m.killPct)}</td><td style="font-weight:800;color:${effColor(m.eff)}">${fmtPct(m.eff,true)}</td></tr>`;
+      return `<tr><td class="pl">${r.lbl}</td><td>${m.n}</td><td>${fmtPct(pct(m.n,tot))}</td><td style="color:var(--good)">${m.c['#']}</td><td style="color:var(--bad)">${m.c['=']}</td><td>${fmtPct(isB?m.acePct:m.killPct)}</td><td style="font-weight:800;color:${qColor(statFund+'.eff',m.eff,m.n)}">${fmtPct(m.eff,true)}</td></tr>`;
     }).join('')}</tbody></table>`:`<div class="empty" style="padding:16px">${isB?t('stype.noSrv'):t('stype.noAtk')}</div>`;
   }
 
@@ -5145,7 +5319,7 @@ async function computeStats(){
     }).filter(Boolean).sort((a,b)=>b.saldo-a.saldo||b.pP-a.pP);
     $('#playerStatsBox').innerHTML=`<table><thead><tr><th class="pl">${t('st.player')}</th><th>Tot</th><th>${colLbl('Punti')}</th><th>${colLbl('Err')}</th><th>${colLbl('Saldo')}</th><th title="${t('ps.vidTitle')}">▶</th></tr></thead><tbody>${rows.map(r=>`
       <tr><td class="pl">#${r.p.number} ${esc(r.p.name)}</td><td>${r.t}</td><td style="color:var(--good)">${r.pP}</td><td style="color:var(--bad)">${r.pE}</td>
-      <td style="font-weight:800;color:${r.saldo>=0?'var(--good)':'var(--bad)'}">${r.saldo>0?'+':''}${r.saldo}</td>
+      <td style="font-weight:800;color:${qColor('saldo',r.saldo)}">${r.saldo>0?'+':''}${r.saldo}</td>
       <td>${r.vids.length?`<button class="vlink" data-clips="${r.vids.join(',')}" aria-label="${t('ps.vidAria',{n:r.vids.length})}">▶ ${r.vids.length}</button>`:'<span style="color:var(--mut2)">—</span>'}</td></tr>`).join('')}</tbody></table>
       <div style="font-size:12px;color:var(--mut2);margin-top:8px">${t('ps.note')}</div>`;
   }else{
@@ -5153,7 +5327,7 @@ async function computeStats(){
     const rows=rowPls.map(p=>{const pa=skill.filter(a=>a.playerId===p.id);return pa.length?{p,m:fundMetrics(statFund,pa,nSets),vids:pa.filter(a=>a.videoTime>0).sort((a,b)=>a.ts-b.ts).map(a=>a.id)}:null;})
       .filter(Boolean).sort((a,b)=>(b.m.main??-999)-(a.m.main??-999)||b.m.n-a.m.n);
     $('#playerStatsBox').innerHTML=`<table><thead><tr><th class="pl">${t('st.player')}</th><th>Tot</th>${cols.map(c=>`<th>${colLbl(c[0])}</th>`).join('')}<th title="${t('ps.vidTitle')}">▶</th></tr></thead><tbody>${rows.map(r=>`
-      <tr><td class="pl">#${r.p.number} ${esc(r.p.name)}</td><td>${r.m.n}</td>${cols.map(c=>`<td style="${c[2]?'font-weight:800;color:'+effColor(typeof r.m.main==='number'?r.m.main:null):''}">${c[1](r.m)}</td>`).join('')}<td>${r.vids.length?`<button class="vlink" data-clips="${r.vids.join(',')}" aria-label="${t('ps.vidAria',{n:r.vids.length})}">▶ ${r.vids.length}</button>`:'<span style="color:var(--mut2)">—</span>'}</td></tr>`).join('')}</tbody></table>`;
+      <tr><td class="pl">#${r.p.number} ${esc(r.p.name)}</td><td>${r.m.n}</td>${cols.map(c=>`<td style="${c[2]?'font-weight:800;color:'+colColor(r.m):''}">${c[1](r.m)}</td>`).join('')}<td>${r.vids.length?`<button class="vlink" data-clips="${r.vids.join(',')}" aria-label="${t('ps.vidAria',{n:r.vids.length})}">▶ ${r.vids.length}</button>`:'<span style="color:var(--mut2)">—</span>'}</td></tr>`).join('')}</tbody></table>`;
   }
 }
 
@@ -5171,7 +5345,7 @@ function renderPlayerSetTrend(single,skill,pl){
     const sa=skill.filter(a=>(a.setNum||1)===n);
     const m=fundMetrics(statFund,sa,single?1:new Set(sa.map(a=>a.matchId)).size);
     const sc=single&&single.sets&&single.sets[n-1]?`${single.sets[n-1].us}-${single.sets[n-1].them}`:'';
-    return `<tr><td class="pl">${t('set.n',{n})}${sc?` <small style="color:var(--mut2)">${sc}</small>`:''}</td><td>${m.n}</td>${cols.map(c=>`<td style="${c[2]?'font-weight:800;color:'+effColor(typeof m.main==='number'?m.main:null):''}">${c[1](m)}</td>`).join('')}</tr>`;
+    return `<tr><td class="pl">${t('set.n',{n})}${sc?` <small style="color:var(--mut2)">${sc}</small>`:''}</td><td>${m.n}</td>${cols.map(c=>`<td style="${c[2]?'font-weight:800;color:'+colColor(m):''}">${c[1](m)}</td>`).join('')}</tr>`;
   }).join('');
   $('#playerSetBox').innerHTML=`<table><thead><tr><th class="pl">Set</th><th>Tot</th>${cols.map(c=>`<th>${colLbl(c[0])}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
     ${single?'':`<div style="font-size:12px;color:var(--mut2);margin-top:8px">${t('trend.note')}</div>`}`;
@@ -5299,14 +5473,14 @@ ${ATK_CLOSING?t('rep.legendLive'):''} ${t('rep.legend2')}${HAS_DIFESA?' · '+t('
 // =========================================================
 //  MAPPA (O6) — densità ricezioni + traiettorie per fondamentale
 // =========================================================
-let statTab='num', mapFund='attacco';
+let statTab='num', mapFund='attacco', mapView=null; // mapView: null = scelta automatica, 'zone' o 'line'
 const mapHits={mapRec:[],mapTraj:[],mapDig:[]};   // punti cliccabili (coordinate normalizzate) → id azione
 $$('#statTabSeg button').forEach(b=>b.onclick=()=>{
   statTab=b.dataset.st;
   $$('#statTabSeg button').forEach(x=>x.classList.toggle('on',x===b));
   $('#statTabNum').classList.toggle('hidden',statTab!=='num');
   $('#statTabMap').classList.toggle('hidden',statTab!=='map');
-  if(statTab==='map')renderMap();
+  if(statTab==='map')renderMap();else renderStats();
 });
 function mapCtx(id){
   const c=$('#'+id),dpr=Math.min(3,window.devicePixelRatio||1);
@@ -5325,12 +5499,12 @@ async function renderMap(){
   // filtri (mantengono la selezione corrente)
   const ms=S.matches.filter(m=>m.teamId===S.currentTeam.id).sort((a,b)=>b.createdAt-a.createdAt);
   const mSel=$('#mapMatch'),pSel=$('#mapPlayer');
-  const mVal=mSel.value||'all',pVal=pSel.value||'all';
-  mSel.innerHTML=`<option value="all">${t('st.allMatches')}</option>`+ms.map(m=>`<option value="${m.id}">vs ${esc(m.opponent)} · ${esc(m.date)}</option>`).join('');
+  const mVal=$('#statMatch').value||'all',pVal=statPlayer; // stessi filtri della scheda Numeri
+  mSel.innerHTML=`<option value="all">${t('st.allMatches')}</option>`+ms.map(m=>`<option value="${m.id}">vs ${esc(m.opponent)} · ${esc(fmtMatchDate(m.date))}</option>`).join('');
   mSel.value=[...mSel.options].some(o=>o.value===mVal)?mVal:'all';
   pSel.innerHTML=`<option value="all">${t('st.allPlayers')}</option>`+teamPlayers().map(p=>`<option value="${p.id}">#${p.number} ${esc(p.name)}</option>`).join('');
   pSel.value=[...pSel.options].some(o=>o.value===pVal)?pVal:'all';
-  mSel.onchange=pSel.onchange=renderMap;
+  mSel.onchange=pSel.onchange=()=>{$('#statMatch').value=mSel.value;statPlayer=pSel.value;$('#statPlayer').value=statPlayer;renderMap();};
   const trajFunds=FUND_KEYS.filter(k=>k!=='ricezione'&&k!=='difesa'); // difesa = solo punto d'impatto, niente traiettoria
   if(!trajFunds.includes(mapFund))mapFund='attacco';
   $('#mapFundChips').innerHTML=trajFunds.map(k=>`<button class="chip teal ${mapFund===k?'on':''}" data-mf="${k}">${FUNDAMENTALS[k].label}</button>`).join('');
@@ -5345,7 +5519,11 @@ async function renderMap(){
   const rec=skill.filter(a=>a.fund==='ricezione'&&recPoint(a));
   const traj=skill.filter(a=>a.fund===mapFund).sort((a,b)=>a.ts-b.ts).slice(-300);
   const dig=skill.filter(a=>a.fund==='difesa'&&a.to&&a.to.y>=.5);
-  drawRecMap(rec);drawTrajMap(traj);drawDigMap(dig);
+  drawRecMap(rec);drawDigMap(dig);
+  // molte azioni insieme: zone con le percentuali; poche: linee (si può sempre cambiare a mano)
+  const zv=traj.length>0&&(mapView?mapView==='zone':traj.length>25);
+  if(zv)drawZoneMap(traj);else drawTrajMap(traj);
+  $$('[data-mv]').forEach(b=>{const on=(b.dataset.mv==='zone')===zv;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.onclick=()=>{mapView=b.dataset.mv;renderMap();};});
   $('#mapRecCount').textContent=t('c.nActions',{n:rec.length});
   $('#mapDigCount').textContent=t('c.nActions',{n:dig.length});
   $('#mapDigLegend').innerHTML=FUNDAMENTALS.difesa.outcomes.map(o=>`<span><i style="background:${OUTCOME_COLOR[o.cls]}"></i>${o.k} ${o.lbl}</span>`).join('')+
@@ -5353,8 +5531,8 @@ async function renderMap(){
   $('#mapTrajCount').textContent=t('c.nActions',{n:traj.length});
   $('#mapTrajTitle').textContent=t('map.traj')+' · '+FUNDAMENTALS[mapFund].label;
   // legenda: esiti del fondamentale selezionato + scala densità
-  $('#mapLegend').innerHTML=FUNDAMENTALS[mapFund].outcomes.map(o=>`<span><i style="background:${OUTCOME_COLOR[o.cls]}"></i>${o.k} ${o.lbl}</span>`).join('')+
-    `<span><i style="background:linear-gradient(90deg,#2b6cff,#ffd23f,#ff4d5e)"></i>${t('map.density')}</span><span>${t('map.whiteBorder')}</span>`;
+  $('#mapLegend').innerHTML=(zv?`<div style="flex-basis:100%">${t('map.zoneH')}${mapFund==='attacco'?' '+t('map.zoneAtk'):''}</div>`:'')+FUNDAMENTALS[mapFund].outcomes.map(o=>`<span><i style="background:${OUTCOME_COLOR[o.cls]}"></i>${o.k} ${o.lbl}</span>`).join('')+
+    `<span><i style="background:linear-gradient(90deg,#2b6cff,#ffd23f,#ff4d5e)"></i>${t('map.density')}</span>${zv?'':`<span>${t('map.whiteBorder')}</span>`}`;
   // elenco azioni con video (ricezioni + fondamentale selezionato)
   const vids=rec.concat(traj,dig).filter(a=>a.videoTime>0).sort((a,b)=>a.ts-b.ts);
   $('#mapVidCount').textContent=vids.length;
@@ -5405,11 +5583,33 @@ function drawHalfMap(cid,pts,emptyTxt){
   ctx.textAlign='center';
   for(const r of rows)r.zs.forEach((z,c)=>{
     const l=byZ['NOI Z'+z]||[];
-    ctx.fillStyle='rgba(255,255,255,.8)';ctx.font='800 13px Manrope';ctx.fillText('Z'+z,colX(c),r.y-8);
+    if(l.length){ctx.fillStyle='rgba(0,0,0,.62)';ctx.fillRect(colX(c)-37,r.y-21,74,34);} // fondo scuro: il testo si legge anche sopra i punti
+    ctx.fillStyle='#fff';ctx.font='800 13px Manrope';ctx.fillText('Z'+z,colX(c),r.y-8);
     ctx.font='700 11px Manrope';
     ctx.fillText(l.length?`${l.length} · ${Math.round(l.filter(a=>['#','+'].includes(a.outcome)).length/l.length*100)}% pos.`:'—',colX(c),r.y+8);
   });
-  if(!pts.length){ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='700 12px Manrope';ctx.fillText(emptyTxt,W/2,H/4);}
+  if(!pts.length){ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='700 12px Manrope';ctx.fillText(emptyTxt,W/2,H/2+18);}
+}
+// campo diviso in zone: quota dei palloni e esiti # per zona. Attacco: sopra dove cade, sotto da dove parte
+function drawZoneMap(list){
+  const ctx=mapCtx('mapTraj'),W=COURT.W,H=COURT.H,M=COURT.M,cw=(W-2*M)/3;
+  drawCourtBase(ctx);mapHits.mapTraj=[];
+  const cells={},tot={AVV:0,NOI:0};
+  const add=(z,a)=>{(cells[z]=cells[z]||[]).push(a);tot[z.slice(0,3)]++;};
+  for(const a of list){const to=zoneOf(a.to);
+    if(mapFund==='attacco'){if(to.startsWith('AVV'))add(to,a);const fr=zoneOf(a.from);if(fr.startsWith('NOI'))add(fr,a);}
+    else add(to,a);}
+  // righe dall'alto: seconda e prima linea avversaria (viste da noi), prima e seconda linea nostra
+  const rows=[['AVV',[1,6,5],M,COURT.line3Top],['AVV',[2,3,4],COURT.line3Top,H/2],['NOI',[4,3,2],H/2,COURT.line3Bot],['NOI',[5,6,1],COURT.line3Bot,H-M]];
+  const share=(h,l)=>l.length/tot[h],mx=Math.max(...Object.entries(cells).map(([z,l])=>share(z.slice(0,3),l)));
+  ctx.textAlign='center';
+  for(const [h,zs,y0,y1] of rows){if(!tot[h])continue;
+    zs.forEach((z,c)=>{const l=cells[h+' Z'+z]||[],x=M+cw*c,cy=(y0+y1)/2,q=l.length?share(h,l):0;
+      ctx.fillStyle=`rgba(8,20,60,${(.3+.55*q/mx).toFixed(2)})`;ctx.fillRect(x+2,y0+2,cw-4,y1-y0-4);
+      ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='700 11px Manrope';ctx.fillText('Z'+z,x+cw/2,cy-17);
+      ctx.fillStyle='#fff';ctx.font='800 20px Manrope';ctx.fillText(l.length?Math.round(q*100)+'%':'–',x+cw/2,cy+4);
+      if(l.length){ctx.font='700 11px Manrope';ctx.fillText(`# ${l.filter(a=>a.outcome==='#').length}/${l.length}`,x+cw/2,cy+20);}
+    });}
 }
 function drawTrajMap(list){
   const ctx=mapCtx('mapTraj'),W=COURT.W,H=COURT.H;
@@ -5794,6 +5994,9 @@ if('serviceWorker' in navigator){
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
 <ul>
+<li><b>📈 La partita in breve:</b> in cima a <b>Stat</b> trovi tre frasi di sintesi, l'<b>andamento del punteggio</b> di ogni set con la <b>serie subita più lunga</b> e le <b>rotazioni disegnate sul campo</b>. Tocca il grafico per vedere punteggio e rotazione in quel momento.</li>
+<li><b>🎨 Stat più leggibile:</b> filtri in due righe, sezioni che si aprono con un tocco (l'app ricorda quali), tabelle che stanno nello schermo. Il <b>colore</b> ora dice se il dato è buono: verde bene, rosso da migliorare, grigio se i palloni sono meno di 5.</li>
+<li><b>🗺️ Mappa a zone:</b> con molte azioni la mappa mostra le <b>percentuali per zona</b> invece di tutte le linee; con <b>Zone / Linee</b> scegli tu. Partita e giocatore sono gli stessi della scheda Numeri.</li>
 <li><b>🔧 Correzioni più affidabili:</b> togliendo l'<b>ultima azione</b> con <b>✕</b> punteggio, battuta e rotazione tornano giusti <b>subito</b>. Se annulli un <b>cambio</b>, il libero torna a sostituire il giocatore rientrato. Rivedendo un set già chiuso non si crea più un set in più. A <b>partita conclusa</b> il punteggio è bloccato: per cambiarlo tocca <b>Riapri partita</b> (oppure ↶ se il punto finale era sbagliato).</li>
 <li><b>🏷️ Tipo attacco e battuta in un pop-up:</b> dopo una battuta, o dopo un attacco che <b>chiude lo scambio</b> (punto, errore, murato), compare in alto, sotto il punteggio, un riquadro con <b>Attacco · Pallonetto · Primo tempo · Pipe</b> (o Float · Salto-float · Salto · Corsa). Un tocco e si chiude; se non ti serve sparisce da solo dopo 7 secondi (la barretta mostra il tempo) o con ✕. <b>Da oggi</b> con l'attacco difeso non compare più: lo scambio continua e i giocatori restano liberi da toccare.</li>
 <li><b>🖥️ Tablet e computer in orizzontale:</b> lo Scout usa tutta la larghezza su <b>due colonne</b>: a sinistra giocatori e fondamentale, a destra campo, esito e punto rapido. Tutto in una schermata, senza scorrere, con pulsanti più grandi.</li>
@@ -5801,7 +6004,6 @@ const GUIDE=[
 <li><b>🎞️ Video più preciso:</b> nelle opzioni ⚙ del video ci sono <b>◂ 1 fotogramma ▸</b> e <b>−1 s / +1 s</b>, e la velocità arriva a <b>0,25×</b>. Il minuto dell'azione ora è quello del <b>primo tocco</b> (quando scegli il giocatore), non dell'esito: le clip partono 3 secondi prima e sono centrate sul colpo.</li>
 <li><b>⌨️ Scouting con la tastiera:</b> su computer o tablet con tastiera scrivi <b>7 A #</b> (giocatore, fondamentale, esito) invece di toccare. Nello Scout il pulsante <b>⌨️ Usa la tastiera</b> (o il tasto <b>?</b>) mostra tutti i tasti; c'è anche il nuovo capitolo <b>⌨️ Tastiera</b> della guida.</li>
 <li><b>🔢 Demo: 2 partite in tutto:</b> la demo gratuita comprende <b>2 partite in totale</b>, contando anche quelle aperte con <b>📥 Apri una partita ricevuta</b>. Eliminare una partita non libera più posto. Le partite che hai già restano tue: le apri, vedi le statistiche ed esporti il PDF. La partita di prova 🧪 non conta.</li>
-<li><b>📲 Installa l'app da subito:</b> appena apri il link compare in alto il pulsante arancione <b>📲 Installa</b> (e il riquadro «Installa VBScout sul telefono»). Su Android e computer (Chrome, Edge) un tocco e l'app è sull'icona; su iPhone ti mostra i 3 passi: Condividi ⬆️ → <b>Aggiungi alla schermata Home</b>. Quando l'app è installata il pulsante sparisce.</li>
 </ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
 <p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati di squadre, giocatori e partite restano solo sul tuo telefono: non vengono mai caricati su un server.</p>
@@ -5852,7 +6054,7 @@ const GUIDE=[
 <li><b>✓ Standard</b> registra con un tocco l'esito più comune.</li>
 <li><b>⚡ Veloce</b>: dopo il giocatore salta subito al fondamentale; <b>↺ Stesso giocatore</b> ripete l'ultimo.</li>
 <li><b>Difesa:</b> quando l'app propone la difesa, il <b>libero in campo è già selezionato</b>. Se ha difeso lui tocchi solo l'esito (o ✓ Standard); se ha difeso un altro, tocca quel giocatore.</li>
-<li><b>🏐 Solo attacchi</b> (sotto i fondamentali, solo nel LIVE): negli scambi lunghi la difesa <b>non viene più proposta</b> e dopo battuta, attacco difeso o muro l'app propone direttamente l'<b>attacco</b>. Esempio: battuta → difesa → attacco difeso → difesa → punto passa da 9 a 5 tocchi. Vale per la partita aperta; puoi spegnerlo quando vuoi. Una difesa la puoi sempre segnare toccando il chip <b>Difesa</b>. In quella partita le statistiche di difesa saranno parziali.</li>
+<li><b>🏐 Solo attacchi</b> (sotto gli esiti, solo nel LIVE): negli scambi lunghi la difesa <b>non viene più proposta</b> e dopo battuta, attacco difeso o muro l'app propone direttamente l'<b>attacco</b>. Esempio: battuta → difesa → attacco difeso → difesa → punto passa da 9 a 5 tocchi. Vale per la partita aperta; puoi spegnerlo quando vuoi. Una difesa la puoi sempre segnare toccando il chip <b>Difesa</b>. In quella partita le statistiche di difesa saranno parziali.</li>
 <li><b>Punto rapido</b> (tocca il punteggio): punto nostro, errore avversario, errore nostro, punto avversario… quando non vuoi registrare chi l'ha fatto.</li></ul>
 <div class="tip">Nel LIVE l'attacco ha quattro esiti: <b>punto</b>, <b>difeso</b> (palla rimasta in gioco), <b>murato</b> ed <b>errore</b>; ✓ Standard = difeso. Se segni anche i difesi, in Stat compaiono <b>Kill%</b> ed <b>Efficienza</b> dell'attacco; se segni solo gli attacchi che chiudono lo scambio vedi il Saldo (punti − errori − murati). Positivo e tocco muro si segnano nello scout da video.</div>`},
 {id:'video',ic:'🎬',t:'Scout da video',h:`
@@ -5926,8 +6128,11 @@ const GUIDE=[
 <li>A fine partita l'app propone <b>Report PDF</b> e <b>Backup</b>.</li>
 <li>Partita chiusa per sbaglio? Aprila e tocca <b>Riapri partita</b>. Finché è conclusa il punteggio è bloccato, così non si cambia per errore.</li></ul>`},
 {id:'stats',ic:'📊',t:'Statistiche: cosa significano',h:`
-<p>In <b>STAT</b> filtri per partita (o tutte le partite), giocatore e fondamentale.</p>
-<ul><li><b>Side-out</b>: % di scambi vinti quando <b>riceviamo</b> (fase K1).</li>
+<p>In <b>STAT</b> filtri per partita (o tutte le partite), giocatore e fondamentale. Tocca il titolo di una sezione per aprirla o chiuderla.</p>
+<ul><li><b>La partita in breve</b>: rotazione da sistemare, quanti punti regalate, da dove fate più punti. Si vede con «Tutti» i fondamentali e tutta la squadra.</li>
+<li><b>Andamento del punteggio</b>: sopra la linea siete avanti, sotto siete indietro; la fascia rossa è la serie subita più lunga. Esempio: «5 punti, da 15-9 a 15-14 (P5)» vuol dire che in P5 non siete usciti dalla ricezione: è lì che serviva un time-out o un cambio.</li>
+<li><b>Rotazioni sul campo</b>: ogni casella è la zona del palleggiatore; il numero è punti fatti meno subiti, SO è il cambio palla.</li>
+<li><b>Colori</b>: verde = buono, rosso = da migliorare, colore del testo = nella media, grigio = meno di 5 palloni. Le soglie sono indicative per serie C e giovanili. Esempio: ricezione positiva verde dal 55%, rossa sotto il 40%.</li><li><b>Side-out</b>: % di scambi vinti quando <b>riceviamo</b> (fase K1).</li>
 <li><b>Break-point</b>: % di scambi vinti quando <b>battiamo</b> (fase K2).</li>
 <li><b>Ricezione pos.</b>: % di ricezioni perfette (#) o positive (+).</li>
 <li><b>Efficienza</b>: (positivi − errori) sul totale. Per l'attacco: (punti − errori − murati) / totale.</li>
@@ -5939,9 +6144,9 @@ const GUIDE=[
 {id:'map',ic:'🗺️',t:'Mappe',h:`
 <ul><li><b>Ricezione</b>: dove cade la battuta avversaria, con la densità per zona.</li>
 <li><b>Difesa</b>: dove difendete (il punto toccato in difesa nello scout da video), con la densità e, per ogni zona, quante difese e la % di positive (# e +). Ti dice in quali zone la difesa regge e in quali no.</li>
-<li><b>Traiettorie</b>: battute, attacchi e alzate disegnate sul campo, colorate per esito.</li>
+<li><b>Traiettorie</b>: battute, attacchi e alzate. Con <b>Zone</b> vedi la quota di palloni in ogni zona e quanti esiti #; per l'attacco la metà in alto dice dove cade, quella in basso da dove parte. Con <b>Linee</b> vedi ogni traiettoria, colorata per esito.</li>
 <li>Usa i <b>filtri</b> (giocatore, fondamentale, partita) per vedere, per esempio, dove attacca il tuo opposto.</li>
-<li>I punti con il <b>bordo bianco</b> hanno il video: toccali per rivedere l'azione.</li></ul>`},
+<li>I punti con il <b>bordo bianco</b> hanno il video: toccali per rivedere l'azione (nelle traiettorie scegli <b>Linee</b>).</li></ul>`},
 {id:'report',ic:'📄',t:'Report PDF e condivisione',h:`
 <ul><li><b>Report PDF</b>: da Partita (pulsante Report PDF) oppure da Stat → Dati. Funziona anche offline e si condivide su WhatsApp o email. In fondo a ogni pagina ci sono il numero di pagina e il link a VBScout.</li>
 <li><b>📸 Card storia</b> (Partita, a partita finita): immagine verticale 9:16 con risultato, parziali, ricezione positiva, attacco, ace, muri e i 3 migliori realizzatori. Tocca <b>Condividi</b> e scegli Instagram o WhatsApp, oppure <b>Salva immagine</b>. Funziona anche offline.</li>
@@ -5964,7 +6169,8 @@ const GUIDE=[
 <li>La licenza vale su <b>un dispositivo</b>. Per spostarla: account → <b>Usa la licenza su questo dispositivo</b> (al massimo una volta ogni 7 giorni). Squadre e partite si spostano con Backup e Ripristina.</li>
 <li><b>Offline</b> la licenza resta valida 14 giorni: poi basta collegarsi a internet un attimo.</li></ul>`},
 {id:'faq',ic:'❓',t:'Problemi frequenti',h:`
-<ul><li><b>Non vedo il pulsante «📲 Installa»</b>: o l'app è già installata (aprila dall'icona), o sei nel browser interno di Instagram/TikTok/Facebook (apri il link in Chrome o Safari), o il browser non permette l'installazione (es. Firefox su Android: menu ⋮ → <b>Installa</b>). Su Chrome può comparire dopo qualche secondo dall'apertura.</li>
+<ul><li><b>In Stat non trovo più una tabella</b>: è chiusa. Tocca il titolo della sezione (es. <b>Per rotazione</b>) per aprirla: la volta dopo la ritrovi aperta.</li>
+<li><b>Non vedo il pulsante «📲 Installa»</b>: o l'app è già installata (aprila dall'icona), o sei nel browser interno di Instagram/TikTok/Facebook (apri il link in Chrome o Safari), o il browser non permette l'installazione (es. Firefox su Android: menu ⋮ → <b>Installa</b>). Su Chrome può comparire dopo qualche secondo dall'apertura.</li>
 <li><b>Tocco «Condividi» e non succede niente / compare il riquadro giallo</b>: il telefono non ha permesso la condivisione diretta. Il file è già nei <b>Download</b>: in WhatsApp tocca 📎 → <b>Documento</b> e sceglilo. Sull'altro dispositivo aprilo con «📥 Apri una partita ricevuta» (va bene sia .json sia .txt).</li>
 <li><b>Ho cambiato il ruolo in Rosa ma una partita già giocata mostra ancora quello vecchio</b>: è voluto, così le statistiche passate non cambiano. Se in quella partita il ruolo era sbagliato, aprila, vai in Formazione (⋯ → Formazione) e cambialo in <b>👕 Ruoli in questa partita</b>.</li>
 <li><b>Non trovo più il pulsante «+ Nuova squadra» / dice che nella demo c'è una sola squadra</b>: la squadra di prova (🧪) non conta. Se vedi ancora il limite, hai già creato la tua squadra: la demo ne permette una.</li>
