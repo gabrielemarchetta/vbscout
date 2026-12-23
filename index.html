@@ -361,6 +361,14 @@ body:not(.scout-split) #v-scout.video-on #vid,body:not(.scout-split) #v-scout.vi
 .logrow.lg .lg-main{flex:1;min-width:0;line-height:1.35}
 .logrow.lg .meta{display:flex;align-items:center;flex:none}
 
+/* serie subita e riepilogo del set */
+#modeWrap{position:relative}
+.streak{position:absolute;inset:0 0 6px;z-index:5;display:flex;gap:6px;background:var(--bad);border-radius:12px;padding:0 4px 0 0;overflow:hidden}
+.streak button{color:var(--on-bad);min-height:44px;font-weight:800;font-size:15px;line-height:1.2}
+.streak .go{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;text-align:left;padding:4px 6px 4px 12px}.streak .go small{display:block;font-size:12px;font-weight:700}
+.streak .x{width:44px;flex:none;font-size:17px}
+.recap{margin:0 0 14px}
+
 /* ---------- stats ---------- */
 .fltrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px}
 .fltrow select.inp{text-overflow:ellipsis;padding-right:30px}
@@ -657,9 +665,13 @@ video{width:100%;border-radius:14px;background:#000;display:block}
 
     <div class="miniscore hidden" id="miniScore" aria-hidden="true"></div>
     <!-- mode toggle -->
+    <div id="modeWrap">
     <div class="seg" id="modeSeg" style="margin-bottom:12px">
       <button data-mode="live" class="on">● LIVE</button>
       <button data-mode="video">▶ VIDEO</button>
+    </div>
+    <!-- serie subita (solo LIVE): copre il selettore LIVE/VIDEO, così nulla si sposta sotto le dita -->
+    <div class="streak hidden" id="streakBar" role="status"></div>
     </div>
 
     <div class="scout-body" id="scoutBody">
@@ -786,7 +798,7 @@ video{width:100%;border-radius:14px;background:#000;display:block}
     <!-- step 4: outcome -->
     <div class="sec-title" id="stepOutcome">4 · Esito</div>
     <div class="card" id="outcomeCard"><button class="btn full" id="stdBtn" style="margin-bottom:10px"></button><div class="outs" id="outcomeGrid"></div>
-      <div class="row hidden" id="liveOptRow" style="margin-top:10px;gap:8px"><button class="chip sm" id="atkOnlyBtn" style="min-height:44px" aria-pressed="false" data-i18n-aria="scout.atkOnlyAria" aria-label="Solo attacchi: dopo battuta o attacco difeso propone l'attacco invece della difesa">🏐 <span data-i18n="scout.atkOnly">Solo attacchi</span></button></div>
+      <div class="row hidden" id="liveOptRow" style="margin-top:10px;gap:8px"><button class="chip sm" id="atkOnlyBtn" style="min-height:44px" aria-pressed="false" data-i18n-aria="scout.atkOnlyAria" aria-label="Solo attacchi: dopo battuta o attacco difeso propone l'attacco invece della difesa">🏐 <span data-i18n="scout.atkOnly">Solo attacchi</span></button><button class="chip sm" id="recapBtn" style="min-height:44px">📋 <span data-i18n="rc.btn">Riepilogo set</span></button></div>
       <div id="lastBar" class="hidden" style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"></div></div>
 
     </div><!-- /sgrp-b -->
@@ -1688,6 +1700,23 @@ const I18N={
 'ps.vidTitle':["Rivedi le azioni in video","Replay the actions on video","Aktionen im Video ansehen","Ver las acciones en vídeo","Revoir les actions en vidéo"],
 'ps.vidAria':["Rivedi {n} azioni in video","Replay {n} actions on video","{n} Aktionen im Video ansehen","Ver {n} acciones en vídeo","Revoir {n} actions en vidéo"],
 'ps.note':["Punti = ace + attacchi punto + muri punto · Err = errori (=) + murati (/) · Saldo = Punti − Err · per le percentuali tocca un fondamentale nel filtro","Points = aces + attack kills + kill blocks · Err = errors (=) + blocked (/) · Net = Points − Err · for percentages pick a skill in the filter","Punkte = Asse + Angriffspunkte + Blockpunkte · Feh = Fehler (=) + geblockt (/) · Saldo = Punkte − Feh · für Prozentwerte ein Element im Filter wählen","Puntos = aces + ataques punto + bloqueos punto · Err = errores (=) + bloqueados (/) · Saldo = Puntos − Err · para los porcentajes elige un fundamento en el filtro","Points = aces + attaques gagnantes + contres gagnants · Fte = fautes (=) + contrées (/) · Solde = Points − Fte · pour les pourcentages, choisis un geste dans le filtre"],
+// --- serie subita e riepilogo del set ---
+'rc.btn':["Riepilogo set","Set summary","Satz-Übersicht","Resumen del set","Résumé du set"],
+'rc.streak':["{n} punti di fila per loro","{n} points in a row for them","{n} Punkte in Folge für sie","{n} puntos seguidos para ellos","{n} points de suite pour eux"],
+'rc.streakSub':["Time-out? Tocca: riepilogo set","Time-out? Tap: set summary","Auszeit? Tippen: Satz-Übersicht","¿Tiempo? Toca: resumen del set","Temps mort ? Touche : résumé"],
+'rc.hide':["Nascondi l'avviso","Hide the alert","Hinweis ausblenden","Ocultar el aviso","Masquer l'alerte"],
+'rc.few':["Servono almeno 5 scambi per un riepilogo.","At least 5 rallies are needed for a summary.","Für eine Übersicht sind mindestens 5 Ballwechsel nötig.","Hacen falta al menos 5 jugadas para un resumen.","Il faut au moins 5 échanges pour un résumé."],
+'rc.rotT':["Rotazione in difficoltà: P{z}","Struggling rotation: P{z}","Rotation mit Problemen: P{z}","Rotación en dificultad: P{z}","Rotation en difficulté : P{z}"],
+'rc.rotD':["Punti fatti {w}, subiti {l}.","Points won {w}, lost {l}.","Punkte gewonnen {w}, verloren {l}.","Puntos ganados {w}, perdidos {l}.","Points gagnés {w}, perdus {l}."],
+'rc.errT':["Regalati {n} punti su {t} subiti","{n} of {t} points lost were given away","{n} von {t} Gegenpunkten verschenkt","Regalados {n} de {t} puntos perdidos","{n} points offerts sur {t} perdus"],
+'rc.errD':["Soprattutto: {x} ({k}).","Mostly: {x} ({k}).","Vor allem: {x} ({k}).","Sobre todo: {x} ({k}).","Surtout : {x} ({k})."],
+'rc.bestT':["Chi sta attaccando meglio: {p}","Best attacker: {p}","Bester Angreifer: {p}","Quien mejor ataca: {p}","Meilleur attaquant : {p}"],
+'rc.lowT':["Attaccante in difficoltà: {p}","Struggling attacker: {p}","Angreifer mit Problemen: {p}","Atacante en dificultad: {p}","Attaquant en difficulté : {p}"],
+'rc.atkD':["Punti {w}, errori o murate {e}.","Kills {w}, errors or blocked {e}.","Punkte {w}, Fehler oder geblockt {e}.","Puntos {w}, errores o bloqueos {e}.","Points {w}, fautes ou contrés {e}."],
+'rc.recT':["Ricezione positiva: {p}%","Positive reception: {p}%","Positive Annahme: {p}%","Recepción positiva: {p}%","Réception positive : {p}%"],
+'rc.recD':["Su {n} ricezioni.","Out of {n} receptions.","Von {n} Annahmen.","Sobre {n} recepciones.","Sur {n} réceptions."],
+'rc.send':["Manda al mister","Send to the coach","An den Trainer senden","Enviar al entrenador","Envoyer au coach"],
+'rc.copied':["Riepilogo copiato: incollalo in WhatsApp","Summary copied: paste it into WhatsApp","Übersicht kopiert: in WhatsApp einfügen","Resumen copiado: pégalo en WhatsApp","Résumé copié : colle-le dans WhatsApp"],
 // --- la partita in breve ---
 'brief.title':["La partita in breve","The match in short","Das Spiel in Kürze","El partido en breve","Le match en bref"],
 'brief.season':["La stagione in breve","The season in short","Die Saison in Kürze","La temporada en breve","La saison en bref"],
@@ -3499,6 +3528,72 @@ function matchOverAfter(m,i){const f=matchFormat(m);
 function matchResultText(m){const w=setsWon(m,(m.sets||[]).length-1);return `${w.us}-${w.opp}`;}
 // dopo ogni punto: se il set corrente è vinto, propone di chiuderlo (una volta per punteggio)
 let _setEndKey=null;
+// ----- serie subita: dal terzo punto di fila dell'avversario compare l'avviso (solo LIVE) -----
+const STREAK_MIN=3;
+let streakHide=null,streakSeen='';
+// punti di fila dell'avversario nel set, contando dall'ultimo scambio (correzioni e cambi non contano)
+function oppStreak(acts,setNum){
+  let n=0;
+  for(const a of acts.filter(a=>a.setNum===setNum).sort((x,y)=>y.ts-x.ts)){
+    const w=isCorr(a)?null:actionPoint(a);if(!w)continue;
+    if(w==='us')break;n++;
+  }
+  return n;
+}
+function renderStreak(acts){
+  const el=$('#streakBar'),m=S.currentMatch,i=m.curSet,n=oppStreak(acts,i+1);
+  const base=m.id+'|'+i+'|'+(m.sets[i].them-n); // la stessa serie mantiene la stessa chiave mentre cresce
+  if(n<STREAK_MIN)streakHide=null;
+  const show=S.mode==='live'&&!m.finished&&!setWinner(m,i)&&n>=STREAK_MIN&&streakHide!==base;
+  el.classList.toggle('hidden',!show);
+  if(!show){el.innerHTML='';if(n<STREAK_MIN)streakSeen='';return;}
+  const z=curSetterZone();
+  el.innerHTML=`<button type="button" class="go">⚠️ ${t('rc.streak',{n})}<small>${z?'P'+z+' · ':''}${t('rc.streakSub')}</small></button><button type="button" class="x" aria-label="${t('rc.hide')}">✕</button>`;
+  el.querySelector('.go').onclick=()=>recapSheet();
+  el.querySelector('.x').onclick=()=>{streakHide=base;renderStreak(acts);};
+  if(streakSeen!==base+'|'+n){streakSeen=base+'|'+n;try{navigator.vibrate&&navigator.vibrate([120,80,120]);}catch(_){}}
+}
+// ----- riepilogo di un set: poche cose da dire alla squadra (time-out, fine set) -----
+function setRecap(m,i,all){
+  const acts=all.filter(a=>a.setNum===i+1),rally=acts.filter(a=>!isCorr(a)&&actionPoint(a)),out=[];
+  if(rally.length<5)return out;
+  // rotazione peggiore: almeno 4 scambi e almeno 2 punti sotto
+  const rots=[1,2,3,4,5,6].map(z=>{const r=rally.filter(a=>a.rotation===z),w=r.filter(a=>actionPoint(a)==='us').length;return {z,w,l:r.length-w,n:r.length};})
+    .filter(r=>r.n>=4&&r.l-r.w>=2).sort((a,b)=>(b.l-b.w)-(a.l-a.w));
+  if(rots.length)out.push(['⚠️',t('rc.rotT',{z:rots[0].z}),t('rc.rotD',rots[0])]);
+  const B=pointBalance(acts),own=B.lost.slice(0,6),n=own.reduce((x,y)=>x+y[1],0); // prime 6 voci = errori nostri e murate
+  if(n){const top=own.reduce((a,b)=>b[1]>a[1]?b:a);out.push(['🎁',t('rc.errT',{n,t:B.L}),t('rc.errD',{x:LANG==='de'?top[0]:top[0].toLowerCase(),k:top[1]})]);}
+  // attaccanti: il migliore e, se va sotto di 2 o più, quello in difficoltà
+  const by={};for(const a of acts)if(!a.generic&&a.fund==='attacco'){const o=by[a.playerId]=by[a.playerId]||{w:0,e:0};if(a.outcome==='#')o.w++;else if(a.outcome==='='||a.outcome==='/')o.e++;}
+  const at=Object.entries(by).map(([id,o])=>({p:S.players.find(x=>x.id===id),...o,d:o.w-o.e})).filter(x=>x.p).sort((a,b)=>b.d-a.d||b.w-a.w);
+  const nm=p=>'#'+p.number+' '+shortName(p);
+  if(at.length&&at[0].w>=2&&at[0].d>0)out.push(['💪',t('rc.bestT',{p:nm(at[0].p)}),t('rc.atkD',at[0])]);
+  const low=at[at.length-1];if(low&&low.d<=-2)out.push(['🔻',t('rc.lowT',{p:nm(low.p)}),t('rc.atkD',low)]);
+  const rc=fundMetrics('ricezione',acts.filter(a=>!a.generic&&a.fund==='ricezione'),1);
+  if(rc.n>=8)out.push(['📥',t('rc.recT',{p:rc.posPct}),t('rc.recD',{n:rc.n})]);
+  return out;
+}
+const recapHtml=r=>r.length?`<div class="recap">${r.map(([ic,h,d])=>`<div class="brli"><span aria-hidden="true">${ic}</span><div><b>${esc(h)}</b><div>${esc(d)}</div></div></div>`).join('')}</div>`
+  :`<p class="brnote" style="margin:0 0 14px">${t('rc.few')}</p>`;
+async function shareRecap(m,i,r){
+  const s=m.sets[i],text=[`🏐 ${S.currentTeam?.name||t('c.US')} vs ${m.opponent||t('c.OPP')} · ${t('set.n',{n:i+1})} ${s.us}-${s.them}`,...r.map(([ic,h,d])=>`${ic} ${h}. ${d}`)].join('\n');
+  if(navigator.share){try{await navigator.share({text});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+  try{await navigator.clipboard.writeText(text);toast(t('rc.copied'));}catch(_){toast(t('pdf.shareFail'));}
+}
+async function matchActs(m){return (await getByIndex('actions','match',m.id)).filter(a=>a.id!==S.pendingDel?.id);}
+async function recapSheet(){
+  const m=S.currentMatch;if(!m)return;
+  const all=await matchActs(m);
+  // set appena iniziato: serve ancora il riepilogo di quello prima
+  let i=m.curSet;if(i>0&&!all.some(a=>a.setNum===i+1&&!isCorr(a)&&actionPoint(a)))i--;
+  const s=m.sets[i],r=setRecap(m,i,all);
+  modal(`<h2 style="margin:0 0 10px;font-size:22px">📋 ${t('set.n',{n:i+1})} · ${s.us}-${s.them}</h2>${recapHtml(r)}
+    ${r.length?`<button class="btn pri full" id="rcSend">📤 ${t('rc.send')}</button>`:''}
+    <button class="btn gho full" id="rcClose" style="margin-top:8px">${t('c.close')}</button>`);
+  if(r.length)$('#rcSend').onclick=()=>shareRecap(m,i,r);
+  $('#rcClose').onclick=()=>closeModal();
+}
+$('#recapBtn').onclick=()=>recapSheet();
 function checkSetEnd(){
   const m=S.currentMatch;if(!m||m.finished||$('#modalRoot').innerHTML)return;
   const i=m.curSet,s=m.sets[i],w=setWinner(m,i);if(!w)return;
@@ -3507,8 +3602,11 @@ function checkSetEnd(){
   const sc=`${s.us}-${s.them}`;
   modal(`<h2 style="margin:0 0 8px;font-size:22px">${w==='us'?'✅ '+t('end.setWon',{sc}):'❌ '+t('end.setLost',{sc})}</h2>
     <p style="color:var(--mut);margin:0 0 16px;font-size:14px;line-height:1.4">${t('end.setMsg',{n:i+1})}</p>
+    <div id="endRecap"></div>
     <button class="btn pri full" id="endSetOk">${t('end.closeSet')}</button>
     <button class="btn gho full" id="endSetNo" style="margin-top:8px">${t('end.continue')}</button>`);
+  matchActs(m).then(all=>{const box=$('#endRecap');if(!box)return;const r=setRecap(m,i,all);if(!r.length)return;
+    box.innerHTML=recapHtml(r)+`<button class="btn gho full" id="rcSend" style="margin-bottom:8px">📤 ${t('rc.send')}</button>`;$('#rcSend').onclick=()=>shareRecap(m,i,r);});
   $('#endSetNo').onclick=()=>closeModal();
   $('#endSetOk').onclick=()=>{closeModal(true);closeSet();};
 }
@@ -4277,7 +4375,7 @@ async function renderLog(){
   if(!S.currentMatch)return;
   // O13: l'azione in attesa di eliminazione è nascosta finché non scade l'"Annulla"
   const acts=(await getByIndex('actions','match',S.currentMatch.id)).filter(a=>a.id!==S.pendingDel?.id).sort((a,b)=>b.ts-a.ts);
-  cacheActions(acts);
+  cacheActions(acts);renderStreak(acts);
   $('#logCount').textContent=acts.length;
   const rowHtml=a=>{
     const tm=a.videoTime>0?vlinkHtml(a):t('set.n',{n:a.setNum}); // O7: timestamp cliccabile → seek
@@ -5994,6 +6092,8 @@ if('serviceWorker' in navigator){
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
 <ul>
+<li><b>⚠️ Avviso serie subita (LIVE):</b> quando gli avversari fanno <b>3 punti di fila</b> compare in alto un avviso rosso con la rotazione e il telefono vibra (su Android). Chi scouta avvisa l'allenatore; toccandolo si apre il riepilogo del set.</li>
+<li><b>📋 Riepilogo del set:</b> a fine set, e in ogni momento con <b>📋 Riepilogo set</b> sotto gli esiti, vedi rotazione in difficoltà, punti regalati e chi attacca meglio. Con <b>📤 Manda al mister</b> lo invii su WhatsApp.</li>
 <li><b>📈 La partita in breve:</b> in cima a <b>Stat</b> trovi tre frasi di sintesi, l'<b>andamento del punteggio</b> di ogni set con la <b>serie subita più lunga</b> e le <b>rotazioni disegnate sul campo</b>. Tocca il grafico per vedere punteggio e rotazione in quel momento.</li>
 <li><b>🎨 Stat più leggibile:</b> filtri in due righe, sezioni che si aprono con un tocco (l'app ricorda quali), tabelle che stanno nello schermo. Il <b>colore</b> ora dice se il dato è buono: verde bene, rosso da migliorare, grigio se i palloni sono meno di 5.</li>
 <li><b>🗺️ Mappa a zone:</b> con molte azioni la mappa mostra le <b>percentuali per zona</b> invece di tutte le linee; con <b>Zone / Linee</b> scegli tu. Partita e giocatore sono gli stessi della scheda Numeri.</li>
@@ -6002,8 +6102,6 @@ const GUIDE=[
 <li><b>🖥️ Tablet e computer in orizzontale:</b> lo Scout usa tutta la larghezza su <b>due colonne</b>: a sinistra giocatori e fondamentale, a destra campo, esito e punto rapido. Tutto in una schermata, senza scorrere, con pulsanti più grandi.</li>
 <li><b>✏️ Correggi l'ultima azione:</b> se hai sbagliato giocatore, fondamentale o esito non serve più cancellare e rifare: tocca <b>✏️</b> accanto all'ultima azione, cambia quello che serve e salva. Se cambia chi ha fatto il punto, punteggio, battuta e rotazione si sistemano da soli.</li>
 <li><b>🎞️ Video più preciso:</b> nelle opzioni ⚙ del video ci sono <b>◂ 1 fotogramma ▸</b> e <b>−1 s / +1 s</b>, e la velocità arriva a <b>0,25×</b>. Il minuto dell'azione ora è quello del <b>primo tocco</b> (quando scegli il giocatore), non dell'esito: le clip partono 3 secondi prima e sono centrate sul colpo.</li>
-<li><b>⌨️ Scouting con la tastiera:</b> su computer o tablet con tastiera scrivi <b>7 A #</b> (giocatore, fondamentale, esito) invece di toccare. Nello Scout il pulsante <b>⌨️ Usa la tastiera</b> (o il tasto <b>?</b>) mostra tutti i tasti; c'è anche il nuovo capitolo <b>⌨️ Tastiera</b> della guida.</li>
-<li><b>🔢 Demo: 2 partite in tutto:</b> la demo gratuita comprende <b>2 partite in totale</b>, contando anche quelle aperte con <b>📥 Apri una partita ricevuta</b>. Eliminare una partita non libera più posto. Le partite che hai già restano tue: le apri, vedi le statistiche ed esporti il PDF. La partita di prova 🧪 non conta.</li>
 </ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
 <p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati di squadre, giocatori e partite restano solo sul tuo telefono: non vengono mai caricati su un server.</p>
@@ -6049,6 +6147,9 @@ const GUIDE=[
 <li><b>Tipo di attacco o battuta:</b> dopo una battuta, o dopo un attacco che chiude lo scambio (punto, errore, murato), compare un <b>pop-up</b> sotto il punteggio (Attacco, Pallonetto, Primo tempo, Pipe · Float, Salto-float, Salto, Corsa). È facoltativo: tocca il tipo oppure ignoralo, sparisce da solo dopo 7 secondi.</li>
 <li><b>Tablet o computer in orizzontale:</b> lo Scout si dispone su <b>due colonne</b> (giocatori e fondamentale a sinistra, esito e punto rapido a destra), tutto senza scorrere.</li>
 <li>Con una tastiera collegata puoi scoutare anche <b>senza toccare lo schermo</b>: vedi il capitolo <b>⌨️ Tastiera</b>.</li></ul>
+<h4>Se scouta un'altra persona</h4>
+<ul><li><b>⚠️ Avviso rosso</b>: dal terzo punto di fila degli avversari l'app avvisa chi scouta, con la rotazione (es. «3 punti di fila per loro · P5»). Basta dirlo all'allenatore, che decide se chiamare time-out. Con <b>✕</b> lo nascondi; sparisce da solo al primo punto nostro.</li>
+<li><b>📋 Riepilogo set</b> (sotto gli esiti, o toccando l'avviso): da mostrare o mandare all'allenatore durante il time-out. Servono almeno 5 scambi.</li></ul>
 <h4>Per andare più veloce</h4>
 <ul><li>A inizio scambio l'app <b>propone già il battitore</b> (o la ricezione).</li>
 <li><b>✓ Standard</b> registra con un tocco l'esito più comune.</li>
@@ -6124,6 +6225,7 @@ const GUIDE=[
 <div class="tip">I tasti non funzionano mentre scrivi in un campo di testo o con una finestra aperta. Su tablet Android e iPad serve una tastiera fisica (Bluetooth o cover con tastiera).</div>`},
 {id:'end',ic:'🏁',t:'Fine set e fine partita',h:`
 <ul><li>Quando una squadra arriva a 25 (15 nel tie-break) con 2 punti di vantaggio, l'app propone di <b>chiudere il set</b>. Se un punto è sbagliato tocca <b>Continua</b> e correggi.</li>
+<li>Nella stessa finestra c'è il <b>riepilogo del set</b>: al massimo 5 cose da dire alla squadra. <b>📤 Manda al mister</b> lo invia come testo (WhatsApp o altro); serve la rete solo per l'invio.</li>
 <li>Puoi anche chiuderlo a mano con <b>Chiudi set ▸</b>.</li>
 <li>A fine partita l'app propone <b>Report PDF</b> e <b>Backup</b>.</li>
 <li>Partita chiusa per sbaglio? Aprila e tocca <b>Riapri partita</b>. Finché è conclusa il punteggio è bloccato, così non si cambia per errore.</li></ul>`},
