@@ -229,7 +229,9 @@ body:not(.scout-split) #v-scout.video-on #vid,body:not(.scout-split) #v-scout.vi
 /* comandi video su una riga quando il video è caricato; il resto dietro ⚙ */
 #vsrcFile,#vsrcYt{position:relative}
 #videoPanel.vp-loaded:not(.vp-opts) #vOpts{display:none}
-#videoPanel.vp-loaded #vsrcYt>.row,#videoPanel.vp-loaded .ytnote{display:none}
+#videoPanel.vp-loaded:not(.vp-change) #vsrcYt>.row,#videoPanel.vp-loaded .ytnote{display:none}
+#videoPanel.vp-change #vsrcYt>.row{margin-bottom:8px}
+#videoPanel.vp-change #ytTime{display:none}
 #videoPanel.vp-loaded .vbar{gap:4px;margin-top:6px}
 #videoPanel.vp-loaded .vbar .iconbtn,#videoPanel.vp-loaded .vbar .chip{width:40px;min-width:40px;height:44px;padding:0;flex:none;display:flex;align-items:center;justify-content:center}
 #videoPanel .vbar #rlPrev span,#videoPanel .vbar #rlNext span{display:none}
@@ -715,6 +717,7 @@ video{width:100%;border-radius:14px;background:#000;display:block}
         <button class="chip sm" id="secBack" data-i18n-aria="vid.secBack" aria-label="Indietro di 1 secondo">−1 s</button>
         <button class="chip sm" id="secFwd" data-i18n-aria="vid.secFwd" aria-label="Avanti di 1 secondo">+1 s</button>
       </div>
+      <button class="btn gho full hidden" id="chgVidBtn" style="margin:0 0 8px">📁 <span data-i18n="vs.change">Cambia video</span></button>
       <div id="vidResume" class="hidden" style="font-size:13px;color:var(--mut);background:var(--card2);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;margin:0 0 8px;line-height:1.4"></div>
       </div><!-- /vOpts -->
       <!-- comandi spostati dentro la barra del video attivo (vedi placeVidControls) -->
@@ -3059,6 +3062,7 @@ function renderScout(){
   $('#scoutNoMatch').classList.toggle('hidden',has);
   $('#scoutLive').classList.toggle('hidden',!has);
   if(!has)return;
+  matchVideo();
   // names
   $('#usName').textContent=(S.currentTeam?.name||t('c.US')).toUpperCase().slice(0,12);
   $('#oppName').textContent=(S.currentMatch.opponent||t('c.OPP')).toUpperCase().slice(0,12);
@@ -4575,8 +4579,43 @@ async function commitPendingDelete(){
 
 // ----- video -----
 $('#loadVideoBtn').onclick=()=>$('#videoFile').click();
-$('#videoFile').onchange=e=>{
-  const f=e.target.files[0];if(!f)return;
+$('#videoFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)useVidFile(f);};
+// ogni partita ha il suo video: cambiando partita si toglie quello di prima, tornando indietro si rimette
+let vidRoot; // partita (l'originale, se è una copia video) a cui appartiene il video caricato
+const vidFiles=new Map(); // partita → file scelto (finché l'app resta aperta)
+function matchRoot(m){let r=m,n=0;while(r&&r.sourceMatch&&n++<20){const o=S.matches.find(x=>x.id===r.sourceMatch);if(!o)return r.sourceMatch;r=o;}return r?r.id:null;}
+function matchVideo(keepClips){
+  const m=S.currentMatch,root=matchRoot(m),first=vidRoot===undefined;
+  if(!m||root===vidRoot)return;
+  vidRoot=root;
+  const mem=vidMemGet(m.id)||vidMemGet(root)||{},yk=Object.values(m.vsync||{}).map(x=>x.key).find(k=>k.startsWith('yt:'));
+  $('#ytUrl').value=mem.yt||(yk?'https://youtu.be/'+yk.slice(3):'');
+  if(!first){
+    stopClipWatch();if(!keepClips){clip.ids=[];$('#clipBar').classList.add('hidden');}
+    if(skip.on)setSkip(false);
+    S.resumeAfter=false;S.markT=null;
+    unloadYt();unloadFile();
+  }
+  $('#videoPanel').classList.remove('vp-opts','vp-change');
+  const f=vidFiles.get(root),src=f?'file':$('#ytUrl').value?'yt':S.vsrc;
+  if(src!==S.vsrc)$(`#vsrcSeg [data-vsrc="${src}"]`).click();
+  if(f)useVidFile(f);
+  updVidPanel();
+}
+function unloadYt(){
+  ytPending=null;ytResumeAt=0;
+  if(ytPlayer){try{ytPlayer.destroy();}catch(_){}ytPlayer=null;}
+  $('#ytWrap').innerHTML='<div id="ytPlayer"></div>';$('#ytWrap').classList.add('hidden');$('#ytBar').classList.add('hidden');
+  $('#ytPlay').textContent='▶';
+}
+function unloadFile(){
+  const v=$('#vid');v.onloadedmetadata=null;v.pause();
+  if(v.src){URL.revokeObjectURL(v.src);v.removeAttribute('src');v.load();}
+  v.classList.add('hidden');$('#vidBar').classList.add('hidden');$('#loadVideoBtn').classList.remove('hidden');
+  $('#vPlay').textContent='▶';vidFileInfo=null;
+}
+function useVidFile(f){
+  vidRoot=matchRoot(S.currentMatch);vidFiles.set(vidRoot,f);$('#videoPanel').classList.remove('vp-change');
   vidFileInfo={key:'f:'+f.size,name:f.name}; // la dimensione riconosce il file anche se il telefono gli cambia nome
   const v=$('#vid');v.src=URL.createObjectURL(f);v.classList.remove('hidden');
   $('#vidBar').classList.remove('hidden');$('#loadVideoBtn').classList.add('hidden');
@@ -4595,7 +4634,8 @@ $('#videoFile').onchange=e=>{
 // pannello video: con il video caricato restano video + una riga di comandi; il resto si apre con ⚙
 function updVidPanel(){
   const vp=$('#videoPanel');if(!vp)return;
-  const loaded=S.vsrc==='yt'?!!(ytPlayer&&ytPlayer.getPlayerState):!!vEl().currentSrc;
+  const loaded=S.vsrc==='yt'?!!(ytPlayer&&ytPlayer.getPlayerState):!!vEl().getAttribute('src');
+  $('#chgVidBtn').classList.toggle('hidden',!loaded);
   vp.classList.toggle('vp-loaded',loaded);
   if(!loaded)vp.classList.remove('vp-opts');
   placeVidControls();
@@ -4617,14 +4657,14 @@ function vidMemTick(force){
   const mid=S.currentMatch&&S.currentMatch.id;if(!mid||S.mode!=='video')return;
   const now=Date.now();if(!force&&now-_vidSaveAt<5000)return;_vidSaveAt=now;
   if(S.vsrc==='yt'){if(ytPlayer&&ytPlayer.getCurrentTime)vidMemSet(mid,{ytT:ytPlayer.getCurrentTime()});}
-  else{const v=vEl();if(v&&v.currentSrc&&!isNaN(v.duration))vidMemSet(mid,{t:v.currentTime});}
+  else{const v=vEl();if(v&&v.getAttribute('src')&&!isNaN(v.duration))vidMemSet(mid,{t:v.currentTime});}
 }
 document.addEventListener('pause',e=>{if(e.target.id==='vid')vidMemTick(true);},true);
 // suggerimento nel pannello video: quale file ricaricare e da dove si riparte
 function renderVidResume(){
   const el=$('#vidResume');if(!el)return;
   const mid=S.currentMatch&&S.currentMatch.id,mem=vidMemGet(mid),v=vEl();
-  const loaded=!!(v&&v.currentSrc);
+  const loaded=!!(v&&v.getAttribute('src'));
   if(S.vsrc==='file'&&!loaded&&mem&&mem.name){el.textContent=t('vid.resume',{name:mem.name,t:fmtTime(mem.t||0)});el.classList.remove('hidden');}
   else el.classList.add('hidden');
   // YouTube: link già pronto
@@ -4686,11 +4726,12 @@ let ytResumeAt=0;
 function createYt(id){
   $('#ytWrap').classList.remove('hidden');
   const at=ytResumeAt>5?ytResumeAt-3:0;ytResumeAt=0;
-  if(ytPlayer&&ytPlayer.loadVideoById){ytPlayer.loadVideoById({videoId:id,startSeconds:at});if(at)toast(t('vid.resumed',{t:fmtTime(at)}));$('#videoPanel').classList.remove('vp-opts');updVidPanel();renderSync();return;}
+  if(ytPlayer&&ytPlayer.loadVideoById){ytPlayer.loadVideoById({videoId:id,startSeconds:at});if(at)toast(t('vid.resumed',{t:fmtTime(at)}));$('#videoPanel').classList.remove('vp-opts','vp-change');updVidPanel();renderSync();return;}
   ytPlayer=new YT.Player('ytPlayer',{
     videoId:id,
     playerVars:{playsinline:1,rel:0,modestbranding:1,...(at?{start:Math.floor(at)}:{})},
-    events:{onReady:()=>{$('#ytBar').classList.remove('hidden');startYtTimer();updVidPanel();renderSync();if(at)toast(t('vid.resumed',{t:fmtTime(at)}));}}
+    events:{onReady:()=>{if(!ytPlayer)return; // tolto mentre si caricava
+      $('#ytBar').classList.remove('hidden');startYtTimer();updVidPanel();renderSync();if(at)toast(t('vid.resumed',{t:fmtTime(at)}));}}
   });
 }
 // O13: il timer del tempo YouTube gira solo se il pannello video è visibile (vista Scout + modalità video + sorgente YT)
@@ -4716,6 +4757,7 @@ $('#ytLoad').onclick=()=>{
   // memoria per partita: stesso link → si riparte dall'ultima posizione
   const mid=S.currentMatch&&S.currentMatch.id,mem=vidMemGet(mid);
   ytResumeAt=mem&&mem.ytId===id?(mem.ytT||0):0;
+  vidRoot=matchRoot(S.currentMatch);
   vidMemSet(mid,{yt:$('#ytUrl').value.trim(),ytId:id,...(mem&&mem.ytId===id?{}:{ytT:0})});
   loadYtApi();
   if(ytApiReady)createYt(id);else ytPending=id;
@@ -4805,7 +4847,7 @@ function actionLabel(a){
   return `#${p?p.number:'?'} ${p?esc(p.name):''} · ${f?f.label:''} ${esc(a.outcome)}${stp?' ('+stp.lbl+')':''}`;
 }
 const videoReady={
-  file:()=>{const v=$('#vid');return !!(v&&v.currentSrc&&!isNaN(v.duration));},
+  file:()=>{const v=$('#vid');return !!(v&&v.getAttribute('src')&&!isNaN(v.duration));},
   yt:()=>!!(ytPlayer&&ytPlayer.seekTo&&ytPlayer.getDuration&&ytPlayer.getDuration()>0),
 };
 function vidNow(){return S.vsrc==='yt'?(ytPlayer&&ytPlayer.getCurrentTime?ytPlayer.getCurrentTime():0):vEl().currentTime;}
@@ -4830,7 +4872,7 @@ async function playAction(id){
   if(switched){
     const m=S.matches.find(x=>x.id===a.matchId);
     if(!m)return toast(t('vid.noMatch'));
-    S.currentMatch=m;await saveState();renderCtx();toast(t('match.activated')+': vs '+m.opponent);
+    S.currentMatch=m;await saveState();matchVideo(true);renderCtx();toast(t('match.activated')+': vs '+m.opponent);
   }
   if(switched||$('#v-scout').classList.contains('hidden'))show('scout');
   await renderLog(); // attende il log per poter evidenziare la riga
@@ -4915,9 +4957,12 @@ function openLinkedYt(id){
 }
 function vidDur(){return S.vsrc==='yt'?(ytPlayer&&ytPlayer.getDuration?ytPlayer.getDuration():0):vEl().duration;}
 function pickVideo(src){
-  if(src==='file'){if(S.vsrc!=='file')$('#vsrcSeg [data-vsrc="file"]').click();$('#videoFile').value='';$('#videoFile').click();}
-  else{if(S.vsrc!=='yt')$('#vsrcSeg [data-vsrc="yt"]').click();$('#videoPanel').classList.add('vp-opts');$('#videoPanel').classList.remove('vp-loaded');$('#ytUrl').focus();}
+  if(S.vsrc!==src)$(`#vsrcSeg [data-vsrc="${src}"]`).click();
+  if(src==='file')return $('#videoFile').click();
+  $('#videoPanel').classList.add('vp-change'); // mostra di nuovo il campo del link
+  $('#ytUrl').focus();$('#ytUrl').select();
 }
+$('#chgVidBtn').onclick=()=>pickVideo(S.vsrc);
 // azioni che si possono collegare: segnate dal vivo, mai agganciate da uno scout da video
 const syncable=a=>a.mode==='live'&&!isMeta(a)&&(a.videoTime==null||a.vtSync);
 async function syncActs(m){return (await matchActs(m)).filter(syncable).sort((a,b)=>a.ts-b.ts);}
@@ -4985,9 +5030,11 @@ async function renderSync(){
     <button class="btn pri full" id="vsHere">🔗 ${t('vs.here')}</button>
     ${ok.includes(syncSet)?`<p style="margin-top:14px">${t('vs.shift')}</p><div class="btns"><button class="chip" data-d="-1">◂ ${t('vs.before')} 1 s</button><button class="chip" data-d="1">${t('vs.after')} 1 s ▸</button></div>`:''}`
     :`<p><b>${t('vs.load')}</b></p>`}
+    ${ready&&!ok.length?`<div class="btns"><button class="chip" id="vsChange">📁 ${t('vs.change')}</button></div>`:''}
     ${ok.length?`<div class="btns"><button class="chip" id="vsBack">${t('c.close')}</button></div>`:''}`;
   if($('#vsBack'))$('#vsBack').onclick=()=>{syncAdj=false;renderSync();};
   if(!ready)return;
+  if($('#vsChange'))$('#vsChange').onclick=()=>pickVideo(S.vsrc);
   $('#vsSet').onchange=e=>{syncSet=+e.target.value;syncAct=null;renderSync();};
   $('#vsAct').onchange=e=>{syncAct=e.target.value;};
   $('#vsHere').onclick=async()=>{
@@ -6281,6 +6328,7 @@ if('serviceWorker' in navigator){
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
 <ul>
+<li><b>📁 Un video per ogni partita:</b> se passi a un'altra partita il video di prima si toglie da solo; se torni indietro ritrovi il suo. Con <b>📁 Cambia video</b> sostituisci un link o un file sbagliato.</li>
 <li><b>🔗 Video collegato allo scout dal vivo:</b> se la partita è già stata scoutata in palestra non devi rifarla dal video. Carica il video, indica <b>una sola azione</b> e l'app trova tutte le altre: poi rivedi i punti subiti, gli errori o le azioni di un giocatore con un tocco.</li>
 <li><b>⚠️ Avviso serie subita (LIVE):</b> quando gli avversari fanno <b>3 punti di fila</b> compare in alto un avviso rosso con la rotazione e il telefono vibra (su Android). Chi scouta avvisa l'allenatore; toccandolo si apre il riepilogo del set.</li>
 <li><b>📋 Riepilogo del set:</b> a fine set, e in ogni momento con <b>📋 Riepilogo set</b> sotto gli esiti, vedi rotazione in difficoltà, punti regalati e chi attacca meglio. Con <b>📤 Manda al mister</b> lo invii su WhatsApp.</li>
@@ -6288,7 +6336,6 @@ const GUIDE=[
 <li><b>🎨 Stat più leggibile:</b> filtri in due righe, sezioni che si aprono con un tocco (l'app ricorda quali), tabelle che stanno nello schermo. Il <b>colore</b> ora dice se il dato è buono: verde bene, rosso da migliorare, grigio se i palloni sono meno di 5.</li>
 <li><b>🗺️ Mappa a zone:</b> con molte azioni la mappa mostra le <b>percentuali per zona</b> invece di tutte le linee; con <b>Zone / Linee</b> scegli tu. Partita e giocatore sono gli stessi della scheda Numeri.</li>
 <li><b>🔧 Correzioni più affidabili:</b> togliendo l'<b>ultima azione</b> con <b>✕</b> punteggio, battuta e rotazione tornano giusti <b>subito</b>. Se annulli un <b>cambio</b>, il libero torna a sostituire il giocatore rientrato. Rivedendo un set già chiuso non si crea più un set in più. A <b>partita conclusa</b> il punteggio è bloccato: per cambiarlo tocca <b>Riapri partita</b> (oppure ↶ se il punto finale era sbagliato).</li>
-<li><b>🏷️ Tipo attacco e battuta in un pop-up:</b> dopo una battuta, o dopo un attacco che <b>chiude lo scambio</b> (punto, errore, murato), compare in alto, sotto il punteggio, un riquadro con <b>Attacco · Pallonetto · Primo tempo · Pipe</b> (o Float · Salto-float · Salto · Corsa). Un tocco e si chiude; se non ti serve sparisce da solo dopo 7 secondi (la barretta mostra il tempo) o con ✕. <b>Da oggi</b> con l'attacco difeso non compare più: lo scambio continua e i giocatori restano liberi da toccare.</li>
 <li><b>🖥️ Tablet e computer in orizzontale:</b> lo Scout usa tutta la larghezza su <b>due colonne</b>: a sinistra giocatori e fondamentale, a destra campo, esito e punto rapido. Tutto in una schermata, senza scorrere, con pulsanti più grandi.</li>
 </ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
@@ -6472,6 +6519,7 @@ const GUIDE=[
 <li><b>Offline</b> la licenza resta valida 14 giorni: poi basta collegarsi a internet un attimo.</li></ul>`},
 {id:'faq',ic:'❓',t:'Problemi frequenti',h:`
 <ul><li><b>Le clip del video collegato mostrano un altro momento</b>: la ripresa si è fermata durante la partita. In Scout → VIDEO tocca <b>🔧 Regola</b>, scegli quel set e indica di nuovo un'azione. Se la ripresa si è fermata a metà set, le azioni dopo l'interruzione di quel set non possono essere precise.</li>
+<li><b>Ho aperto il video sbagliato</b>: tocca <b>📁 Cambia video</b> (nel riquadro 🔗 o in <b>⚙</b> sotto al video), poi incolla l'altro link e tocca <b>Apri</b>, oppure scegli l'altro file. Le azioni non si toccano.</li>
 <li><b>Solo qualche clip è sbagliata, le altre vanno bene</b>: di solito quei punti sono stati segnati in ritardo, più di uno insieme. Con <b>⏪</b> torna un po' indietro nel video.</li>
 <li><b>In Stat non trovo più una tabella</b>: è chiusa. Tocca il titolo della sezione (es. <b>Per rotazione</b>) per aprirla: la volta dopo la ritrovi aperta.</li>
 <li><b>Non vedo il pulsante «📲 Installa»</b>: o l'app è già installata (aprila dall'icona), o sei nel browser interno di Instagram/TikTok/Facebook (apri il link in Chrome o Safari), o il browser non permette l'installazione (es. Firefox su Android: menu ⋮ → <b>Installa</b>). Su Chrome può comparire dopo qualche secondo dall'apertura.</li>
