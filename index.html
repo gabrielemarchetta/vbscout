@@ -4686,7 +4686,7 @@ let ytResumeAt=0;
 function createYt(id){
   $('#ytWrap').classList.remove('hidden');
   const at=ytResumeAt>5?ytResumeAt-3:0;ytResumeAt=0;
-  if(ytPlayer&&ytPlayer.loadVideoById){ytPlayer.loadVideoById({videoId:id,startSeconds:at});if(at)toast(t('vid.resumed',{t:fmtTime(at)}));return;}
+  if(ytPlayer&&ytPlayer.loadVideoById){ytPlayer.loadVideoById({videoId:id,startSeconds:at});if(at)toast(t('vid.resumed',{t:fmtTime(at)}));$('#videoPanel').classList.remove('vp-opts');updVidPanel();renderSync();return;}
   ytPlayer=new YT.Player('ytPlayer',{
     videoId:id,
     playerVars:{playsinline:1,rel:0,modestbranding:1,...(at?{start:Math.floor(at)}:{})},
@@ -4839,7 +4839,13 @@ async function playAction(id){
   const ref=a.vtSync&&S.currentMatch.vsync&&S.currentMatch.vsync[a.setNum];
   if(ref){
     const src=ref.key.startsWith('yt:')?'yt':'file';
-    if(S.vsrc!==src&&videoReady[src]())$(`#vsrcSeg [data-vsrc="${src}"]`).click();
+    if(S.vsrc!==src&&(src==='yt'||videoReady[src]()))$(`#vsrcSeg [data-vsrc="${src}"]`).click();
+    // YouTube: il link è già nel riferimento, il video giusto si apre da solo
+    if(src==='yt'&&(!videoReady.yt()||vidKey().key!==ref.key)){
+      stopClipWatch();
+      if(!await openLinkedYt(ref.key.slice(3)))return toast(t('vid.ytFail'));
+      if(S.vsrc!=='yt'||S.mode!=='video')return; // nel frattempo si è passati ad altro
+    }
     if(videoReady[S.vsrc]()&&vidKey().key!==ref.key){
       stopClipWatch();vidPause();
       if(await confirmSheet(t('vs.otherQ'),t('vs.otherMsg',{n:a.setNum,name:ref.name}),t('vs.pick'),false))pickVideo(src);
@@ -4897,6 +4903,15 @@ function vidKey(){
   if(S.vsrc==='yt'){let id='';try{id=ytPlayer.getVideoData().video_id||'';}catch(_){}
     if(!id)id=(vidMemGet(S.currentMatch&&S.currentMatch.id)||{}).ytId||'';return {key:'yt:'+id,name:'YouTube '+id};}
   return vidFileInfo||{key:'',name:''};
+}
+// apre il video YouTube indicato e aspetta che sia pronto (al massimo 15 s)
+function openLinkedYt(id){
+  if(!/^[\w-]{11}$/.test(id))return Promise.resolve(false);
+  $('#ytUrl').value='https://youtu.be/'+id;$('#ytLoad').click();ytResumeAt=0;
+  return new Promise(res=>{const t0=Date.now(),iv=setInterval(()=>{
+    const ok=videoReady.yt()&&vidKey().key==='yt:'+id;
+    if(ok||Date.now()-t0>15000){clearInterval(iv);res(ok);}
+  },200);});
 }
 function vidDur(){return S.vsrc==='yt'?(ytPlayer&&ytPlayer.getDuration?ytPlayer.getDuration():0):vEl().duration;}
 function pickVideo(src){
@@ -6339,7 +6354,8 @@ const GUIDE=[
 <li>In Scout tocca <b>▶ VIDEO</b> e carica il video della partita.</li>
 <li>Nel riquadro <b>🔗 Collega il video</b> scegli set e azione di riferimento (di solito la prima battuta; accanto c'è il punteggio). Porta il video a quel momento, metti in pausa e tocca <b>🔗 È questo momento</b>.</li>
 <li>Tocca <b>▶ Punti subiti</b>, <b>▶ Errori nostri</b> o <b>▶ Punti fatti</b>. In <b>Stat</b> e nelle mappe trovi anche le clip per giocatore.</li></ol>
-<ul><li><b>Ripresa senza interruzioni:</b> basta un riferimento per tutta la partita. Controlla comunque una clip dell'ultimo set.</li>
+<ul><li><b>Diretta su YouTube:</b> scegli <b>▶ YouTube</b> e incolla il link. Una volta collegata, la volta dopo tocchi una clip e il video si apre da solo (serve la rete).</li>
+<li><b>Ripresa senza interruzioni:</b> basta un riferimento per tutta la partita. Controlla comunque una clip dell'ultimo set.</li>
 <li><b>Ripresa fermata tra i set, o un video per set:</b> fai un riferimento per ogni set (<b>🔧 Regola</b>; <b>📁 Cambia video</b> per passare a un altro file).</li>
 <li><b>Le clip partono tardi o presto?</b> <b>🔧 Regola</b> → <b>Prima / Dopo 1 s</b>. Chi scouta dal vivo tocca qualche secondo dopo il colpo, quindi la clip parte 8 secondi prima.</li></ul>
 <p>Se invece vuoi traiettorie e ogni tocco, fai lo scout completo da video:</p>
