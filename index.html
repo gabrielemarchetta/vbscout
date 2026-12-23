@@ -361,6 +361,22 @@ body:not(.scout-split) #v-scout.video-on #vid,body:not(.scout-split) #v-scout.vi
 .logrow.lg .lg-main{flex:1;min-width:0;line-height:1.35}
 .logrow.lg .meta{display:flex;align-items:center;flex:none}
 
+/* video collegato allo scout dal vivo */
+#syncCard h3{margin:0 0 6px;font-size:17px}
+#syncCard p{margin:0 0 10px;font-size:13px;line-height:1.4;color:var(--mut)}
+#syncCard label{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:0 0 4px}
+#syncCard .inp{margin-bottom:10px}
+#syncCard .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#syncCard .btns .chip{min-height:44px;flex:1 1 0;padding:6px 4px;font-size:13px;line-height:1.15;justify-content:center;text-align:center}
+#v-scout #scoutColMain>#syncCard.card{order:-9;padding:12px}
+#syncCard .two{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px}
+#syncCard .two .inp{text-overflow:ellipsis;padding-right:28px}
+#clipBar{flex-wrap:wrap;gap:6px}
+#clipBar #clipInfo{order:-1;flex:1 0 100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#clipBar #clipInfo br{display:none}
+#clipBar #clipInfo span{margin-left:6px}
+#clipBar #clipExport{flex:1;min-height:44px}
+
 /* serie subita e riepilogo del set */
 #modeWrap{position:relative}
 .streak{position:absolute;inset:0 0 6px;z-index:5;display:flex;gap:6px;background:var(--bad);border-radius:12px;padding:0 4px 0 0;overflow:hidden}
@@ -749,6 +765,8 @@ video{width:100%;border-radius:14px;background:#000;display:block}
     </div><!-- /scol-video -->
 
     <div class="scol scol-main" id="scoutColMain">
+    <!-- partita scoutata dal vivo + video: collega le azioni al video con un solo punto di riferimento -->
+    <div class="card hidden" id="syncCard"></div>
     <!-- quick generic points -->
     <div class="card" id="quickPanel">
       <div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);font-weight:700;margin-bottom:10px" data-i18n="q.title">Punto rapido · aggiorna il punteggio</div>
@@ -1700,6 +1718,30 @@ const I18N={
 'ps.vidTitle':["Rivedi le azioni in video","Replay the actions on video","Aktionen im Video ansehen","Ver las acciones en vídeo","Revoir les actions en vidéo"],
 'ps.vidAria':["Rivedi {n} azioni in video","Replay {n} actions on video","{n} Aktionen im Video ansehen","Ver {n} acciones en vídeo","Revoir {n} actions en vidéo"],
 'ps.note':["Punti = ace + attacchi punto + muri punto · Err = errori (=) + murati (/) · Saldo = Punti − Err · per le percentuali tocca un fondamentale nel filtro","Points = aces + attack kills + kill blocks · Err = errors (=) + blocked (/) · Net = Points − Err · for percentages pick a skill in the filter","Punkte = Asse + Angriffspunkte + Blockpunkte · Feh = Fehler (=) + geblockt (/) · Saldo = Punkte − Feh · für Prozentwerte ein Element im Filter wählen","Puntos = aces + ataques punto + bloqueos punto · Err = errores (=) + bloqueados (/) · Saldo = Puntos − Err · para los porcentajes elige un fundamento en el filtro","Points = aces + attaques gagnantes + contres gagnants · Fte = fautes (=) + contrées (/) · Solde = Points − Fte · pour les pourcentages, choisis un geste dans le filtre"],
+// --- video collegato allo scout dal vivo ---
+'vs.title':["Collega il video allo scout dal vivo","Link the video to the live scouting","Video mit dem Live-Scouting verbinden","Vincula el vídeo al scouting en directo","Relier la vidéo au scouting en direct"],
+'vs.intro':["Non serve riscoutizzare: basta un'azione in comune.","No need to scout again: one matching action is enough.","Kein erneutes Scouten nötig: eine gemeinsame Aktion genügt.","No hace falta volver a hacer scouting: basta una acción en común.","Pas besoin de refaire le scouting : une action en commun suffit."],
+'vs.load':["Prima carica il video della partita qui sopra.","First load the match video above.","Lade zuerst oben das Video des Spiels.","Primero carga arriba el vídeo del partido.","Charge d'abord la vidéo du match ci-dessus."],
+'vs.act':["Azione di riferimento","Reference action","Referenzaktion","Acción de referencia","Action de référence"],
+'vs.how':["Porta il video al momento in cui succede questa azione, mettilo in pausa e tocca il pulsante.","Move the video to the moment this action happens, pause it and tap the button.","Geh im Video zu dem Moment dieser Aktion, pausiere und tippe auf den Knopf.","Lleva el vídeo al momento de esta acción, ponlo en pausa y toca el botón.","Place la vidéo au moment de cette action, mets en pause et touche le bouton."],
+'vs.here':["È questo momento","This is the moment","Das ist der Moment","Es este momento","C'est ce moment"],
+'vs.ok':["Azioni collegate: {n} · set {s}","Actions linked: {n} · set {s}","Aktionen verbunden: {n} · Satz {s}","Acciones vinculadas: {n} · set {s}","Actions reliées : {n} · set {s}"],
+'vs.none':["Nessuna azione cade dentro questo video: controlla set e azione scelti.","No action falls within this video: check the chosen set and action.","Keine Aktion liegt in diesem Video: prüfe Satz und Aktion.","Ninguna acción cae dentro de este vídeo: revisa el set y la acción.","Aucune action ne tombe dans cette vidéo : vérifie le set et l'action."],
+'vs.linked':["Video collegato","Video linked","Video verbunden","Vídeo vinculado","Vidéo reliée"],
+'vs.sets':["Set collegati: {s}.","Linked sets: {s}.","Verbundene Sätze: {s}.","Sets vinculados: {s}.","Sets reliés : {s}."],
+'vs.todo':["Da collegare: {s}.","Still to link: {s}.","Noch zu verbinden: {s}.","Por vincular: {s}.","À relier : {s}."],
+'vs.lost':["Punti subiti","Points lost","Gegenpunkte","Puntos perdidos","Points perdus"],
+'vs.err':["Errori nostri","Our errors","Eigene Fehler","Errores nuestros","Nos fautes"],
+'vs.won':["Punti fatti","Points won","Eigene Punkte","Puntos ganados","Points gagnés"],
+'vs.adj':["Regola","Adjust","Anpassen","Ajustar","Régler"],
+'vs.shift':["Se le clip partono tardi tocca «Prima», se partono presto tocca «Dopo».","If clips start late tap “Earlier”, if they start early tap “Later”.","Starten Clips zu spät: „Früher“, zu früh: „Später“.","Si los clips empiezan tarde toca «Antes», si empiezan pronto toca «Después».","Si les clips démarrent tard touche « Avant », trop tôt touche « Après »."],
+'vs.before':["Prima","Earlier","Früher","Antes","Avant"],
+'vs.after':["Dopo","Later","Später","Después","Après"],
+'vs.shifted':["Set {s}: clip spostate di {d} s","Set {s}: clips moved by {d} s","Satz {s}: Clips um {d} s verschoben","Set {s}: clips movidos {d} s","Set {s} : clips décalés de {d} s"],
+'vs.otherQ':["Serve un altro video","Another video is needed","Anderes Video nötig","Hace falta otro vídeo","Il faut une autre vidéo"],
+'vs.otherMsg':["Il set {n} è collegato al video «{name}». Caricalo per vedere questa clip.","Set {n} is linked to the video “{name}”. Load it to watch this clip.","Satz {n} ist mit dem Video „{name}“ verbunden. Lade es, um diesen Clip zu sehen.","El set {n} está vinculado al vídeo «{name}». Cárgalo para ver este clip.","Le set {n} est relié à la vidéo « {name} ». Charge-la pour voir ce clip."],
+'vs.pick':["Scegli video","Choose video","Video wählen","Elegir vídeo","Choisir la vidéo"],
+'vs.change':["Cambia video","Change video","Video wechseln","Cambiar vídeo","Changer de vidéo"],
 // --- serie subita e riepilogo del set ---
 'rc.btn':["Riepilogo set","Set summary","Satz-Übersicht","Resumen del set","Résumé du set"],
 'rc.streak':["{n} punti di fila per loro","{n} points in a row for them","{n} Punkte in Folge für sie","{n} puntos seguidos para ellos","{n} points de suite pour eux"],
@@ -3084,6 +3126,7 @@ function renderScout(){
   $$('#outcomeGrid .out').forEach(b=>b.onclick=()=>recordAction(b.dataset.o));
   renderSubType();renderAssist();
   if(S.mode==='video')renderVidResume();
+  renderSync();
   // court
   if(!courtCtx)initCourt();
   applyCourtOrient();renderSideBtn();
@@ -4534,6 +4577,7 @@ async function commitPendingDelete(){
 $('#loadVideoBtn').onclick=()=>$('#videoFile').click();
 $('#videoFile').onchange=e=>{
   const f=e.target.files[0];if(!f)return;
+  vidFileInfo={key:'f:'+f.size,name:f.name}; // la dimensione riconosce il file anche se il telefono gli cambia nome
   const v=$('#vid');v.src=URL.createObjectURL(f);v.classList.remove('hidden');
   $('#vidBar').classList.remove('hidden');$('#loadVideoBtn').classList.add('hidden');
   const mid=S.currentMatch&&S.currentMatch.id,prev=vidMemGet(mid);
@@ -4543,9 +4587,9 @@ $('#videoFile').onchange=e=>{
     const same=prev&&prev.name===f.name&&prev.size===f.size;
     vidMemSet(mid,{name:f.name,size:f.size,t:same?prev.t:0});
     let at=same?prev.t||0:0;
-    if(same&&mid){const last=Math.max(0,...(await getByIndex('actions','match',mid)).map(a=>+a.videoTime||0));if(last>at)at=last;}
+    if(same&&mid){const last=Math.max(0,...(await getByIndex('actions','match',mid)).map(a=>a.vtSync?0:+a.videoTime||0));if(last>at)at=last;} // le azioni collegate dopo non dicono dove eri arrivato
     if(at>5&&at<v.duration-2){v.currentTime=Math.max(0,at-3);toast(t('vid.resumed',{t:fmtTime(at-3)}));}
-    updVTime();renderVidResume();updVidPanel();
+    updVTime();renderVidResume();updVidPanel();renderSync();
   };
 };
 // pannello video: con il video caricato restano video + una riga di comandi; il resto si apre con ⚙
@@ -4642,11 +4686,11 @@ let ytResumeAt=0;
 function createYt(id){
   $('#ytWrap').classList.remove('hidden');
   const at=ytResumeAt>5?ytResumeAt-3:0;ytResumeAt=0;
-  if(ytPlayer&&ytPlayer.loadVideoById){ytPlayer.loadVideoById({videoId:id,startSeconds:at});if(at)toast(t('vid.resumed',{t:fmtTime(at)}));return;}
+  if(ytPlayer&&ytPlayer.loadVideoById){ytPlayer.loadVideoById({videoId:id,startSeconds:at});if(at)toast(t('vid.resumed',{t:fmtTime(at)}));$('#videoPanel').classList.remove('vp-opts');updVidPanel();renderSync();return;}
   ytPlayer=new YT.Player('ytPlayer',{
     videoId:id,
     playerVars:{playsinline:1,rel:0,modestbranding:1,...(at?{start:Math.floor(at)}:{})},
-    events:{onReady:()=>{$('#ytBar').classList.remove('hidden');startYtTimer();updVidPanel();if(at)toast(t('vid.resumed',{t:fmtTime(at)}));}}
+    events:{onReady:()=>{$('#ytBar').classList.remove('hidden');startYtTimer();updVidPanel();renderSync();if(at)toast(t('vid.resumed',{t:fmtTime(at)}));}}
   });
 }
 // O13: il timer del tempo YouTube gira solo se il pannello video è visibile (vista Scout + modalità video + sorgente YT)
@@ -4749,7 +4793,8 @@ $('#skipBtn').onclick=()=>setSkip(!skip.on);
 // =========================================================
 const CLIP_PRE=5, CLIP_POST=2;       // secondi prima/dopo il tag (il tag arriva a fine azione)
 const HIT_PRE=3, HIT_POST=3, HIT_MAX=12; // azioni con il tempo del colpo (vtHit): clip da 3 s prima a 3 s dopo
-const clipPre=a=>a&&a.vtHit?HIT_PRE:CLIP_PRE, clipPost=a=>a&&a.vtHit?HIT_POST:CLIP_POST;
+const SYNC_PRE=8, SYNC_POST=3; // azioni segnate dal vivo e collegate dopo (vtSync): il ritardo del tocco varia, clip più larga
+const clipPre=a=>a&&a.vtSync?SYNC_PRE:a&&a.vtHit?HIT_PRE:CLIP_PRE, clipPost=a=>a&&a.vtSync?SYNC_POST:a&&a.vtHit?HIT_POST:CLIP_POST;
 const ACT_CACHE=new Map();           // id → azione, alimentata da log/statistiche/mappa
 function cacheActions(list){for(const a of list)ACT_CACHE.set(a.id,a);}
 function vlinkHtml(a){return `<button class="vlink" data-seek="${a.id}" aria-label="${t('vid.seekAria',{t:fmtTime(a.videoTime)})}">▶ ${fmtTime(a.videoTime)}</button>`;}
@@ -4790,6 +4835,23 @@ async function playAction(id){
   if(switched||$('#v-scout').classList.contains('hidden'))show('scout');
   await renderLog(); // attende il log per poter evidenziare la riga
   if(S.mode!=='video')$('#modeSeg [data-mode="video"]').click();
+  // azione collegata a un file diverso da quello caricato (un video per set): si chiede quello giusto
+  const ref=a.vtSync&&S.currentMatch.vsync&&S.currentMatch.vsync[a.setNum];
+  if(ref){
+    const src=ref.key.startsWith('yt:')?'yt':'file';
+    if(S.vsrc!==src&&(src==='yt'||videoReady[src]()))$(`#vsrcSeg [data-vsrc="${src}"]`).click();
+    // YouTube: il link è già nel riferimento, il video giusto si apre da solo
+    if(src==='yt'&&(!videoReady.yt()||vidKey().key!==ref.key)){
+      stopClipWatch();
+      if(!await openLinkedYt(ref.key.slice(3)))return toast(t('vid.ytFail'));
+      if(S.vsrc!=='yt'||S.mode!=='video')return; // nel frattempo si è passati ad altro
+    }
+    if(videoReady[S.vsrc]()&&vidKey().key!==ref.key){
+      stopClipWatch();vidPause();
+      if(await confirmSheet(t('vs.otherQ'),t('vs.otherMsg',{n:a.setNum,name:ref.name}),t('vs.pick'),false))pickVideo(src);
+      return;
+    }
+  }
   // sorgente: quella attiva se pronta, altrimenti l'altra
   if(!videoReady[S.vsrc]()){
     const other=S.vsrc==='yt'?'file':'yt';
@@ -4832,6 +4894,126 @@ function startClips(ids){
   ids=ids.filter(id=>ACT_CACHE.get(id)?.videoTime>0);
   if(!ids.length)return toast(t('vid.noneVid'));
   clip.ids=ids;clip.i=0;playAction(ids[0]);
+}
+// ----- video collegato allo scout dal vivo -----
+// Ogni azione segnata dal vivo ha l'ora esatta (ts). Basta dire a che secondo del video cade UNA azione:
+// le altre si ricavano per differenza. m.vsync[set]={ts,t,key,name,from}: riferimento, video e set da cui deriva.
+let syncAdj=false,syncSet=null,syncAct=null,syncMid=null,vidFileInfo=null;
+function vidKey(){
+  if(S.vsrc==='yt'){let id='';try{id=ytPlayer.getVideoData().video_id||'';}catch(_){}
+    if(!id)id=(vidMemGet(S.currentMatch&&S.currentMatch.id)||{}).ytId||'';return {key:'yt:'+id,name:'YouTube '+id};}
+  return vidFileInfo||{key:'',name:''};
+}
+// apre il video YouTube indicato e aspetta che sia pronto (al massimo 15 s)
+function openLinkedYt(id){
+  if(!/^[\w-]{11}$/.test(id))return Promise.resolve(false);
+  $('#ytUrl').value='https://youtu.be/'+id;$('#ytLoad').click();ytResumeAt=0;
+  return new Promise(res=>{const t0=Date.now(),iv=setInterval(()=>{
+    const ok=videoReady.yt()&&vidKey().key==='yt:'+id;
+    if(ok||Date.now()-t0>15000){clearInterval(iv);res(ok);}
+  },200);});
+}
+function vidDur(){return S.vsrc==='yt'?(ytPlayer&&ytPlayer.getDuration?ytPlayer.getDuration():0):vEl().duration;}
+function pickVideo(src){
+  if(src==='file'){if(S.vsrc!=='file')$('#vsrcSeg [data-vsrc="file"]').click();$('#videoFile').value='';$('#videoFile').click();}
+  else{if(S.vsrc!=='yt')$('#vsrcSeg [data-vsrc="yt"]').click();$('#videoPanel').classList.add('vp-opts');$('#videoPanel').classList.remove('vp-loaded');$('#ytUrl').focus();}
+}
+// azioni che si possono collegare: segnate dal vivo, mai agganciate da uno scout da video
+const syncable=a=>a.mode==='live'&&!isMeta(a)&&(a.videoTime==null||a.vtSync);
+async function syncActs(m){return (await matchActs(m)).filter(syncable).sort((a,b)=>a.ts-b.ts);}
+// ricalcola il secondo del video di ogni azione a partire dai riferimenti dei set
+async function applySync(m,durs={}){
+  const list=await syncActs(m),upd=[];
+  for(const a of list){
+    const r=m.vsync&&m.vsync[a.setNum];let v=null;
+    if(r){v=+((a.ts-r.ts)/1000+r.t).toFixed(1);const d=durs[r.key];if(v<=0||(d&&v>d))v=null;}
+    if(v!==(a.videoTime??null)||(v!=null)!==!!a.vtSync){a.videoTime=v;a.vtSync=v!=null||undefined;upd.push(put('actions',a));}
+  }
+  await Promise.all(upd);await put('matches',m);cacheActions(list);
+  return list.filter(a=>a.videoTime!=null);
+}
+async function linkSync(m,act,at){
+  const list=await syncActs(m),{key,name}=vidKey(),dur=vidDur()||0,n=act.setNum,vs=m.vsync=m.vsync||{};
+  for(const k in vs)if(vs[k].from===n)delete vs[k]; // si riparte da questo riferimento
+  const ref={ts:act.ts,t:at,key,name,from:n};vs[n]=ref;
+  // ripresa continua? si estende agli altri set solo se ci stanno TUTTI: se la ripresa si è fermata
+  // il video è più corto della partita e gli ultimi set cadrebbero oltre la fine
+  const time=a=>(a.ts-act.ts)/1000+at,free=x=>!vs[x]||vs[x].from!==x;
+  const sets=[...new Set(list.map(a=>a.setNum))].filter(free);
+  const later=sets.filter(x=>x>n),before=sets.filter(x=>x<n&&!vs[x]);
+  const fits=x=>list.filter(a=>a.setNum===x).every(a=>time(a)>0&&time(a)<=dur);
+  if(later.every(fits))later.forEach(x=>{vs[x]={...ref};});
+  if(before.every(fits))before.forEach(x=>{vs[x]={...ref};});
+  const done=(await applySync(m,{[key]:dur})).filter(a=>vs[a.setNum].from===n);
+  if(!done.length){delete vs[n];await applySync(m);}
+  return done;
+}
+// clip di un solo tipo di punto, in ordine di gioco (un'azione per scambio)
+async function syncClips(kind){
+  const all=(await matchActs(S.currentMatch)).sort((a,b)=>a.ts-b.ts);cacheActions(all);
+  const own=a=>a.generic?a.side==='us':true; // punto subito per errore nostro (o murata), non per merito loro
+  startClips(all.filter(a=>!isCorr(a)&&(kind==='won'?actionPoint(a)==='us':actionPoint(a)==='opp'&&(kind==='lost'||own(a)))).map(a=>a.id));
+}
+let _syncRun=0;
+async function renderSync(){
+  const el=$('#syncCard'),m=S.currentMatch,run=++_syncRun;
+  if(S.mode!=='video'||!m){el.classList.add('hidden');return;}
+  const list=await syncActs(m);if(run!==_syncRun)return;
+  if(list.length<5){el.classList.add('hidden');return;}
+  if(syncMid!==m.id){syncMid=m.id;syncAdj=false;syncSet=syncAct=null;}
+  el.classList.remove('hidden');
+  const vs=m.vsync||{},sets=[...new Set(list.map(a=>a.setNum))].sort((a,b)=>a-b);
+  const ok=sets.filter(x=>vs[x]&&list.some(a=>a.setNum===x&&a.vtSync)),todo=sets.filter(x=>!ok.includes(x)),ready=videoReady[S.vsrc]();
+  if(ok.length&&!syncAdj){
+    el.innerHTML=`<h3>🔗 ${t('vs.linked')}</h3><p>${t('vs.sets',{s:ok.join(', ')})}${todo.length?' <b>'+t('vs.todo',{s:todo.join(', ')})+'</b>':''}</p>
+      <div class="btns"><button class="chip" data-k="lost">▶ ${t('vs.lost')}</button><button class="chip" data-k="err">▶ ${t('vs.err')}</button><button class="chip" data-k="won">▶ ${t('vs.won')}</button></div>
+      <div class="btns"><button class="chip" id="vsAdj">🔧 ${t('vs.adj')}</button>${ready?`<button class="chip" id="vsChange">📁 ${t('vs.change')}</button>`:''}</div>`;
+    el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>syncClips(b.dataset.k));
+    $('#vsAdj').onclick=()=>{syncAdj=true;syncSet=syncAct=null;renderSync();};
+    if(ready)$('#vsChange').onclick=()=>pickVideo(S.vsrc);
+    return;
+  }
+  if(!sets.includes(syncSet))syncSet=todo[0]||sets[0];
+  const acts=list.filter(a=>a.setNum===syncSet);
+  if(!acts.some(a=>a.id===syncAct))syncAct=acts[0].id;
+  const tl=scoreAfter(m,syncSet,await matchActs(m));if(run!==_syncRun)return;
+  const r=vs[syncSet];
+  el.innerHTML=`<h3>🔗 ${t('vs.title')}</h3>${ready?'':`<p>${t('vs.intro')}</p>`}
+    ${ready?`<div class="two"><div><label for="vsSet">Set</label><select class="inp" id="vsSet">${sets.map(x=>`<option value="${x}"${x===syncSet?' selected':''}>${t('set.n',{n:x})}${ok.includes(x)?' ✓':''}</option>`).join('')}</select></div>
+    <div><label for="vsAct">${t('vs.act')}</label><select class="inp" id="vsAct">${acts.map(a=>`<option value="${a.id}"${a.id===syncAct?' selected':''}>${tl.get(a.id)||''} · ${actionLabel(a)}</option>`).join('')}</select></div></div>
+    <p>${t('vs.how')}</p>
+    <button class="btn pri full" id="vsHere">🔗 ${t('vs.here')}</button>
+    ${ok.includes(syncSet)?`<p style="margin-top:14px">${t('vs.shift')}</p><div class="btns"><button class="chip" data-d="-1">◂ ${t('vs.before')} 1 s</button><button class="chip" data-d="1">${t('vs.after')} 1 s ▸</button></div>`:''}`
+    :`<p><b>${t('vs.load')}</b></p>`}
+    ${ok.length?`<div class="btns"><button class="chip" id="vsBack">${t('c.close')}</button></div>`:''}`;
+  if($('#vsBack'))$('#vsBack').onclick=()=>{syncAdj=false;renderSync();};
+  if(!ready)return;
+  $('#vsSet').onchange=e=>{syncSet=+e.target.value;syncAct=null;renderSync();};
+  $('#vsAct').onchange=e=>{syncAct=e.target.value;};
+  $('#vsHere').onclick=async()=>{
+    const at=vidNow();vidPause();stopClipWatch();
+    const done=await linkSync(m,acts.find(a=>a.id===syncAct),at);
+    if(!done.length){toast(t('vs.none'));return renderSync();}
+    syncAdj=false;syncSet=syncAct=null;
+    toast(t('vs.ok',{n:done.length,s:[...new Set(done.map(a=>a.setNum))].sort().join(', ')}));
+    await renderLog();renderSync();
+  };
+  el.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{
+    const d=+b.dataset.d,g=Object.keys(vs).filter(k=>vs[k].from===r.from);
+    g.forEach(k=>{vs[k].t+=d;});
+    await applySync(m,vidKey().key===r.key?{[r.key]:vidDur()}:{});
+    toast(t('vs.shifted',{s:g.join(', '),d:(d>0?'+':'−')+1}));renderLog();
+  });
+}
+// punteggio dopo ogni azione del set: aiuta a riconoscere l'azione nel video
+function scoreAfter(m,setNum,all){
+  const r=new Map();let u=0,o=0;
+  for(const a of all.filter(a=>a.setNum===setNum).sort((x,y)=>x.ts-y.ts)){
+    if(a.generic&&a.gtype==='correction'){if(a.side==='us')u+=a.delta||0;else o+=a.delta||0;continue;}
+    const w=isCorr(a)?null:actionPoint(a);if(w==='us')u++;else if(w==='opp')o++;
+    r.set(a.id,u+'-'+o);
+  }
+  return r;
 }
 $('#clipPrev').onclick=()=>clipGo(clip.i-1);
 $('#clipNext').onclick=()=>clipGo(clip.i+1);
@@ -5942,6 +6124,12 @@ async function shareStoryCard(matchId){
 // Azione da backup esterno: i campi a valori fissi devono essere validi, altrimenti vengono azzerati
 // (oppure l'azione viene scartata). Così un file modificato non può inserire HTML/script nell'app.
 const ZONE_RE=/^(NOI|AVV) Z[1-6]$/;
+// riferimenti video ↔ scout dal vivo: solo numeri e testi brevi
+function cleanVsync(v){
+  const r={};if(v&&typeof v==='object')for(const k in v){const x=v[k];
+    if(/^\d+$/.test(k)&&x&&isFinite(x.ts)&&isFinite(x.t))r[k]={ts:+x.ts,t:+x.t,key:String(x.key||''),name:String(x.name||'').slice(0,120),from:+x.from||+k};}
+  return r;
+}
 function cleanImportedAction(a){
   if(!a||typeof a!=='object'||!a.id||!a.matchId)return null;
   const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
@@ -5957,7 +6145,7 @@ function cleanImportedAction(a){
   for(const k of ['fromZone','toZone'])if(a[k]!=null&&!ZONE_RE.test(a[k]))a[k]=null;
   if(a.setCall!=null&&!SET_CALLS.includes(a.setCall))a.setCall=null;
   for(const fk in SUBTYPES){const st=SUBTYPES[fk];if(a[st.field]!=null&&!st.list.some(x=>x.k===a[st.field]))a[st.field]=null;}
-  a.vtHit=a.vtHit===true||undefined;
+  a.vtHit=a.vtHit===true||undefined;a.vtSync=a.vtSync===true||undefined;
   return a;
 }
 $('#importBtn').onclick=()=>$('#importFile').click();
@@ -5988,6 +6176,7 @@ async function importBackupText(text){
       for(const p of d.players||[]){if(!p||!p.id)continue;p.number=parseInt(p.number)||0;await put('players',p);} // numero sempre numerico (niente HTML da file esterni)
       for(const m of d.matches||[]){if(!m||!m.id)continue;if(m.format)m.format=matchFormat(m);m.finished=!!m.finished;
         if(m.roles){const r={};if(typeof m.roles==='object')for(const k in m.roles)if(ROLE_KEYS.includes(m.roles[k]))r[k]=m.roles[k];m.roles=r;} // solo ruoli validi
+        if(m.vsync!=null)m.vsync=cleanVsync(m.vsync);
         await put('matches',m);}
       for(const a of d.actions||[]){const c=cleanImportedAction(a);if(c)await put('actions',c);}
       newIds.forEach(countMatch);await saveLic(); // contate subito, così cancellarle non libera posto
@@ -6092,6 +6281,7 @@ if('serviceWorker' in navigator){
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
 <ul>
+<li><b>🔗 Video collegato allo scout dal vivo:</b> se la partita è già stata scoutata in palestra non devi rifarla dal video. Carica il video, indica <b>una sola azione</b> e l'app trova tutte le altre: poi rivedi i punti subiti, gli errori o le azioni di un giocatore con un tocco.</li>
 <li><b>⚠️ Avviso serie subita (LIVE):</b> quando gli avversari fanno <b>3 punti di fila</b> compare in alto un avviso rosso con la rotazione e il telefono vibra (su Android). Chi scouta avvisa l'allenatore; toccandolo si apre il riepilogo del set.</li>
 <li><b>📋 Riepilogo del set:</b> a fine set, e in ogni momento con <b>📋 Riepilogo set</b> sotto gli esiti, vedi rotazione in difficoltà, punti regalati e chi attacca meglio. Con <b>📤 Manda al mister</b> lo invii su WhatsApp.</li>
 <li><b>📈 La partita in breve:</b> in cima a <b>Stat</b> trovi tre frasi di sintesi, l'<b>andamento del punteggio</b> di ogni set con la <b>serie subita più lunga</b> e le <b>rotazioni disegnate sul campo</b>. Tocca il grafico per vedere punteggio e rotazione in quel momento.</li>
@@ -6100,8 +6290,6 @@ const GUIDE=[
 <li><b>🔧 Correzioni più affidabili:</b> togliendo l'<b>ultima azione</b> con <b>✕</b> punteggio, battuta e rotazione tornano giusti <b>subito</b>. Se annulli un <b>cambio</b>, il libero torna a sostituire il giocatore rientrato. Rivedendo un set già chiuso non si crea più un set in più. A <b>partita conclusa</b> il punteggio è bloccato: per cambiarlo tocca <b>Riapri partita</b> (oppure ↶ se il punto finale era sbagliato).</li>
 <li><b>🏷️ Tipo attacco e battuta in un pop-up:</b> dopo una battuta, o dopo un attacco che <b>chiude lo scambio</b> (punto, errore, murato), compare in alto, sotto il punteggio, un riquadro con <b>Attacco · Pallonetto · Primo tempo · Pipe</b> (o Float · Salto-float · Salto · Corsa). Un tocco e si chiude; se non ti serve sparisce da solo dopo 7 secondi (la barretta mostra il tempo) o con ✕. <b>Da oggi</b> con l'attacco difeso non compare più: lo scambio continua e i giocatori restano liberi da toccare.</li>
 <li><b>🖥️ Tablet e computer in orizzontale:</b> lo Scout usa tutta la larghezza su <b>due colonne</b>: a sinistra giocatori e fondamentale, a destra campo, esito e punto rapido. Tutto in una schermata, senza scorrere, con pulsanti più grandi.</li>
-<li><b>✏️ Correggi l'ultima azione:</b> se hai sbagliato giocatore, fondamentale o esito non serve più cancellare e rifare: tocca <b>✏️</b> accanto all'ultima azione, cambia quello che serve e salva. Se cambia chi ha fatto il punto, punteggio, battuta e rotazione si sistemano da soli.</li>
-<li><b>🎞️ Video più preciso:</b> nelle opzioni ⚙ del video ci sono <b>◂ 1 fotogramma ▸</b> e <b>−1 s / +1 s</b>, e la velocità arriva a <b>0,25×</b>. Il minuto dell'azione ora è quello del <b>primo tocco</b> (quando scegli il giocatore), non dell'esito: le clip partono 3 secondi prima e sono centrate sul colpo.</li>
 </ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
 <p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati di squadre, giocatori e partite restano solo sul tuo telefono: non vengono mai caricati su un server.</p>
@@ -6160,6 +6348,17 @@ const GUIDE=[
 <div class="tip">Nel LIVE l'attacco ha quattro esiti: <b>punto</b>, <b>difeso</b> (palla rimasta in gioco), <b>murato</b> ed <b>errore</b>; ✓ Standard = difeso. Se segni anche i difesi, in Stat compaiono <b>Kill%</b> ed <b>Efficienza</b> dell'attacco; se segni solo gli attacchi che chiudono lo scambio vedi il Saldo (punti − errori − murati). Positivo e tocco muro si segnano nello scout da video.</div>`},
 {id:'video',ic:'🎬',t:'Scout da video',h:`
 <p>Lo scout da video è il modo più completo di usare VBScout: rivedi la partita con calma, registri <b>ogni tocco</b> con le <b>traiettorie</b>, e ogni azione resta <b>agganciata al momento del video</b>, così poi la rivedi con un tocco.</p>
+<h4>Partita già scoutata dal vivo: collega solo il video</h4>
+<p>È la strada più veloce: non rifai lo scout, usi quello fatto in palestra (anche da un'altra persona).</p>
+<ol><li>Apri la partita. Se l'ha scoutata un altro telefono, fattela mandare con <b>Invia partita</b> e importala.</li>
+<li>In Scout tocca <b>▶ VIDEO</b> e carica il video della partita.</li>
+<li>Nel riquadro <b>🔗 Collega il video</b> scegli set e azione di riferimento (di solito la prima battuta; accanto c'è il punteggio). Porta il video a quel momento, metti in pausa e tocca <b>🔗 È questo momento</b>.</li>
+<li>Tocca <b>▶ Punti subiti</b>, <b>▶ Errori nostri</b> o <b>▶ Punti fatti</b>. In <b>Stat</b> e nelle mappe trovi anche le clip per giocatore.</li></ol>
+<ul><li><b>Diretta su YouTube:</b> scegli <b>▶ YouTube</b> e incolla il link. Una volta collegata, la volta dopo tocchi una clip e il video si apre da solo (serve la rete).</li>
+<li><b>Ripresa senza interruzioni:</b> basta un riferimento per tutta la partita. Controlla comunque una clip dell'ultimo set.</li>
+<li><b>Ripresa fermata tra i set, o un video per set:</b> fai un riferimento per ogni set (<b>🔧 Regola</b>; <b>📁 Cambia video</b> per passare a un altro file).</li>
+<li><b>Le clip partono tardi o presto?</b> <b>🔧 Regola</b> → <b>Prima / Dopo 1 s</b>. Chi scouta dal vivo tocca qualche secondo dopo il colpo, quindi la clip parte 8 secondi prima.</li></ul>
+<p>Se invece vuoi traiettorie e ogni tocco, fai lo scout completo da video:</p>
 <h4>1 · Prepara la partita</h4>
 <ul><li><b>Partita già scoutata dal vivo?</b> Apri la partita (Partita → tocca la partita → Modifica) e scegli <b>📹 Duplica per scout da video</b>. Nasce una copia "(video)" con le stesse formazioni, vuota, pronta da scoutare.</li>
 <li><b>Partita non scoutata?</b> Crea la partita normalmente e scoutala direttamente in modalità VIDEO.</li></ul>
@@ -6271,7 +6470,8 @@ const GUIDE=[
 <li>La licenza vale su <b>un dispositivo</b>. Per spostarla: account → <b>Usa la licenza su questo dispositivo</b> (al massimo una volta ogni 7 giorni). Squadre e partite si spostano con Backup e Ripristina.</li>
 <li><b>Offline</b> la licenza resta valida 14 giorni: poi basta collegarsi a internet un attimo.</li></ul>`},
 {id:'faq',ic:'❓',t:'Problemi frequenti',h:`
-<ul><li><b>In Stat non trovo più una tabella</b>: è chiusa. Tocca il titolo della sezione (es. <b>Per rotazione</b>) per aprirla: la volta dopo la ritrovi aperta.</li>
+<ul><li><b>Le clip del video collegato mostrano un altro momento</b>: la ripresa si è fermata durante la partita. In Scout → VIDEO tocca <b>🔧 Regola</b>, scegli quel set e indica di nuovo un'azione. Se la ripresa si è fermata a metà set, le azioni dopo l'interruzione di quel set non possono essere precise.</li>
+<li><b>In Stat non trovo più una tabella</b>: è chiusa. Tocca il titolo della sezione (es. <b>Per rotazione</b>) per aprirla: la volta dopo la ritrovi aperta.</li>
 <li><b>Non vedo il pulsante «📲 Installa»</b>: o l'app è già installata (aprila dall'icona), o sei nel browser interno di Instagram/TikTok/Facebook (apri il link in Chrome o Safari), o il browser non permette l'installazione (es. Firefox su Android: menu ⋮ → <b>Installa</b>). Su Chrome può comparire dopo qualche secondo dall'apertura.</li>
 <li><b>Tocco «Condividi» e non succede niente / compare il riquadro giallo</b>: il telefono non ha permesso la condivisione diretta. Il file è già nei <b>Download</b>: in WhatsApp tocca 📎 → <b>Documento</b> e sceglilo. Sull'altro dispositivo aprilo con «📥 Apri una partita ricevuta» (va bene sia .json sia .txt).</li>
 <li><b>Ho cambiato il ruolo in Rosa ma una partita già giocata mostra ancora quello vecchio</b>: è voluto, così le statistiche passate non cambiano. Se in quella partita il ruolo era sbagliato, aprila, vai in Formazione (⋯ → Formazione) e cambialo in <b>👕 Ruoli in questa partita</b>.</li>
