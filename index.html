@@ -1765,10 +1765,16 @@ const I18N={
 'oz.map':["Traiettorie: scuro = punto, bianco = difeso (noi a sinistra)","Trajectories: dark = point, white = dug (us on the left)","Flugbahnen: dunkel = Punkt, weiß = abgewehrt (wir links)","Trayectorias: oscuro = punto, blanco = defendido (nosotros a la izquierda)","Trajectoires : foncé = point, blanc = défendu (nous à gauche)"],
 'oz.recT':["Ci fanno punto soprattutto da: {z}","They score mostly from: {z}","Sie punkten vor allem von: {z}","Nos hacen punto sobre todo desde: {z}","Ils marquent surtout depuis : {z}"],
 'oz.recD':["{n} punti su {t} con la zona indicata.","{n} of {t} points with the zone set.","{n} von {t} Punkten mit Zonenangabe.","{n} de {t} puntos con zona indicada.","{n} points sur {t} avec zone indiquée."],
+'blk.title':["Muro su quale attacco","Block on which attack","Block gegen welchen Angriff","Bloqueo a qué ataque","Contre sur quelle attaque"],
+'blk.stat':["I nostri muri: su quale attacco","Our blocks: on which attack","Unsere Blocks: gegen welchen Angriff","Nuestros bloqueos: a qué ataque","Nos contres : sur quelle attaque"],
+'blk.cover':["Attacco indicato in {k} muri su {n}.","Attack set for {k} of {n} blocks.","Angriff bei {k} von {n} Blocks angegeben.","Ataque indicado en {k} de {n} bloqueos.","Attaque indiquée pour {k} contres sur {n}."],
+'blk.touch':["Tocchi","Touches","Berührt","Toques","Touches"],
+'blk.err':["Errori","Errors","Fehler","Errores","Fautes"],
 'fl.btn':["Completa dal video","Complete from video","Aus Video ergänzen","Completar desde vídeo","Compléter depuis la vidéo"],
 'fl.prog':["scambio {i} di {n} · fatti {k}","rally {i} of {n} · done {k}","Ballwechsel {i} von {n} · fertig {k}","jugada {i} de {n} · hechas {k}","échange {i} sur {n} · faits {k}"],
 'fl.flip':["Inverti i lati del campo","Swap court sides","Seiten tauschen","Invertir los lados","Inverser les côtés"],
 'fl.from':["{x}: tocca da dove attacca","{x}: tap where the attack starts","{x}: tippe, wo der Angriff beginnt","{x}: toca desde dónde ataca","{x} : touche le départ de l'attaque"],
+'fl.blk':["{x}: tocca da dove hanno attaccato loro","{x}: tap where they attacked from","{x}: tippe, von wo sie angegriffen haben","{x}: toca desde dónde atacaron ellos","{x} : touche d'où ils ont attaqué"],
 'fl.to':["Ora tocca dove finisce la palla","Now tap where the ball ends","Jetzt tippen, wo der Ball landet","Ahora toca dónde acaba el balón","Touche maintenant où finit la balle"],
 'fl.ok':["Scambio completo: vai avanti","Rally complete: go on","Ballwechsel fertig: weiter","Jugada completa: sigue","Échange complet : continue"],
 'fl.none':["Nessun attacco segnato: aggiungilo o vai avanti","No attack recorded: add one or go on","Kein Angriff erfasst: ergänzen oder weiter","Ningún ataque anotado: añádelo o sigue","Aucune attaque notée : ajoute-la ou continue"],
@@ -2667,13 +2673,14 @@ async function buildSample(seed=28){ // seme fisso: stessa partita (3-1) su ogni
   const ourPos=z=>({x:(M+((colOf[z]+.5)/3)*(W-2*M))/W+(R()-.5)*.12,y:[2,3,4].includes(z)?jit(.6,.06):jit(.84,.12)});
   const oppPt=()=>({x:.1+R()*.8,y:.08+R()*.36});
   const clamp=p=>({x:Math.min(.95,Math.max(.05,p.x)),y:Math.min(.98,Math.max(.02,p.y))});
+  const oppZ=()=>['4','2','4','3','4','2','B'][acts.length%7]; // zona dell'attacco avversario (non usa R: la partita di prova resta identica)
   const rec=(fund,pid,outcome,from,to,extra)=>{
     const s=m.sets[m.curSet],oc=FUNDAMENTALS[fund].outcomes.find(x=>x.k===outcome);
     from=from&&clamp(from);to=to&&clamp(to);
     const a={id:uid(),matchId:m.id,teamId:team.id,playerId:pid,fund,outcome,
       from:from||null,to:to||null,fromZone:from?zoneOf(from):null,toZone:to?zoneOf(to):null,setCall:null,
       serveType:null,attackType:null,...(extra||{}),
-      rotation:curSetterZone(),phase:phaseNow(),playerZone:playerZoneNow(pid),formationSnapshot:formationSnapshot(),
+      rotation:curSetterZone(),phase:phaseNow(),...(fund==='muro'&&oc.pt?{oz:oppZ()}:{}),playerZone:playerZoneNow(pid),formationSnapshot:formationSnapshot(),
       setNum:m.curSet+1,mode:'live',videoTime:null,ts:ts+=6000+Math.floor(R()*9000)};
     acts.push(a);
     if(oc&&oc.pt){if(oc.pt==='us')s.us++;else s.them++;applyServeAfterPoint(a,oc.pt);return true;}
@@ -2681,7 +2688,7 @@ async function buildSample(seed=28){ // seme fisso: stessa partita (3-1) su ogni
   };
   const gen=(side,gtype,gsub)=>{
     const s=m.sets[m.curSet],usPt=(side==='us'&&gtype==='point')||(side==='opp'&&gtype==='error');
-    const a={id:uid(),matchId:m.id,teamId:team.id,generic:true,side,gtype,gsub:gsub||null,setNum:m.curSet+1,
+    const a={id:uid(),matchId:m.id,teamId:team.id,generic:true,side,gtype,gsub:gsub||null,...(side==='opp'&&gsub==='attacco'?{oz:oppZ()}:{}),setNum:m.curSet+1,
       rotation:curSetterZone(),phase:phaseNow(),mode:'live',videoTime:null,ts:ts+=6000+Math.floor(R()*9000)};
     acts.push(a);if(usPt)s.us++;else s.them++;applyServeAfterPoint(a,usPt?'us':'opp');
   };
@@ -3337,7 +3344,7 @@ function subPopTop(){
 }
 function renderSubType(){
   const card=$('#subTypeCard'),sp=S.subPending;
-  const st=sp&&S.currentMatch&&sp.a.matchId===S.currentMatch.id&&!$('#v-scout').classList.contains('hidden')?(sp.a.generic?{title:t('oz.title'),field:'oz',list:OZ.map(z=>({k:z,lbl:z==='B'?t('oz.back'):t('oz.sub'+z),ico:z==='B'?'↩':z}))}:SUBTYPES[sp.a.fund]):null;
+  const st=sp&&S.currentMatch&&sp.a.matchId===S.currentMatch.id&&!$('#v-scout').classList.contains('hidden')?(sp.a.generic||sp.a.fund==='muro'?{title:t(sp.a.generic?'oz.title':'blk.title'),field:'oz',list:OZ.map(z=>({k:z,lbl:z==='B'?t('oz.back'):t('oz.sub'+z),ico:z==='B'?'↩':z}))}:SUBTYPES[sp.a.fund]):null;
   if(!st){clearTimeout(subTimer);subTimer=null;card.classList.add('hidden');return;}
   const p=S.players.find(x=>x.id===sp.a.playerId),cur=sp.a[st.field]||null;
   const o=sp.a.generic?null:FUNDAMENTALS[sp.a.fund].outcomes.find(x=>x.k===sp.a.outcome);
@@ -3631,6 +3638,7 @@ function actionScoreDelta(a){
 // zona da cui attacca l'avversario: 4, 3, 2 (prima linea, dal loro punto di vista) o B = seconda linea
 const OZ=['4','3','2','B'];
 const ozLabel=z=>z==='B'?t('oz.back'):t('oz.post',{z});
+const ozCsv=z=>z==='B'?'AVV':'AVV Z'+z; // nel CSV: zona da cui è partito l'attacco avversario
 function ozOf(p){const z=String(zoneOf(p)||'').slice(-1);return ['4','3','2'].includes(z)?z:'B';}
 const GENERIC_LABELS={'us|point':'q.usPoint','opp|error':'q.oppError','us|error':'q.usError','opp|point':'gen.oppPoint'}; // chiavi di traduzione
 function genericLabel(a){
@@ -4481,7 +4489,8 @@ async function recordActionInner(outcomeKey){
   if(oc&&oc.pt){await put('matches',m);renderScore();if(so&&!S.fast)renderScout();}
   // battuta/attacco: propone il sottotipo opzionale per questa azione (resta null se non scelto)
   // l'attacco solo se chiude lo scambio (punto, errore, murato): a scambio in corso il pop-up coprirebbe i giocatori
-  S.subPending=SUBTYPES[a.fund]&&(a.fund!=='attacco'||(oc&&oc.pt))?{a}:null;
+  // il muro (su quale attacco?) segue la stessa regola: solo punto o errore; i tocchi si completano dal video
+  S.subPending=(a.fund==='muro'?oc&&oc.pt:SUBTYPES[a.fund]&&(a.fund!=='attacco'||(oc&&oc.pt)))?{a}:null;
   // reset traiettoria; O2: ricorda il giocatore per "Stesso giocatore"
   S.lastPlayer=S.selPlayer;
   S.from=null;S.to=null;S.fromAuto=false;S.noAutoFor=null;
@@ -4545,7 +4554,7 @@ async function renderLog(){
     const pz=a.playerZone?` <span style="color:var(--teal);font-size:12px;font-weight:700" title="${t('log.zoneTitle')}">Z${a.playerZone}·${esc(shortName(p))}</span>`:'';
     const stp=subtypeOf(a),stTxt=stp?` <span style="color:var(--mut);font-size:12px">(${stp.lbl})</span>`:'';
     return `<div class="logrow lg"><span class="dot" style="background:${col}"></span>
-      <div class="lg-main"><b>#${p?p.number:'?'}</b> ${fund?fund.label:''} <span style="color:${col};font-weight:800">${esc(a.outcome)}</span>${stTxt}${sc}${rot}${pz}${zn}</div>
+      <div class="lg-main"><b>#${p?p.number:'?'}</b> ${fund?fund.label:''} <span style="color:${col};font-weight:800">${esc(a.outcome)}</span>${stTxt}${isBlk(a)&&a.oz?` <span style="color:var(--mut);font-size:12px">${ozLabel(a.oz)}</span>`:''}${sc}${rot}${pz}${zn}</div>
       <span class="meta">${tm}${a.id===acts[0].id&&canEditAction(a)?`<button class="iconbtn sm" data-ea="${a.id}" aria-label="${t('ed.aria')}" title="${t('ed.aria')}" style="width:44px;height:44px;font-size:16px;margin-left:6px;display:inline-flex;align-items:center;justify-content:center">✏️</button>`:''}${delBtn}</span></div>`;
   };
   $('#logList').innerHTML=acts.slice(0,14).map(rowHtml).join('')||`<div class="empty" style="padding:20px">${t('log.empty')}</div>`;
@@ -4608,6 +4617,7 @@ async function applyActionEdit(a,np,nf,no){
   if(nf!==a.fund){
     a.serveType=null;a.attackType=null;
     if(nf!=='alzata')a.setCall=null;
+    a.oz=undefined; // la zona dell'attacco avversario vale solo per il muro
     a.fund=nf;
   }
   a.outcome=no;
@@ -5163,23 +5173,31 @@ function oppAttack(acts){
   return {all,z,pts,nPts:all.filter(a=>a.gtype==='point').length,dug:z.filter(a=>a.gtype==='oatk'),
     top:l=>{const c=OZ.map(k=>[k,l.filter(a=>a.oz===k).length]).sort((a,b)=>b[1]-a[1]);return c[0];}};
 }
+// i nostri muri secondo la zona dell'attacco avversario
+const isBlk=a=>!a.generic&&a.fund==='muro';
+function blockTable(acts){
+  const all=acts.filter(isBlk),z=all.filter(a=>a.oz);if(!all.length)return '';
+  const c=(k,...o)=>z.filter(a=>a.oz===k&&o.includes(a.outcome)).length;
+  return `<div id="blkBox" style="margin-top:16px"><b>${t('blk.stat')}</b><div style="font-size:12.5px;color:var(--mut);margin:4px 0 8px">${t('blk.cover',{k:z.length,n:all.length})}</div>${z.length?`
+    <table class="tight"><thead><tr><th class="pl">${t('oz.from')}</th><th>${t('oz.pts')}</th><th>${t('blk.touch')}</th><th>${t('blk.err')}</th></tr></thead><tbody>${OZ.map(k=>`<tr><td class="pl">${ozLabel(k)}</td><td><b>${c(k,'#')}</b></td><td>${c(k,'+','-')}</td><td>${c(k,'=')}</td></tr>`).join('')}</tbody></table>`:''}</div>`;
+}
 function renderOppAttack(acts){
-  const el=$('#oppAtkBox'),o=oppAttack(acts);
-  if(!o.z.length){el.innerHTML=`<div class="empty" style="padding:20px">${t(o.nPts?'oz.emptyN':'oz.empty',{n:o.nPts})}</div>`;return;}
+  const el=$('#oppAtkBox'),o=oppAttack(acts),blk=blockTable(acts);
+  if(!o.z.length){el.innerHTML=`<div class="empty" style="padding:20px">${t(o.nPts?'oz.emptyN':'oz.empty',{n:o.nPts})}</div>`+blk;return;}
   const tot=o.z.length,D=o.dug.length>0,cell=k=>[o.pts.filter(a=>a.oz===k).length,o.dug.filter(a=>a.oz===k).length];
   const rot=[1,2,3,4,5,6].map(r=>{const l=o.pts.filter(a=>a.rotation===r),b=l.length?o.top(l):null;return {r,n:l.length,b};}).filter(x=>x.n);
   const arr=o.z.filter(a=>a.from&&a.to);
   el.innerHTML=`<div style="font-size:12.5px;color:var(--mut);margin-bottom:8px">${t('oz.cover',{k:o.pts.length,n:o.nPts})}${D?'':' '+t('oz.onlyPts')}</div>
     <table class="tight"><thead><tr><th class="pl">${t('oz.from')}</th><th>${t('oz.pts')}</th>${D?`<th>${t('oz.dugN')}</th>`:''}<th>%</th></tr></thead><tbody>${OZ.map(k=>{const [p,d]=cell(k);return `<tr><td class="pl">${ozLabel(k)}</td><td>${p}</td>${D?`<td>${d}</td>`:''}<td><b>${Math.round((p+d)/tot*100)}%</b></td></tr>`;}).join('')}</tbody></table>
     ${rot.length?`<div style="font-size:12.5px;color:var(--mut);margin:12px 0 4px">${t('oz.byRot')}</div><table class="tight"><thead><tr><th class="pl">Rot.</th><th>${t('oz.pts')}</th><th>${t('oz.most')}</th></tr></thead><tbody>${rot.map(x=>`<tr><td class="pl"><b>P${x.r}</b></td><td>${x.n}</td><td>${ozLabel(x.b[0])} (${x.b[1]}/${x.n})</td></tr>`).join('')}</tbody></table>`:''}
-    ${arr.length?`<div style="font-size:12.5px;color:var(--mut);margin:12px 0 6px">${t('oz.map')}</div><canvas id="oppCourt" width="${COURT.H}" height="${COURT.W}"></canvas>`:''}`;
+    ${arr.length?`<div style="font-size:12.5px;color:var(--mut);margin:12px 0 6px">${t('oz.map')}</div><canvas id="oppCourt" width="${COURT.H}" height="${COURT.W}"></canvas>`:''}${blk}`;
   if(arr.length){const ctx=$('#oppCourt').getContext('2d');fillCourt(ctx,'L',()=>arr.forEach(a=>drawArrow(ctx,a.from,a.to,a.gtype==='point'?'#0a1440':'#fff',2.6,9)));}
 }
 // ----- «Completa dal video»: uno scambio alla volta si aggiungono traiettorie e attacchi difesi -----
 // Lavora sulle azioni già segnate: il punteggio non cambia mai. La spunta fillOk sul punto dello scambio fa riprendere da dove eri.
 const fill={on:false,all:[],list:[],i:0,set:0,who:'all',item:null,tmp:null,pick:false};
 const isOurAtk=a=>!a.generic&&a.fund==='attacco', isOppAtk=a=>a.generic&&a.side==='opp'&&(a.gtype==='oatk'||(a.gtype==='point'&&a.gsub==='attacco'));
-const fillItems=r=>r.acts.filter(a=>isOurAtk(a)||isOppAtk(a)), fillDone=a=>isOurAtk(a)?!!(a.from&&a.to):!!(a.oz);
+const fillItems=r=>r.acts.filter(a=>isOurAtk(a)||isOppAtk(a)||isBlk(a)), fillDone=a=>isOurAtk(a)?!!(a.from&&a.to):!!(a.oz);
 function buildRallies(acts){
   const out=[];let cur=[],u=0,o=0,set=0,prev=null;
   for(const a of [...acts].sort((x,y)=>x.ts-y.ts)){
@@ -5194,7 +5212,7 @@ function buildRallies(acts){
 }
 function fillFilter(){
   const w=fill.who;
-  fill.list=fill.all.filter(r=>(!fill.set||r.set===fill.set)&&(w==='all'||r.acts.some(a=>w==='opp'?isOppAtk(a):isOurAtk(a)&&a.playerId===w)));
+  fill.list=fill.all.filter(r=>(!fill.set||r.set===fill.set)&&(w==='all'||r.acts.some(a=>w==='opp'?isOppAtk(a)||isBlk(a):(isOurAtk(a)||isBlk(a))&&a.playerId===w)));
 }
 const fillFirst=()=>{const i=fill.list.findIndex(r=>!r.end.fillOk);return i<0?0:i;};
 async function openFill(){
@@ -5229,12 +5247,12 @@ function fillCourt(ctx,side,draw){ // campo orizzontale, noi a sinistra (L) o a 
   if(side==='R')ctx.setTransform(0,-1,1,0,0,COURT.W);else ctx.setTransform(0,1,-1,0,COURT.H,0);
   drawCourtBase(ctx);draw();
 }
-const fillName=a=>{if(!isOurAtk(a))return t(a.gtype==='oatk'?'fl.oppDug':'fl.oppPt');const p=S.players.find(x=>x.id===a.playerId);return `#${p?p.number:'?'} ${p?shortName(p):''} ${a.outcome}`;};
+const fillName=a=>{if(isOppAtk(a))return t(a.gtype==='oatk'?'fl.oppDug':'fl.oppPt');const p=S.players.find(x=>x.id===a.playerId),b=isBlk(a);return `#${p?p.number:'?'} ${p?shortName(p):''} ${b?FUNDAMENTALS.muro.label+' ':''}${a.outcome}${b&&a.oz?' · '+ozLabel(a.oz):''}`;};
 function drawFill(){
   const r=fill.list[fill.i],c=$('#fillCourt');if(!r||!c)return;const ctx=c.getContext('2d'),W=COURT.W,H=COURT.H;
   fillCourt(ctx,fillSide(r),()=>{
     const dot=(p,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.arc(p.x*W,p.y*H,7,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();};
-    for(const a of fillItems(r)){if(a.id===fill.item&&fill.tmp)continue;const on=a.id===fill.item,col=isOurAtk(a)?'#ffd23f':'#0a1440';
+    for(const a of fillItems(r)){if(isBlk(a))continue;if(a.id===fill.item&&fill.tmp)continue;const on=a.id===fill.item,col=isOurAtk(a)?'#ffd23f':'#0a1440';
       ctx.globalAlpha=on||!fill.item?1:.45;
       if(a.from&&a.to)drawArrow(ctx,a.from,a.to,col,3,10);if(a.from)dot(a.from,'#23d3b3');ctx.globalAlpha=1;}
     if(fill.tmp)dot(fill.tmp,'#23d3b3');
@@ -5242,9 +5260,9 @@ function drawFill(){
 }
 function renderFill(){
   const el=$('#fillCard'),r=fill.list[fill.i];if(!fill.on)return;
-  const m=S.currentMatch,sets=[...new Set(fill.all.map(x=>x.set))],pls=[...new Set(fill.all.flatMap(x=>x.acts).filter(isOurAtk).map(a=>a.playerId))].map(id=>S.players.find(p=>p.id===id)).filter(Boolean).sort((a,b)=>a.number-b.number);
+  const m=S.currentMatch,sets=[...new Set(fill.all.map(x=>x.set))],pls=[...new Set(fill.all.flatMap(x=>x.acts).filter(a=>isOurAtk(a)||isBlk(a)).map(a=>a.playerId))].map(id=>S.players.find(p=>p.id===id)).filter(Boolean).sort((a,b)=>a.number-b.number);
   const items=fillItems(r),cur=items.find(a=>a.id===fill.item),done=fill.list.filter(x=>x.end.fillOk).length;
-  const hint=fill.pick?t('fl.who'):!cur?(items.length?t('fl.ok'):t('fl.none')):fill.tmp?t('fl.to'):t('fl.from',{x:fillName(cur)});
+  const hint=fill.pick?t('fl.who'):!cur?(items.length?t('fl.ok'):t('fl.none')):fill.tmp?t('fl.to'):t(isBlk(cur)?'fl.blk':'fl.from',{x:fillName(cur)});
   el.innerHTML=`<div class="fh"><div class="grow"><b>${t('set.n',{n:r.set})} · ${r.us}-${r.opp}</b> <small>${t('fl.prog',{i:fill.i+1,n:fill.list.length,k:done})}</small></div><button class="iconbtn" id="flFlip" aria-label="${t('fl.flip')}" title="${t('fl.flip')}">⇄</button><button class="iconbtn" id="flClose" aria-label="${t('c.close')}">✕</button></div>
     <div class="fhint" role="status">${esc(hint)}</div>
     ${fill.pick?`<div class="fitems">${fillPlayers(r).map(p=>`<button class="chip" data-fp="${p.id}">#${p.number} ${esc(shortName(p))}</button>`).join('')}<button class="chip" data-fp="">✕</button></div>`
@@ -5285,6 +5303,10 @@ async function fillTap(e,r){
   const p=fillSide(r)==='R'?{x:1-Y,y:X}:{x:Y,y:1-X},our=isOurAtk(a); // dal campo orizzontale alle coordinate verticali
   if(!fill.tmp){
     if(our?p.y<.5:p.y>=.5)return toast(t(our?'fl.halfUs':'fl.halfOpp')); // l'attacco parte dalla metà di chi attacca
+    if(isBlk(a)){ // muro: basta la zona da cui hanno attaccato
+      a.oz=ozOf(p);await put('actions',a);cacheActions([a]);buzz(30);
+      fill.item=(fillItems(r).find(x=>!fillDone(x))||{}).id||null;return renderFill();
+    }
     fill.tmp=p;
     if(!our){a.from=p;a.to=null;a.oz=ozOf(p);await put('actions',a);} // per loro basta la partenza
     return renderFill();
@@ -6235,9 +6257,9 @@ $('#exportCsv').onclick=async()=>{
     const vt=a.videoTime==null?'':String(a.videoTime).replace('.',',');
     if(a.generic){
       const lbl=withLang('it',()=>genericLabel(a)).toLowerCase();
-      lines.push(csvRow([m?.date,m?.opponent,a.setNum,rot,'','',a.gtype==='correction'?'correzione':a.gtype==='sub'?'cambio':a.gtype==='oatk'?'attacco avversario':'generico',lbl,'',a.from?zoneOf(a.from):a.oz?(a.oz==='B'?'AVV':'AVV Z'+a.oz):'',a.to?zoneOf(a.to):'',a.mode,vt]));
+      lines.push(csvRow([m?.date,m?.opponent,a.setNum,rot,'','',a.gtype==='correction'?'correzione':a.gtype==='sub'?'cambio':a.gtype==='oatk'?'attacco avversario':'generico',lbl,'',a.from?zoneOf(a.from):a.oz?ozCsv(a.oz):'',a.to?zoneOf(a.to):'',a.mode,vt]));
     }else{
-      lines.push(csvRow([m?.date,m?.opponent,a.setNum,rot,p?.name,p?.number,a.fund,a.outcome,a.setCall,a.fromZone,a.toZone,a.mode,vt]));
+      lines.push(csvRow([m?.date,m?.opponent,a.setNum,rot,p?.name,p?.number,a.fund,a.outcome,a.setCall,a.fund==='muro'&&a.oz?ozCsv(a.oz):a.fromZone,a.toZone,a.mode,vt]));
     }
   }
   // BOM UTF-8 per gli accenti in Excel; nome file senza caratteri non validi
@@ -6453,6 +6475,7 @@ function cleanImportedAction(a){
   for(const k of ['fromZone','toZone'])if(a[k]!=null&&!ZONE_RE.test(a[k]))a[k]=null;
   if(a.setCall!=null&&!SET_CALLS.includes(a.setCall))a.setCall=null;
   for(const fk in SUBTYPES){const st=SUBTYPES[fk];if(a[st.field]!=null&&!st.list.some(x=>x.k===a[st.field]))a[st.field]=null;}
+  if(a.oz!=null&&(a.fund!=='muro'||!OZ.includes(a.oz)))a.oz=null;
   a.vtHit=a.vtHit===true||undefined;a.vtSync=a.vtSync===true||undefined;
   cleanFill(a);
   return a;
@@ -6590,6 +6613,7 @@ if('serviceWorker' in navigator){
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
 <ul>
+<li><b>🧱 Muro su quale attacco:</b> dopo un nostro muro punto o errore il pop-up chiede da dove attaccavano loro (posto 4, centro, posto 2, 2ª linea). In <b>Stat → Attacco avversario</b> vedi contro quale attacco murate meglio.</li>
 <li><b>🎯 Da dove attaccano gli avversari:</b> dal vivo, dopo «Punto avversario · attacco», un pop-up chiede la zona (un tocco, facoltativo). In <b>Stat → Attacco avversario</b> vedi da dove vi fanno punto e in quale vostra rotazione.</li>
 <li><b>🎯 Completa dal video:</b> con il video collegato aggiungi traiettorie e attacchi difesi uno scambio alla volta, quando hai tempo. L'app riprende da dove eri e il punteggio non cambia.</li>
 <li><b>📁 Un video per ogni partita:</b> se passi a un'altra partita il video di prima si toglie da solo; se torni indietro ritrovi il suo. Con <b>📁 Cambia video</b> sostituisci un link o un file sbagliato.</li>
@@ -6598,7 +6622,6 @@ const GUIDE=[
 <li><b>📋 Riepilogo del set:</b> a fine set, e in ogni momento con <b>📋 Riepilogo set</b> sotto gli esiti, vedi rotazione in difficoltà, punti regalati e chi attacca meglio. Con <b>📤 Manda al mister</b> lo invii su WhatsApp.</li>
 <li><b>📈 La partita in breve:</b> in cima a <b>Stat</b> trovi tre frasi di sintesi, l'<b>andamento del punteggio</b> di ogni set con la <b>serie subita più lunga</b> e le <b>rotazioni disegnate sul campo</b>. Tocca il grafico per vedere punteggio e rotazione in quel momento.</li>
 <li><b>🎨 Stat più leggibile:</b> filtri in due righe, sezioni che si aprono con un tocco (l'app ricorda quali), tabelle che stanno nello schermo. Il <b>colore</b> ora dice se il dato è buono: verde bene, rosso da migliorare, grigio se i palloni sono meno di 5.</li>
-<li><b>🗺️ Mappa a zone:</b> con molte azioni la mappa mostra le <b>percentuali per zona</b> invece di tutte le linee; con <b>Zone / Linee</b> scegli tu. Partita e giocatore sono gli stessi della scheda Numeri.</li>
 </ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
 <p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati di squadre, giocatori e partite restano solo sul tuo telefono: non vengono mai caricati su un server.</p>
@@ -6648,6 +6671,7 @@ const GUIDE=[
 <ul><li><b>⚠️ Avviso rosso</b>: dal terzo punto di fila degli avversari l'app avvisa chi scouta, con la rotazione (es. «3 punti di fila per loro · P5»). Basta dirlo all'allenatore, che decide se chiamare time-out. Con <b>✕</b> lo nascondi; sparisce da solo al primo punto nostro.</li>
 <li><b>📋 Riepilogo set</b> (sotto gli esiti, o toccando l'avviso): da mostrare o mandare all'allenatore durante il time-out. Servono almeno 5 scambi.</li>
 <li><b>🎯 Da dove hanno attaccato?</b> Quando segni <b>Punto avversario · attacco</b> compare un pop-up: <b>Posto 4</b>, <b>Centro</b>, <b>Posto 2</b> o <b>2ª linea</b>, visti da loro. È facoltativo: se non tocchi sparisce dopo 7 secondi. Con almeno 4 zone segnate, il riepilogo del set dice da dove vi fanno più punti.</li>
+<li><b>🧱 Muro su quale attacco?</b> Quando segni un nostro <b>Muro</b> punto o errore compare lo stesso pop-up: indica da dove attaccavano loro. Esempio: il #7 mura il loro schiacciatore di posto 4, tocchi <b>Posto 4</b>. Sui tocchi a muro non compare, perché lo scambio continua: li completi dopo con <b>🎯 Completa dal video</b>.</li>
 <li><b>⏱️ Segna ogni punto subito</b>: se la partita verrà collegata al video, l'ora del tocco decide dove parte la clip. Se resti indietro usa <b>Punto rapido</b>: meglio un punto generico al momento giusto che tre azioni recuperate insieme un minuto dopo.</li></ul>
 <h4>Per andare più veloce</h4>
 <ul><li>A inizio scambio l'app <b>propone già il battitore</b> (o la ricezione).</li>
@@ -6673,6 +6697,7 @@ const GUIDE=[
 <p>Con il video collegato tocca <b>🎯 Completa dal video</b>. L'app ti mostra uno scambio alla volta e tu aggiungi solo quello che manca:</p>
 <ol><li><b>Nostro attacco</b>: tocca sul campo <b>da dove parte</b> e <b>dove finisce</b>. Esempio: #7 da posto 4, palla in zona 5.</li>
 <li><b>Loro attacco</b>: basta toccare da dove parte; se vuoi, tocca anche dove finisce.</li>
+<li><b>Nostro muro</b>: tocca una volta sola, nella loro metà, da dove hanno attaccato.</li>
 <li><b>+ Nostro difeso / + Loro difeso</b>: aggiunge un attacco che dal vivo non era stato segnato. Il punteggio non cambia.</li>
 <li><b>Avanti ▸</b> segna lo scambio come fatto. Puoi uscire con ✕ quando vuoi: la volta dopo riparti dal primo non fatto.</li></ol>
 <ul><li>Se il campo è al contrario rispetto al video tocca <b>⇄</b>.</li>
@@ -6762,7 +6787,7 @@ const GUIDE=[
 <li><b>Bilancio punti</b>: da dove arrivano i punti fatti e persi (ace, attacco, muro, errori…).</li>
 <li><b>Per rotazione</b> (P1–P6 = zona del palleggiatore): in quale rotazione fate o perdete punti.</li>
 <li><b>Distribuzione attacco per rotazione</b>: per ogni rotazione, quanta parte degli attacchi va a schiacciatori, centrali, opposto e altri, con il rendimento di ciascuno (Eff%, oppure il saldo punti − errori − murati se nello scout live segni solo gli attacchi che chiudono lo scambio). Si calcola dal <b>ruolo</b> che chi attacca aveva <b>in quella partita</b> (Formazione → 👕 Ruoli in questa partita), quindi controlla che sia giusto. Esempio: se in P5 vedi «Schiacciatore 75% · PREVEDIBILE» con saldo negativo, nel set dopo prova a cercare di più centrale e opposto.</li>
-<li><b>Giocatore × Fondamentale</b>: tocca una cella per filtrare su quel giocatore e fondamentale.</li><li><b>Attacco avversario</b>: da dove vi fanno punto (posto 4, centro, posto 2, 2ª linea) e in quale vostra rotazione. Dal vivo contano solo gli attacchi che fanno punto; per la distribuzione completa aggiungi quelli difesi con <b>🎯 Completa dal video</b>.</li>
+<li><b>Giocatore × Fondamentale</b>: tocca una cella per filtrare su quel giocatore e fondamentale.</li><li><b>Attacco avversario</b>: da dove vi fanno punto (posto 4, centro, posto 2, 2ª linea) e in quale vostra rotazione. Dal vivo contano solo gli attacchi che fanno punto; per la distribuzione completa aggiungi quelli difesi con <b>🎯 Completa dal video</b>. Sotto trovi <b>I nostri muri</b>: punti, tocchi ed errori secondo la zona del loro attacco.</li>
 </ul>`},
 {id:'map',ic:'🗺️',t:'Mappe',h:`
 <ul><li><b>Ricezione</b>: dove cade la battuta avversaria, con la densità per zona.</li>
