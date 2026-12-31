@@ -150,6 +150,7 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xm
 .intro p{color:var(--mut);font-size:14px;margin:0 0 10px;line-height:1.4}
 .intro ul{margin:14px 0 0;padding:0;list-style:none}.intro li{font-size:14px;line-height:1.4;padding:5px 0}
 html.nointro #introCard{display:none}
+html:not([lang="it"]) .onlyIt{display:none!important}
 /* come funziona: i 3 tocchi di ogni azione */
 .introHow{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;margin:0 0 12px}
 .introHow .ihT{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);font-weight:700;margin-bottom:8px}
@@ -620,6 +621,8 @@ video{width:100%;border-radius:14px;background:#000;display:block}
       <li data-i18n-html="intro.l4">🔒 I dati restano <b>sul tuo telefono</b>. Demo gratis, senza registrazione</li>
     </ul>
     <button class="linkbtn" type="button" data-guide="start" data-i18n="gd.btn" style="margin-top:4px">❓ Guida all'uso</button>
+    <!-- pagine-guida del sito (solo in italiano): link normale, così le trova anche Google -->
+    <a class="linkbtn onlyIt" style="display:flex;align-items:center;text-decoration:none" href="guide/" target="_blank" rel="noopener">📖 Guide gratis per allenatori e scheda da stampare</a>
   </div>
   <div class="smpBanner"></div>
   <div id="bkBanner"></div>
@@ -6613,6 +6616,7 @@ if('serviceWorker' in navigator){
 const GUIDE=[
 {id:'news',ic:'🆕',t:'Novità',h:`
 <ul>
+<li><b>📖 Guide per allenatori:</b> sul sito trovi quattro pagine gratuite: <a href="guide/" target="_blank" rel="noopener" style="color:var(--acc)">come fare lo scout, percentuale di ricezione con calcolatore, cambio palla per rotazione</a> e una <b>scheda scout da stampare</b> in PDF, utile se un collaboratore segna su carta.</li>
 <li><b>🧱 Muro su quale attacco:</b> dopo un nostro muro punto o errore il pop-up chiede da dove attaccavano loro (posto 4, centro, posto 2, 2ª linea). In <b>Stat → Attacco avversario</b> vedi contro quale attacco murate meglio.</li>
 <li><b>🎯 Da dove attaccano gli avversari:</b> dal vivo, dopo «Punto avversario · attacco», un pop-up chiede la zona (un tocco, facoltativo). In <b>Stat → Attacco avversario</b> vedi da dove vi fanno punto e in quale vostra rotazione.</li>
 <li><b>🎯 Completa dal video:</b> con il video collegato aggiungi traiettorie e attacchi difesi uno scambio alla volta, quando hai tempo. L'app riprende da dove eri e il punteggio non cambia.</li>
@@ -6620,8 +6624,6 @@ const GUIDE=[
 <li><b>🔗 Video collegato allo scout dal vivo:</b> se la partita è già stata scoutata in palestra non devi rifarla dal video. Carica il video, indica <b>una sola azione</b> e l'app trova tutte le altre: poi rivedi i punti subiti, gli errori o le azioni di un giocatore con un tocco.</li>
 <li><b>⚠️ Avviso serie subita (LIVE):</b> quando gli avversari fanno <b>3 punti di fila</b> compare in alto un avviso rosso con la rotazione e il telefono vibra (su Android). Chi scouta avvisa l'allenatore; toccandolo si apre il riepilogo del set.</li>
 <li><b>📋 Riepilogo del set:</b> a fine set, e in ogni momento con <b>📋 Riepilogo set</b> sotto gli esiti, vedi rotazione in difficoltà, punti regalati e chi attacca meglio. Con <b>📤 Manda al mister</b> lo invii su WhatsApp.</li>
-<li><b>📈 La partita in breve:</b> in cima a <b>Stat</b> trovi tre frasi di sintesi, l'<b>andamento del punteggio</b> di ogni set con la <b>serie subita più lunga</b> e le <b>rotazioni disegnate sul campo</b>. Tocca il grafico per vedere punteggio e rotazione in quel momento.</li>
-<li><b>🎨 Stat più leggibile:</b> filtri in due righe, sezioni che si aprono con un tocco (l'app ricorda quali), tabelle che stanno nello schermo. Il <b>colore</b> ora dice se il dato è buono: verde bene, rosso da migliorare, grigio se i palloni sono meno di 5.</li>
 </ul>`},
 {id:'start',ic:'🚀',t:'Primi passi',h:`
 <p>VBScout funziona nel browser e <b>anche senza connessione</b>, dopo la prima apertura. I dati di squadre, giocatori e partite restano solo sul tuo telefono: non vengono mai caricati su un server.</p>
@@ -6776,6 +6778,7 @@ const GUIDE=[
 <li>Partita chiusa per sbaglio? Aprila e tocca <b>Riapri partita</b>. Finché è conclusa il punteggio è bloccato, così non si cambia per errore.</li></ul>`},
 {id:'stats',ic:'📊',t:'Statistiche: cosa significano',h:`
 <p>In <b>STAT</b> filtri per partita (o tutte le partite), giocatore e fondamentale. Tocca il titolo di una sezione per aprirla o chiuderla.</p>
+<p>Vuoi capire meglio le formule, con esempi? Leggi le <a href="guide/" target="_blank" rel="noopener" style="color:var(--acc)">guide per allenatori</a>.</p>
 <ul><li><b>La partita in breve</b>: rotazione da sistemare, quanti punti regalate, da dove fate più punti. Si vede con «Tutti» i fondamentali e tutta la squadra.</li>
 <li><b>Andamento del punteggio</b>: sopra la linea siete avanti, sotto siete indietro; la fascia rossa è la serie subita più lunga. Esempio: «5 punti, da 15-9 a 15-14 (P5)» vuol dire che in P5 non siete usciti dalla ricezione: è lì che serviva un time-out o un cambio.</li>
 <li><b>Rotazioni sul campo</b>: ogni casella è la zona del palleggiatore; il numero è punti fatti meno subiti, SO è il cambio palla.</li>

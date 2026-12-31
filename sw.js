@@ -9,7 +9,7 @@
    - Tutti i percorsi sono RELATIVI: funziona in qualunque cartella del repo.
 */
 
-const CACHE_VERSION = 'vbscout-v70';     // <-- incrementa (v2, v3...) ad ogni aggiornamento
+const CACHE_VERSION = 'vbscout-v71';     // <-- incrementa (v2, v3...) ad ogni aggiornamento
 const SHARE_CACHE = 'vbscout-share';     // file ricevuto dal menu Condividi (non va cancellato agli aggiornamenti)
 const APP_SHELL = [
   './',
@@ -27,7 +27,20 @@ const APP_SHELL = [
   './vendor/fonts/saira-condensed-500-latin.woff2',
   './vendor/fonts/saira-condensed-600-latin.woff2',
   './vendor/fonts/saira-condensed-700-latin.woff2',
-  './vendor/fonts/saira-condensed-800-latin.woff2'
+  './vendor/fonts/saira-condensed-800-latin.woff2',
+  // pagine-guida per allenatori (sito)
+  './guide/',
+  './guide/index.html',
+  './guide/come-fare-scout-pallavolo.html',
+  './guide/scheda-scout-pallavolo-da-stampare.html',
+  './guide/percentuale-ricezione-pallavolo.html',
+  './guide/cambio-palla-rotazioni-pallavolo.html',
+  './guide/guida.css',
+  './guide/guida.js',
+  './guide/ricezione-per-zona.webp',
+  './guide/rotazioni-cambio-palla.webp',
+  './guide/scheda-anteprima.webp',
+  './guide/scheda-scout-pallavolo.pdf'
 ];
 
 // --- install: precarica l'app shell ---

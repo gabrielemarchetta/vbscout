@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cambio palla e rotazioni: trovare la rotazione debole</title>
+<meta name="description" content="Che cos'è il cambio palla (side-out) nella pallavolo, come si calcola la percentuale e come capire in quale rotazione perdi i punti.">
+<link rel="canonical" href="https://gabrielemarchetta.github.io/vbscout/guide/cambio-palla-rotazioni-pallavolo.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="VBScout">
+<meta property="og:locale" content="it_IT">
+<meta property="og:title" content="Cambio palla e rotazioni: trovare la rotazione debole">
+<meta property="og:description" content="Che cos'è il cambio palla (side-out) nella pallavolo, come si calcola la percentuale e come capire in quale rotazione perdi i punti.">
+<meta property="og:url" content="https://gabrielemarchetta.github.io/vbscout/guide/cambio-palla-rotazioni-pallavolo.html">
+<meta property="og:image" content="https://gabrielemarchetta.github.io/vbscout/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+<link rel="stylesheet" href="guida.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Cambio palla e rotazioni: trovare la rotazione debole", "description": "Che cos'è il cambio palla (side-out) nella pallavolo, come si calcola la percentuale e come capire in quale rotazione perdi i punti.", "inLanguage": "it", "datePublished": "2026-12-31", "dateModified": "2026-12-31", "author": {"@type": "Organization", "name": "VBScout", "url": "https://gabrielemarchetta.github.io/vbscout/"}, "publisher": {"@type": "Organization", "name": "VBScout", "url": "https://gabrielemarchetta.github.io/vbscout/"}, "image": "https://gabrielemarchetta.github.io/vbscout/og-image.jpg", "mainEntityOfPage": "https://gabrielemarchetta.github.io/vbscout/guide/cambio-palla-rotazioni-pallavolo.html"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guide", "item": "https://gabrielemarchetta.github.io/vbscout/guide/"}, {"@type": "ListItem", "position": 2, "name": "Cambio palla: come trovare la rotazione debole", "item": "https://gabrielemarchetta.github.io/vbscout/guide/cambio-palla-rotazioni-pallavolo.html"}]}]}</script>
+</head>
+<body>
+<header><div class="w"><a class="brand" href="../"><img src="../logo.png" width="32" height="32" alt="">VBSCOUT</a><a class="top" href="../">Prova la demo gratis</a></div></header>
+<main class="w">
+<p class="crumb"><a href="./">Guide per allenatori</a></p>
+<h1>Cambio palla: come trovare la rotazione debole</h1>
+<p class="lead">Il cambio palla, o side-out, è lo scambio che vinci quando batte l'avversario. Calcolato rotazione per rotazione ti dice <b>dove</b> perdi i set, non solo che li perdi.</p>
+<div class="f">Cambio palla % = scambi vinti in ricezione ÷ scambi giocati in ricezione × 100</div>
+<p>L'altra metà del gioco è il <b>break-point</b>: gli scambi vinti quando batti tu, divisi per quelli giocati in battuta.</p>
+
+<h2>Le sei rotazioni</h2>
+<p>Le rotazioni prendono il nome dalla zona del palleggiatore. In <b>P1</b> il palleggiatore è in zona 1, in <b>P5</b> è in zona 5. Quando vinci uno scambio in ricezione la squadra ruota: da P1 si passa a P6, poi P5, P4, P3 e P2.</p>
+
+<h2>Un esempio con i numeri</h2>
+<figure><img src="rotazioni-cambio-palla.webp" width="648" height="362" loading="lazy" alt="Le sei rotazioni sul campo con saldo punti e percentuale di cambio palla: P5 è la peggiore, meno 6 punti e 45%"><figcaption>Partita di prova di VBScout, dati inventati. Numero grande: punti fatti meno subiti. SO: cambio palla.</figcaption></figure>
+<p>In tutta la partita il cambio palla è 52 su 90, cioè il <b>58%</b>. Sembra un dato normale, ma dentro c'è di tutto:</p>
+<div class="tb"><table><tr><th>Rotazione</th><th>Vinti / giocati</th><th>Cambio palla</th><th>Saldo punti</th></tr>
+<tr><td>P1</td><td>10 / 18</td><td>56%</td><td>−2</td></tr>
+<tr><td>P2</td><td>8 / 14</td><td>57%</td><td>+3</td></tr>
+<tr><td>P3</td><td>8 / 13</td><td class="good">62%</td><td>+8</td></tr>
+<tr><td>P4</td><td>8 / 11</td><td class="good">73%</td><td>+2</td></tr>
+<tr><td>P5</td><td>9 / 20</td><td class="bad">45%</td><td class="bad">−6</td></tr>
+<tr><td>P6</td><td>9 / 14</td><td class="good">64%</td><td>0</td></tr></table></div>
+<p>In P5 la squadra ha ricevuto 20 volte e ne ha vinte 9. È la rotazione da cui non riesce a uscire: più ci resta, più punti subisce.</p>
+
+<h2>Che valori aspettarsi</h2>
+<p>In VBScout usiamo riferimenti <b>indicativi</b> per la serie C e le giovanili: cambio palla buono dal 60%, da migliorare sotto il 50%; break-point buono dal 40%, da migliorare sotto il 30%. Salendo di categoria il cambio palla di solito cresce, perché l'attacco è più efficace.</p>
+<p>In una sola partita ogni rotazione ha 10 o 20 scambi. Prima di parlare di «rotazione debole» controlla che il problema torni in tre o quattro partite.</p>
+
+<h2>Trovata la rotazione, cerca il motivo</h2>
+<ol><li><b>La ricezione è bassa solo lì?</b> Cambia la disposizione, o chi riceve.</li>
+<li><b>Riceviamo bene ma non facciamo punto?</b> Il problema è in attacco: guarda a chi arriva la palla e se il muro avversario la aspetta.</li>
+<li><b>Sono errori nostri?</b> Allora il cambio di sistema non serve. Serve abbassare il rischio.</li></ol>
+
+<h2>Cinque errori che fanno perdere il cambio palla</h2>
+<h3>1. Ricezione attaccata alla rete</h3><p>Il palleggiatore non ha spazio e l'avversario può schiacciare di prima. Mira a 1–1,5 metri dalla rete, tra zona 2 e zona 3. In allenamento metti un cerchio a terra e conta quante palle ci cadono.</p>
+<h3>2. Il palleggiatore arriva tardi</h3><p>Deve partire appena l'avversario batte. Prova la penetrazione da zona 1 su ogni battuta, prima senza palla e poi con.</p>
+<h3>3. Alzare sempre allo stesso</h3><p>Dopo due giri il muro sa già dove andare. In ogni rotazione servono almeno due scelte vere. Il primo tempo aiuta anche solo a tenere fermo il centrale avversario.</p>
+<h3>4. L'attaccante non si apre</h3><p>Chi riceve e resta lì attacca da fermo. Allena tutto insieme: ricezione, apertura, attacco.</p>
+<h3>5. Non sapere in quale rotazione non passi</h3><p>A memoria ricordi gli ultimi punti. Con una stanghetta a scambio hai la risposta: trovi la tabella pronta nella <a href="scheda-scout-pallavolo-da-stampare.html">scheda da stampare</a>.</p>
+
+<h2>Un'idea semplice per la prossima partita</h2>
+<p>Se la rotazione debole è P5, prova a <b>partire da un'altra rotazione</b>, in modo da arrivarci più tardi e giocarla meno volte nel set. Non risolve il problema, ma ti dà tempo mentre lo alleni.</p>
+
+<div class="box cta"><h2>Provalo sul telefono</h2><p>VBScout segue le rotazioni da solo e a fine set ti mostra quella in difficoltà. Dal vivo ti avvisa quando gli avversari fanno 3 punti di fila.</p>
+<a class="btn" href="../" data-ev="guida-demo">Prova la demo gratis</a>
+<p class="small">Senza registrazione. C'è una partita di prova già pronta da guardare.</p></div>
+<h2>Continua da qui</h2>
+<ul class="list"><li><a href="percentuale-ricezione-pallavolo.html"><b>Percentuale di ricezione nella pallavolo: come si calcola</b><span>Formula, esempio svolto e calcolatore da usare subito.</span></a></li><li><a href="come-fare-scout-pallavolo.html"><b>Come fare lo scout nella pallavolo: guida per allenatori</b><span>Che cosa segnare, con quali simboli e cosa farne dopo.</span></a></li></ul>
+</main>
+<footer><div class="w"><a href="./">Tutte le guide</a><a href="../">Apri VBScout</a><a href="https://www.instagram.com/vbscout.coach/" rel="noopener">Instagram @vbscout.coach</a><a href="mailto:vbscout.coach@gmail.com?subject=VBScout">vbscout.coach@gmail.com</a>
+<p style="margin:10px 0 0">Le visite sono contate in forma anonima, senza cookie.</p></div></footer>
+<script src="guida.js" defer></script>
+</body>
+</html>
