@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- Sorgente di guide/scheda-scout-pallavolo.pdf: apri in Chrome → Stampa → A4 orizzontale, margini nessuno -->
+<html lang="it"><head><meta charset="utf-8"><title>Scheda scout pallavolo</title><style>
+@font-face{font-family:M;font-weight:400 800;src:url(../../vendor/fonts/manrope-latin.woff2)}
+@font-face{font-family:S;font-weight:800;src:url(../../vendor/fonts/saira-condensed-800-latin.woff2)}
+@page{size:A4 landscape;margin:0}*{box-sizing:border-box;margin:0}
+body{font:9.5pt M;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.p{width:297mm;height:209mm;padding:9mm 11mm;page-break-after:always;position:relative;overflow:hidden}.p:last-child{page-break-after:auto}
+h1{font:800 19pt/1 S}.h{display:flex;align-items:flex-end;gap:5mm;margin-bottom:4mm}.h span{flex:1;border-bottom:.3mm solid #555;font-size:8.5pt;padding-bottom:.6mm;height:7mm;display:flex;align-items:flex-end}
+table{border-collapse:collapse;width:100%;table-layout:fixed}td,th{border:.25mm solid #777;text-align:center;font-size:9pt;padding:0}
+.m td{height:7.7mm}.m th{height:5.6mm}.m .l{border-left:.7mm solid #111}.g{background:#eee;font:800 11.5pt S}.s{font-weight:800;font-size:11pt}
+.b td,.b th{height:7.4mm}.b td:first-child{text-align:left;padding-left:2mm;font-weight:700}
+.t{font:800 12pt S;margin:3.5mm 0 1.5mm}.t small{font:400 8.5pt M}
+.f{position:absolute;left:11mm;right:11mm;bottom:5mm;font-size:8pt;color:#444;display:flex;justify-content:space-between}
+.c{display:grid;grid-template-columns:repeat(3,1fr);width:150mm;border:.6mm solid #111;border-top:1.6mm solid #111}.c div{border:.2mm solid #888;padding:2mm;font:800 14pt S;color:#777;height:86mm}.c div.k{height:43mm;border-bottom:.5mm dashed #111}
+.two{display:flex;gap:10mm}.two>div:last-child{flex:1}.fo p{margin:0 0 3.2mm;line-height:1.45}.fo b{font-weight:800}
+</style></head><body>
+<div class="p"><div class="h"><h1>SCHEDA SCOUT PALLAVOLO</h1><span>Squadra</span><span>Avversario</span><span style="flex:.5">Data</span><span style="flex:.3">Set</span><span style="flex:.5">Risultato</span></div>
+<table class="m" id="m"></table>
+<div class="t">CAMBIO PALLA PER ROTAZIONE <small>· una stanghetta a scambio · P = zona del palleggiatore</small></div>
+<table class="b" id="b"></table><div class="f"><span># migliore &nbsp; + buono &nbsp; − scarso &nbsp; / regalata (ricezione) o murato (attacco) &nbsp; = errore</span><span>Scheda gratuita di VBScout · vbscout.it</span></div></div>
+<div class="p"><div class="h"><h1>RICEZIONE PER ZONA</h1><span>Squadra</span><span>Avversario</span><span style="flex:.5">Data</span><span style="flex:.3">Set</span></div>
+<div class="two"><div><p style="margin-bottom:2mm">Scrivi il voto (# + − / =) nella zona dove arriva la battuta. La rete è in alto.</p>
+<div class="c"><div class="k">4</div><div class="k">3</div><div class="k">2</div><div>5</div><div>6</div><div>1</div></div></div>
+<div class="fo"><div class="t" style="margin-top:0">FORMULE</div>
+<p><b>Ricezione positiva %</b><br>(# e +) ÷ ricezioni totali × 100</p><p><b>Ricezione perfetta %</b><br># ÷ ricezioni totali × 100</p><p><b>Efficienza in attacco</b><br>(punti − errori − murati) ÷ attacchi totali × 100</p><p><b>Efficienza in battuta</b><br>(ace − errori) ÷ battute totali × 100</p><p><b>Cambio palla %</b><br>scambi vinti in ricezione ÷ scambi giocati in ricezione × 100</p><p><b>Break-point %</b><br>scambi vinti in battuta ÷ scambi giocati in battuta × 100</p>
+<div class="t">DA ALLENARE QUESTA SETTIMANA</div><div style="border-bottom:.3mm solid #555;height:9mm"></div><div style="border-bottom:.3mm solid #555;height:9mm"></div></div></div>
+<div class="f"><span>Esempio: 8 perfette e 6 positive su 25 ricezioni = 14 ÷ 25 = 56%</span><span>Scheda gratuita di VBScout · vbscout.it</span></div></div>
+<script>
+const G=[['BATTUTA','#+−='],['RICEZIONE','#+−/='],['ATTACCO','#+−/='],['MURO','#=']];
+m.innerHTML='<colgroup><col style="width:10mm"><col style="width:41mm"></colgroup><tr><th rowspan=2>N.</th><th rowspan=2>Nome</th>'+G.map(g=>`<th class="g l" colspan=${g[1].length}>${g[0]}</th>`).join('')+'</tr><tr>'+G.map(g=>[...g[1]].map((s,i)=>`<th class="s ${i?'':'l'}">${s}</th>`).join('')).join('')+'</tr>'+('<tr><td></td><td></td>'+G.map(g=>[...g[1]].map((s,i)=>`<td class="${i?'':'l'}"></td>`).join('')).join('')+'</tr>').repeat(14);
+b.innerHTML='<colgroup><col style="width:51mm"></colgroup><tr><th></th>'+[1,2,3,4,5,6].map(n=>`<th class="g">P${n}</th>`).join('')+'</tr>'+['Riceviamo: scambio vinto','Riceviamo: scambio perso','Battiamo: scambio vinto','Battiamo: scambio perso'].map(r=>`<tr><td>${r}</td>${'<td></td>'.repeat(6)}</tr>`).join('');
+</script></body></html>
